@@ -37,6 +37,10 @@ Labornetzteil 5,0 V, Strombegrenzung 150 mA, über USB-C-Breakout an J101 (VBUS/
 
 ## 3. Firmware aufspielen
 
+> **Nie die Original-Firmware von hrvach/deskhop aufspielen**, auch nicht als „Update“. Sie kennt die Schalter für die
+> USB-A-Anschlüsse nicht: Tastatur und Maus bleiben stromlos, damit fallen auch die Tastenkürzel für ein Update aus.
+> Rückweg dann nur über die BOOT-Prüfpunkte (Schritt 2). Immer `release/firmware/deskhop.uf2` aus diesem Projekt verwenden.
+
 Jede Domäne hat einen eigenen RP2040 mit eigenem Flash. Beide erhalten **dasselbe** Abbild `release/firmware/deskhop.uf2`; die Rolle (A/B) erkennt die Firmware selbst (Upstream-Verfahren `board_autoprobe`: A sieht an GP13 den Ausgang des ISO7721, bei B ist GP13 offen).
 
 1. **Erstes Flashen (Flash leer, so liefert JLC):** Der RP2040 findet kein gültiges Programm und startet laut Datenblatt von selbst den USB-Bootloader. USB-C-Kabel von J101 zum PC stecken, es erscheint das Laufwerk `RPI-RP2` (an DeskHop-C noch nicht beobachtet).
@@ -47,7 +51,7 @@ Jede Domäne hat einen eigenen RP2040 mit eigenem Flash. Beide erhalten **dassel
 
 Spätere Updates (Upstream-Mechanismus unverändert, auf DeskHop-C-Hardware nicht getestet):
 
-- **Konfigurationsmodus:** Linke Strg + rechte Umschalt + C + O. Die Seite mit der Tastatur (A) meldet sich als Laufwerk `DESKHOP`; `deskhop.uf2` daraufkopieren. A prüft und schreibt das Abbild und überträgt es dann über die Verbindung durch den ISO7721 an B. Die LED blinkt währenddessen.
+- **Konfigurationsmodus:** Linke Strg + rechte Umschalt + C + O. Die Seite mit der Tastatur (A) meldet sich als Laufwerk `DESKHOP`; `deskhop.uf2` daraufkopieren. A prüft und schreibt das Abbild und überträgt es dann über die Verbindung durch den ISO7721 an B. Die LED blinkt währenddessen. B übernimmt das Abbild nur, wenn dessen Versionsnummer **höher** ist als die eigene; deshalb bei jeder Firmwareänderung `DESKHOP_C_REV` in `firmware/deskhop/CMakeLists.txt` erhöhen. Während der Übertragung keinen PC abziehen.
 - **Bootloader per Tastenkombination:** Linke + rechte Umschalt + A startet A in den USB-Bootloader (Laufwerk `RPI-RP2` an PC A), linke + rechte Umschalt + B entsprechend B (Laufwerk an PC B).
 - Notweg ohne funktionierende Firmware: BOOT-Prüfpunkt (siehe oben).
 
@@ -67,7 +71,8 @@ Firmware selbst bauen: `firmware/build.sh` (Docker, Debian trixie, arm-none-eabi
 | M13 | Umschalten auf B (Hotkey/Bildschirmrand) ohne PC B | wird verhindert (Umschaltsperre) | |
 | M14 | PC B zusätzlich an J201 | B wechselt auf VIN1 (LOCAL_PWR B = 1); MOD_EN A geht nach ≤ ~0,7 s auf 0 | |
 | M15 | PC A abziehen, PC B bleibt | A kurz stromlos, nach ~1 s speist B (MOD_EN B = 1), A startet neu; aktiver Ausgang wird B | |
-| M16 | Rückspeisung: nur PC B, Spannung an J101-VBUS messen (offen) | < 0,5 V | |
+| M16 | Rückspeisung: nur PC B, Spannung an J101-VBUS messen (offen) | < 0,5 V (die Firmware schaltet den D+-Pullup ohne eigenen PC ab; vorher wären rechnerisch ca. 2,6 V über den ESD-Schutz möglich gewesen) | |
+| M16a | PC B ausschalten, 5 V bleiben an J201 (Standby), DeskHop-C neu einstecken, nur PC A läuft, Maus an J202 | Maus arbeitet an PC A länger als 3 s weiter | |
 | M17 | Kurzschluss an J102 (über 1-Ω-Last, kurz) | Port begrenzt/abgeschaltet, MCU läuft weiter, Wiederversuch nach 2 s | |
 | M18 | Temperatur PS301/PS302 und LDO U109/U209 nach 30 min Ein-PC-Betrieb | < 60 °C Oberfläche (Annahme) | |
 | M19 | EMV-Vorprüfung: Ein-PC-Betrieb, Mittelwellen-/UKW-Radio bzw. SDR neben dem Gerät, Wandler ein/aus (MOD_EN) vergleichen; Brummen/Pfeifen an USB-Audio des PCs prüfen | kein deutlicher Unterschied; sonst C303 (Y1, 1 nF, Raster 7,5 mm) bestücken und wiederholen | |

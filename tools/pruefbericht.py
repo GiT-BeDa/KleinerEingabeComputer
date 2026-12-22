@@ -24,7 +24,7 @@ def txt(p):
 L = ["# Prüfbericht DeskHop-C (Rev. C3)\n",
      f"Erstellt: {datetime.date.today().isoformat()} durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.\n",
      "Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch geprüft** (KiCad ERC/DRC) · **gemessen**. "
-     "Gemessen wurde nichts; es existiert keine Hardware.\n",
+     "Gemessen wurde nichts; fünf Erstmuster sind bestellt (11.12.2026), noch nicht geliefert.\n",
      "| Prüfung | Werkzeug | Ergebnis | Stufe |", "|---|---|---|---|"]
 
 erc = load(B("build", "erc.json"))
@@ -74,7 +74,7 @@ L.append("| Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungs
 L.append("| Teileverfügbarkeit für 20 Stück | JLC-Teilesuche (nur lesend), `tools/bom_prices.py` | alle 28 Positionen lagernd; knappster Posten USB-A C2880618: 564 Stück (Bedarf 40) | abgefragt (Momentaufnahme) |")
 L.append("| BOM ↔ CPL ↔ Entwurf | Abgleich der Referenzen | 125 bestückte Teile in BOM und CPL identisch; nicht bestückt: 2 Befestigungslöcher, 10 Testpunkt-Pads | geprüft |")
 L.append("| 3D-Ansicht / STEP | `kicad-cli pcb render` / `export step` | erzeugt, **ohne Bauteilkörper** (Container-Image ohne 3D-Modellbibliothek); Kollisionsprüfung mit Gehäuse damit nicht möglich | exportiert |")
-L.append("| Funktion an Hardware, Spannungen, Ströme, Isolation | – | **nicht durchgeführt** (keine Hardware) | – |")
+L.append("| Funktion an Hardware, Spannungen, Ströme, Isolation | – | **nicht durchgeführt** (Erstmuster noch nicht geliefert) | – |")
 L.append("")
 
 if drc:
@@ -98,7 +98,7 @@ L.append("- Mit dieser Platzierung wurden 8 Varianten (unterschiedliche Netzreih
 L.append("- Masseflächen: Abstand 0,2 mm, Mindestbreite 0,15 mm, Wärmefallen 0,2/0,25 mm; Masse-Vias zunächst im 2-mm-Raster je Domäne, danach auf mindestens 3,5 mm Abstand ausgedünnt (`tools/thin_vias.py`; Rev. C3: 222 von 290 Rastervias entfernt, nur wo keine Masseinsel entsteht).\n")
 L.append("- Rev. C3 Entflechtung: Lauf var_c3c, Variante v25 (Masseanbindung GND_ROUNDS=8, PF_ITERS2=60). Eine Masse-Teilfläche an U101 Pin 2 (ESD-Schutz USB A) blieb abgetrennt; von Hand angebunden: Via GND_A bei (9,0 / 11,0) mm rechts neben dem Pin mit kurzer Leitung auf F.Cu, dafür A_UDP auf B.Cu um 0,25 mm nach links verlegt (`tools/nacharbeit_c3_u101.py`). Danach Masse je Domäne eine zusammenhängende Fläche (geprüft mit `finish.zone_components`).\n")
 L.append("## Nicht geprüft\n")
-L.append("- Drehlagen in der CPL gegenüber der JLC-Bibliothek: korrigiert nach Erfahrungswerten (`tools/jlc_korrekturen.csv`), für SOT-583, QFN-56, USB-A, Quarz, Module ohne Beleg; Abgleich mit den EasyEDA-Footprints war nicht abrufbar. Kontrolle nach `release/fertigung/drehlagen_pruefliste.md` in der JLC-Vorschau, Bestelloption „Confirm Parts Placement“.")
+L.append("- Drehlagen in der CPL gegenüber der JLC-Bibliothek: korrigiert nach Erfahrungswerten (`tools/jlc_korrekturen.csv`), für SOT-583, QFN-56, USB-A, Quarz, Module ohne Beleg; Abgleich mit den EasyEDA-Footprints war nicht abrufbar. Kontrolle nach `release/fertigung/drehlagen_pruefliste.md` in der JLC-Vorschau, Bestelloption „Confirm Parts Placement“. Am 18.12.2026 in der JLC-Bestückungsansicht des Auftrags geprüft: Pin 1 und Lage aller gepolten Teile passen.")
 L.append("- Signalqualität USB/QSPI, EMV, thermisches Verhalten, Isolationsfestigkeit der gefertigten Platine.")
 L.append("- Firmware auf echter DeskHop-C-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).")
 L.append("- Mechanik: Passung der Buchsen J101/J102/J201/J202 an der Kontur nur über Footprint-Lage geprüft; J102/J202 ragen bewusst über die Kante.")

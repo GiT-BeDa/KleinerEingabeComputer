@@ -7,7 +7,7 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 > two discrete RP2040s, galvanic isolation (3 kV) and the ability to run both sides from just one PC.
 > Firmware is upstream DeskHop 0.80 plus a small patch. Documentation is in German.
 
-> **Status: Entwurf, noch nicht gefertigt.** Alle Angaben sind berechnet, simuliert, kompiliert oder per DRC
+> **Status: Rev. C3, fünf Erstmuster bestellt, noch nicht gemessen.** Alle Angaben sind berechnet, simuliert, kompiliert oder per DRC
 > geprüft – nichts ist an echter Hardware gemessen. Vor einer Serie erst Erstmuster bauen und den Prüfplan
 > [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
 
@@ -70,7 +70,7 @@ Grenzen: Versorgt ein PC beide Seiten, reicht das Budget rechnerisch für Tastat
 ## Dokumentation
 
 - [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md) – Bestellung bei JLCPCB Schritt für Schritt (bestückt)
-- [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) – Lage der Anschlüsse, Flashen, Prüfplan M1–M18
+- [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) – Lage der Anschlüsse, Flashen, Prüfplan M1–M19
 - [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md) – 3D-druckbares Gehäuse (OpenSCAD, STL), Ports und LED-Fenster
 - [`docs/pruefbericht.md`](docs/pruefbericht.md) – ERC/DRC, Netzvergleich, Firmware-Build, Teileverfügbarkeit
 - [`docs/leistungsbilanz.md`](docs/leistungsbilanz.md) – Strom- und Spannungsbudget
@@ -88,13 +88,18 @@ in der Bestückungsvorschau prüfen bzw. „Confirm Parts Placement“ wählen
 ## Firmware
 
 ```
-firmware/build.sh     # holt Upstream 7c1e7b2, wendet den Patch an, baut im Container debian:trixie
-firmware/test.sh      # Hosttests der Stromlogik (29 Prüfungen)
+firmware/get_upstream.sh   # holt Upstream 7c1e7b2 und wendet den Patch an (zuerst)
+firmware/build.sh     # baut im Container debian:trixie
+firmware/test.sh      # Hosttests der Stromlogik (45 Prüfungen)
 ```
 
 Der Build ist reproduzierbar; `release/firmware/deskhop.uf2` hat SHA256
-`fe040011b396bad3a638bdf7b27c59d3bbcfbb80e5cbf289f09d80cd7ac5674b`. Flashen: BOOT-Prüfpunkt beim Einstecken
+`60e527d12c7f993d1d1c4b6bbef829bf23751d673f5953d4d88d45c2ff66ebfa`. Flashen: BOOT-Prüfpunkt beim Einstecken
 gegen GND halten, UF2 auf das Laufwerk `RPI-RP2` kopieren – beide Seiten bekommen dieselbe Datei.
+
+**Nie die Original-Firmware von hrvach/deskhop aufspielen:** Sie lässt die USB-A-Anschlüsse stromlos, Tastatur und Maus
+bleiben tot. Bei eigenen Firmwareänderungen `DESKHOP_C_REV` in `CMakeLists.txt` erhöhen, sonst übernimmt die
+Gegenseite das Update nicht.
 
 ## Hardware neu erzeugen
 

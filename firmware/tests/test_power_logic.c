@@ -108,6 +108,58 @@ int main(void) {
         CHECK(a.st.mod_en, "Wandler an trotz Zählerüberlauf");
         CHECK(a.st.port_en, "Port an trotz Zählerüberlauf");
     }
+    /* 9: PC B aus, liefert aber 5 V (Standby); PC A enumeriert -> Port B bleibt an; ohne PC A -> aus */
+    {
+        side_t a = {0}, b = {0};
+        a.in.own_pc = true; a.in.mounted = true; a.in.sys_mv = 5000;
+        b.in.own_pc = true; b.in.mounted = false; b.in.sys_mv = 5000;
+        run(&a, &b, true, true, 0, 20000);
+        CHECK(b.st.port_en, "B: Port an trotz PC B aus (Standby), PC A aktiv");
+        CHECK(!b.st.mod_en, "B: kein Wandler ohne Enumeration");
+        a.in.mounted = false;
+        run(&a, &b, true, true, 20000, 24000);
+        CHECK(!b.st.port_en, "B: Port aus, wenn kein PC enumeriert ist");
+        CHECK(!a.st.port_en, "A: Port aus, wenn kein PC enumeriert ist");
+        a.in.mounted = true;
+        run(&a, &b, true, true, 24000, 25000);
+        CHECK(b.st.port_en, "B: Port wieder an, sobald PC A enumeriert ist");
+        /* Gegenseite stumm -> wieder aus */
+        run(&a, &b, false, true, 25000, 27000);
+        CHECK(!b.st.port_en, "B: Port aus, Gegenseite stumm");
+    }
+    /* 10: gespeiste Seite mit niedriger Modulspannung; am eigenen PC gilt weiter 4,3 V */
+    {
+        side_t a = {0}, b = {0};
+        b.in.own_pc = false; b.in.sys_mv = 4100;
+        run(&a, &b, false, true, 0, 5000);
+        CHECK(b.st.port_en, "B gespeist: Port an bei 4,1 V");
+        b.in.sys_mv = 3900;
+        run(&a, &b, false, true, 5000, 5300);
+        CHECK(!b.st.port_en, "B gespeist: Port aus bei 3,9 V");
+        a.in.own_pc = true; a.in.mounted = true; a.in.sys_mv = 4100;
+        run(&a, &b, true, false, 0, 5000);
+        CHECK(!a.st.port_en, "A am eigenen PC: Port aus bei 4,1 V");
+        CHECK(!a.st.mod_en, "A am eigenen PC: Wandler aus bei 4,1 V");
+    }
+    /* 11: USB-Anmeldung folgt dem eigenen PC; Startphase zählt ab dem Anstecken */
+    {
+        side_t a = {0}, b = {0};
+        a.in.own_pc = true; a.in.sys_mv = 5000;
+        tick(&a, 0);
+        CHECK(a.st.usb_attach, "A: beim Start sofort angemeldet");
+        b.in.own_pc = false; b.in.sys_mv = 4600;
+        run(&a, &b, false, true, 0, 10000);
+        CHECK(!b.st.usb_attach, "B: ohne eigenen PC nicht angemeldet");
+        b.in.own_pc = true; b.in.sys_mv = 5000;
+        run(&a, &b, false, true, 10000, 10090);
+        CHECK(!b.st.usb_attach, "B: Prellzeit läuft");
+        run(&a, &b, false, true, 10090, 10200);
+        CHECK(b.st.usb_attach, "B: nach stabilem VBUS angemeldet");
+        CHECK(b.st.port_en, "B: Port in der Startphase nach dem Anstecken an");
+        b.in.own_pc = false; b.in.sys_mv = 4600;
+        run(&a, &b, false, true, 10200, 10220);
+        CHECK(!b.st.usb_attach, "B: nach dem Abstecken sofort abgemeldet");
+    }
     printf("%d Prüfungen, %d Fehler\n", checks, fails);
     return fails ? 1 : 0;
 }

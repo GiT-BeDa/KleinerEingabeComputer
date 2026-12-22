@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a83f8f2..f3e138e 100644
+index a83f8f2..aa50939 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -70,6 +70,8 @@ set(COMMON_SOURCES
@@ -19,6 +19,42 @@ index a83f8f2..f3e138e 100644
  
    tinyusb_device 
    tinyusb_host
+@@ -115,6 +118,8 @@ target_compile_definitions(${binary}
+     PIO_USB_USE_TINYUSB=${PIO_USE_TINYUSB}
+     PIO_USB_DP_PIN_DEFAULT=${DP_PIN_DEFAULT}
+     __disk_file_path__="${DISK_BIN}"
++    # DeskHop-C: eigener Quarz statt Pico-Bestückung, Anlaufzeit ca. 64 ms statt 1 ms
++    PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64
+ )
+ 
+ ## Support building a debug version
+@@ -138,7 +143,13 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
+ pico_add_extra_outputs(${binary})
+ 
+ # For internal firmware use, to simplify comparison: 0.72 -> 172
+-math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} + 100")
++# DeskHop-C: eigene Stelle angehängt (0.80, C-Stand 1 -> 901, Webkonfiguration zeigt 0.801). Bei JEDER Firmwareänderung DESKHOP_C_REV erhöhen,
++# sonst übernimmt die Gegenseite das Update nicht (sie vergleicht nur auf "größer").
++set(DESKHOP_C_REV 1)
++math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 10 + ${DESKHOP_C_REV} + 100")
++if (DESKHOP_C_REV GREATER 9)
++  message(FATAL_ERROR "DESKHOP_C_REV ist einstellig (0-9)")
++endif()
+ 
+ ## Post-Build Commands
+ add_custom_command(
+diff --git a/pico-sdk/lib/tinyusb/src/host/usbh.c b/pico-sdk/lib/tinyusb/src/host/usbh.c
+index 53b8527..88465d7 100644
+--- a/pico-sdk/lib/tinyusb/src/host/usbh.c
++++ b/pico-sdk/lib/tinyusb/src/host/usbh.c
+@@ -1324,6 +1324,7 @@ static void process_enumeration(tuh_xfer_t* xfer) {
+     }
+ 
+     if (!retry) {
++      failed_count = 0; // DeskHop-C: next enumeration gets a fresh retry budget (hrvach/deskhop#373)
+       enum_full_complete();
+     }
+ 
 diff --git a/src/handlers.c b/src/handlers.c
 index 460d149..5505571 100644
 --- a/src/handlers.c
@@ -74,10 +110,10 @@ index 0000000..2f83a5c
 +#endif
 diff --git a/src/include/power_logic.h b/src/include/power_logic.h
 new file mode 100644
-index 0000000..0cd8127
+index 0000000..ee5a428
 --- /dev/null
 +++ b/src/include/power_logic.h
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,71 @@
 +/*
 + * DeskHop-C: Entscheidungslogik der Stromversorgung (ohne SDK-Abhängigkeiten, auf dem PC testbar).
 + *
@@ -93,14 +129,17 @@ index 0000000..0cd8127
 +#include <stdbool.h>
 +#include <stdint.h>
 +
-+#define PWR_SYS_MIN_MV        4300u   /* Untergrenze SYS für Port-Freigabe */
++#define PWR_SYS_MIN_MV        4300u   /* Untergrenze SYS am eigenen PC (Port-Freigabe und Wandler) */
++#define PWR_SYS_MIN_AUX_MV    4000u   /* Untergrenze SYS, wenn die Gegenseite speist (Bilanz ungünstig ca. 4,1 V) */
 +#define PWR_SYS_MAX_MV        5600u   /* Obergrenze SYS (TPS2116/SY6280 abs. max. 6 V) */
 +#define PWR_UNDERVOLT_MS       100u   /* so lange darf SYS bei offenem Port unter Minimum liegen */
 +#define PWR_PORT_RETRY_MS     2000u   /* Wartezeit nach Abschaltung wegen Unter-/Überspannung */
 +#define PWR_MOUNT_SETTLE_MS   1500u   /* erst so lange nach Enumeration den Wandler einschalten */
 +#define PWR_PEER_TIMEOUT_MS   1000u   /* Gegenstelle gilt danach als stromlos */
 +#define PWR_PEER_OWNPC_MS      500u   /* so lange muss die Gegenstelle eigenen PC melden, bevor wir abschalten */
-+#define PWR_UNMOUNT_PORT_MS   3000u   /* eigener PC da, aber nicht enumeriert: Port nach dieser Zeit aus */
++#define PWR_UNMOUNT_PORT_MS   3000u   /* eigener PC da, aber nicht enumeriert: Port nach dieser Zeit aus,
++                                         sofern auch der PC der Gegenseite nicht enumeriert ist */
++#define PWR_USB_ATTACH_MS      100u   /* VBUS muss so lange stabil sein, bevor D+ hochgezogen wird */
 +
 +typedef struct {
 +    uint32_t now_ms;
@@ -116,8 +155,11 @@ index 0000000..0cd8127
 +typedef struct {
 +    bool     port_en;
 +    bool     mod_en;
++    bool     usb_attach;    /* beim eigenen PC anmelden (D+-Pullup) */
 +    /* interner Zustand */
 +    bool     mounted_prev;
++    bool     own_pc_prev;
++    uint32_t own_pc_since_ms;
 +    uint32_t mounted_since_ms;
 +    uint32_t unmounted_since_ms;
 +    uint32_t undervolt_since_ms;
@@ -131,7 +173,7 @@ index 0000000..0cd8127
 +/* Ist die Gegenstelle aktuell erreichbar (Statuspaket innerhalb des Timeouts)? */
 +bool power_peer_alive(const power_inputs_t *in);
 +
-+/* Ein Entscheidungsschritt; aktualisiert st->port_en und st->mod_en. */
++/* Ein Entscheidungsschritt; aktualisiert st->port_en, st->mod_en und st->usb_attach. */
 +void power_step(power_state_t *st, const power_inputs_t *in);
 +
 +/*
@@ -185,15 +227,16 @@ index 6bd4344..24bf468 100644
      int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
 diff --git a/src/power.c b/src/power.c
 new file mode 100644
-index 0000000..d5cb9bf
+index 0000000..d3333f3
 --- /dev/null
 +++ b/src/power.c
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,134 @@
 +/*
 + * DeskHop-C: Stromsteuerung (Hardware-Anbindung von power_logic.c)
 + *
 + * - Statuspaket POWER_STATUS_MSG alle 200 ms an die Gegenstelle (eigener PC, enumeriert, SYS in 10 mV)
 + * - PORT_EN/MOD_EN nach power_step()
++ * - USB-Anmeldung (D+-Pullup) nur, solange der eigene PC VBUS liefert
 + * - Umschaltsperre: kein Wechsel auf einen Ausgang, dessen PC nicht enumeriert ist
 + */
 +#include "main.h"
@@ -265,6 +308,20 @@ index 0000000..d5cb9bf
 +    gpio_put(GPIO_PORT_EN, pwr_state.port_en);
 +    gpio_put(GPIO_MOD_EN, pwr_state.mod_en);
 +
++    /* tud_init() schaltet den Pullup ein; danach folgt er der eigenen PC-Versorgung.
++       TinyUSB erkennt das Abstecken hier nicht selbst (FORCE_VBUS_DETECT), daher tud_connected zurücksetzen. */
++    static bool attached = true;
++    if (pwr_state.usb_attach != attached) {
++        attached = pwr_state.usb_attach;
++        if (attached) {
++            tud_connect();
++        } else {
++            tud_disconnect();
++            state->tud_connected = false;
++            in.mounted = false;
++        }
++    }
++
 +    /* Aktiver Ausgang nicht mehr verfügbar, der andere schon: dorthin wechseln.
 +       Beide Platinen rechnen mit denselben Informationen und kommen zum selben Ergebnis. */
 +    bool alive = power_peer_alive(&in);
@@ -310,10 +367,10 @@ index 0000000..d5cb9bf
 +}
 diff --git a/src/power_logic.c b/src/power_logic.c
 new file mode 100644
-index 0000000..b20e293
+index 0000000..3f273f4
 --- /dev/null
 +++ b/src/power_logic.c
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,110 @@
 +#include "power_logic.h"
 +
 +static bool elapsed(uint32_t now, uint32_t since, uint32_t ms) {
@@ -334,6 +391,9 @@ index 0000000..b20e293
 +        st->port_block_until_ms = now;
 +        st->port_en = false;
 +        st->mod_en = false;
++        st->own_pc_prev = in->own_pc;
++        st->own_pc_since_ms = now;
++        st->usb_attach = in->own_pc;    /* beim Start keine unnötige Trennung */
 +    }
 +
 +    /* Flanken der Enumeration */
@@ -342,6 +402,19 @@ index 0000000..b20e293
 +    if (!in->mounted && st->mounted_prev)
 +        st->unmounted_since_ms = now;
 +    st->mounted_prev = in->mounted;
++
++    /* eigener PC neu angesteckt: Startphase für die Enumeration beginnt jetzt */
++    if (in->own_pc && !st->own_pc_prev) {
++        st->own_pc_since_ms = now;
++        st->unmounted_since_ms = now;
++    }
++    st->own_pc_prev = in->own_pc;
++
++    /* ---------- USB-Anmeldung: ohne VBUS kein Pullup an D+ (sonst Spannung an der leeren Buchse) ---------- */
++    if (!in->own_pc)
++        st->usb_attach = false;
++    else if (elapsed(now, st->own_pc_since_ms, PWR_USB_ATTACH_MS))
++        st->usb_attach = true;
 +
 +    bool peer_alive = power_peer_alive(in);
 +
@@ -367,7 +440,7 @@ index 0000000..b20e293
 +
 +    /* ---------- USB-A-Anschluss ---------- */
 +    bool sys_high = in->sys_mv > PWR_SYS_MAX_MV;
-+    bool sys_low  = in->sys_mv < PWR_SYS_MIN_MV;
++    bool sys_low  = in->sys_mv < (in->own_pc ? PWR_SYS_MIN_MV : PWR_SYS_MIN_AUX_MV);
 +
 +    if (st->port_en && sys_low) {
 +        if (!st->undervolt_active) {
@@ -388,8 +461,10 @@ index 0000000..b20e293
 +    }
 +
 +    /* eigener PC da, aber (noch) nicht enumeriert: Anschluss nur in der Startphase erlauben,
-+       damit ein nicht konfigurierter Port nicht dauerhaft mehr als 100 mA zieht */
-+    bool pc_ok = !in->own_pc || in->mounted || !elapsed(now, st->unmounted_since_ms, PWR_UNMOUNT_PORT_MS);
++       damit ein nicht konfigurierter Port nicht dauerhaft mehr als 100 mA zieht.
++       Ausnahme: Der PC der Gegenseite ist enumeriert. Dann wird das Gerät hier gebraucht, z. B. Maus an B,
++       PC B ausgeschaltet mit 5 V Standby, PC A in Betrieb. */
++    bool pc_ok = !in->own_pc || in->mounted || (peer_alive && in->peer_mounted) || !elapsed(now, st->unmounted_since_ms, PWR_UNMOUNT_PORT_MS);
 +    bool blocked = (int32_t)(now - st->port_block_until_ms) < 0;
 +
 +    if (!pc_ok)
@@ -431,15 +506,4 @@ index 9c5073a..94ae76d 100644
 +    {.type = POWER_STATUS_MSG, .handler = handle_power_status_msg},
      {.type = PROXY_PACKET_MSG, .handler = handle_proxy_msg},
  };
- 
-diff --git a/pico-sdk/lib/tinyusb/src/host/usbh.c b/pico-sdk/lib/tinyusb/src/host/usbh.c
---- a/pico-sdk/lib/tinyusb/src/host/usbh.c
-+++ b/pico-sdk/lib/tinyusb/src/host/usbh.c
-@@ -1324,6 +1324,7 @@
-     }
- 
-     if (!retry) {
-+      failed_count = 0; // DeskHop-C: next enumeration gets a fresh retry budget (hrvach/deskhop#373)
-       enum_full_complete();
-     }
  

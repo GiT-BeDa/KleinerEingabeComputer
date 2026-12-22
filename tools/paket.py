@@ -9,7 +9,7 @@ ZWECK = [
     ("fertigung/gerber_jlc.zip", "Gerber + Bohrdaten für JLCPCB (Upload)", "aus KiCad exportiert, DRC siehe Prüfbericht"),
     ("fertigung/gerber/", "Einzeldateien Gerber/Excellon/Bohrplan", "exportiert"),
     ("fertigung/bom_jlc.csv", "Stückliste im JLC-Format (LCSC-Nummern)", "aus Entwurfsquelle erzeugt"),
-    ("fertigung/cpl_jlc.csv", "Bestückungsdaten (Pick&Place)", "erzeugt; Drehlagen in JLC-Vorschau prüfen"),
+    ("fertigung/cpl_jlc.csv", "Bestückungsdaten (Pick&Place)", "Drehlagen am 18.12.2026 in der JLC-Bestückungsansicht geprüft"),
     ("doku/schaltplan.pdf", "Schaltplan", "ERC geprüft"),
     ("doku/bestueckung_oben.pdf", "Bestückungsansicht", "exportiert"),
     ("doku/kupfer_", "Kupferlagen als PDF", "exportiert"),
@@ -47,8 +47,8 @@ L = ["# DeskHop-C Rev. C3 – Paketinhalt\n",
      "## Status\n",
      f"- Leiterplatte: DRC {err} Fehler, {unc} nicht verbundene Elemente, {par} Paritätsabweichungen (KiCad 9, Details `docs/pruefbericht.md`).",
      "- Bestellreife: **Erstmuster-bestellfähig nur, wenn die drei Werte oben 0 sind** und die Drehlagen in der JLC-Vorschau geprüft wurden.",
-     "- Gemessen: nichts. Keine Hardware gefertigt; alle Aussagen sind berechnet, simuliert, kompiliert oder geometrisch geprüft.",
-     "- Bestellung: nicht ausgelöst.\n",
+     "- Gemessen: nichts. Alle Aussagen sind berechnet, simuliert, kompiliert oder geometrisch geprüft.",
+     "- Bestellung: fünf Erstmuster Rev. C3 am 11.12.2026 bestellt; Lieferung und Messung stehen aus.\n",
      "## Dateien\n", "| Datei | Größe | SHA256 (Anfang) | Zweck | Stand |", "|---|---|---|---|---|"]
 for r, h, s in sums:
     z = next(((a, b) for k, a, b in ZWECK if r.startswith(k)), ("", ""))
