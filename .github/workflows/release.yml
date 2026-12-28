@@ -1,0 +1,28 @@
+# Legt beim Push eines Tags "firmware-v*" ein GitHub-Release an und hängt genau die im Repo
+# geprüften Abbilder aus release/firmware/ an (hier wird nichts neu gebaut).
+name: Firmware-Release
+
+on:
+  push:
+    tags: ["firmware-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prüfsummen vergleichen
+        run: |
+          cd release
+          grep "  firmware/" SHA256SUMS | sha256sum -c -
+          cd firmware && sha256sum kec.uf2 > ../../kec.uf2.sha256
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#firmware-v}"
+          gh release create "$GITHUB_REF_NAME" release/firmware/kec.uf2 kec.uf2.sha256 \
+            --verify-tag --title "KEC Firmware $V" --notes-file "docs/release-notizen/firmware-$V.md"
