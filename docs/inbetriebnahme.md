@@ -66,7 +66,7 @@ Firmware selbst bauen: `firmware/build.sh` (Docker, Debian trixie, arm-none-eabi
 | M8a | B_MODOUT (bzw. A_MODOUT) im Umschaltfall: PC B zusätzlich anstecken, Oszilloskop an MODOUT, Spitzenwert bis MOD_EN A = 0 | **< 6,0 V** (ME6211C50 abs. max. 6,5 V); bei Überschreitung vor Serie Klemmung nachrüsten | |
 | M9 | B_AUX / B_SYS | ≤ 5,1 V, ≥ 4,4 V wünschenswert | |
 | M10 | Spannung an J202 (Gerät gesteckt) | ≥ 4,4 V wünschenswert (siehe Leistungsbilanz) | |
-| M11 | Strom aus PC A (USB-Messadapter), Tastatur an A, Maus an B | typ. ~210 mA, ungünstig ≤ 470 mA (berechnet) | |
+| M11 | Strom aus PC A (USB-Messadapter), Tastatur an A, Maus an B | typ. ~220 mA, ungünstig ≤ 455 mA (berechnet) | |
 | M12 | Maus an B bewegt Zeiger auf PC A, Tastatur an A tippt auf PC A | funktioniert | |
 | M13 | Umschalten auf B (Hotkey/Bildschirmrand) ohne PC B | wird verhindert (Umschaltsperre) | |
 | M14 | PC B zusätzlich an J201 | B wechselt auf VIN1 (LOCAL_PWR B = 1); MOD_EN A geht nach ≤ ~0,7 s auf 0 | |

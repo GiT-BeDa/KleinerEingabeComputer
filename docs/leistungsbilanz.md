@@ -7,23 +7,25 @@ Betrachtet wird der kritische Fall: nur PC A ist angeschlossen und versorgt beid
 | Größe | typisch | ungünstig | Quelle/Annahme |
 |---|---:|---:|---|
 | RP2040 inkl. PIO-USB, 120 MHz [mA] | 30 | 50 | Annahme nach RP2040-Datenblatt (Kap. Stromaufnahme) + Reserve |
-| Flash W25Q16JV aktiv [mA] | 4 | 15 | Datenblatt W25Q16JV, Lesen 4–15 mA |
+| Flash W25Q16JV in Ruhe [mA] | 0.05 | 0.05 | Datenblatt W25Q16JV, höchstens 50 µA; die Firmware läuft aus dem RAM, der Flash arbeitet nur beim Start, Speichern und Update |
 | ISO7721 eine Seite bei 3,7 Mbit/s [mA] | 3 | 5 | Datenblatt ISO7721 (Versorgungsstrom je Seite) |
 | LED (3,3 V − 1,9 V)/470 Ω [mA] | 3.0 | 3.0 | berechnet |
 | Gerät am USB-A (Tastatur bzw. Maus) [mA] | 50 | 100 | Annahme; 100 mA = eine USB-Lasteinheit |
 | Wirkungsgrad F0505S-1WR3 bei Teillast | 0.8 | 0.7 | Datenblatt: 85–88 % bei Volllast, Teillast schlechter → Annahme |
 | VBUS am Eingang [V] | 5.0 | 4.75 | USB 2.0: 4,75–5,25 V am Host |
 | Modulausgang vor Klemmregler [V] | 5.0 | 5.4 | Datenblatt: ±15 % Toleranz, Lastregelung bis 12 % |
-| 3,3-V-Strom je Domäne [mA] | 40 | 73 | berechnet |
-| Last Domäne B aus Modul [mA] | 90 | 173 | berechnet |
+| 3,3-V-Strom je Domäne [mA] | 36 | 58 | berechnet |
+| Last Domäne B aus Modul [mA] | 86 | 158 | berechnet |
 | Grundlast 2×470 Ω [mA] | 21 | 23 | berechnet |
-| Leistung Modulausgang [W] | 0.56 | 1.06 | berechnet |
-| Leistung Moduleingang [W] | 0.70 | 1.51 | berechnet |
-| Strom Moduleingang aus VBUS A [mA] | 139 | 318 | berechnet |
-| **Gesamtstrom aus PC A [mA]** | 229 | 491 | berechnet |
-| **Reserve bis 500 mA [mA]** | 271 | 9 | berechnet |
+| Leistung Modulausgang [W] | 0.54 | 0.98 | berechnet |
+| Leistung Moduleingang [W] | 0.67 | 1.40 | berechnet |
+| Strom Moduleingang aus VBUS A [mA] | 134 | 294 | berechnet |
+| **Gesamtstrom aus PC A [mA]** | 220 | 452 | berechnet |
+| **Reserve bis 500 mA [mA]** | 280 | 48 | berechnet |
 
-Bewertung: typisch reichlich Reserve; im ungünstigen Fall (beide Geräte 100 mA, schlechter Wirkungsgrad, 4,75 V) bleiben rechnerisch nur ~9 mA. Geräte mit mehr als 100 mA (z. B. beleuchtete Tastaturen) sind im Ein-PC-Betrieb nicht abgedeckt.
+Bewertung: typisch reichlich Reserve; im ungünstigen Fall (beide Geräte 100 mA, schlechter Wirkungsgrad, 4,75 V) bleiben rechnerisch nur ~48 mA. Geräte mit mehr als 100 mA (z. B. beleuchtete Tastaturen) sind im Ein-PC-Betrieb nicht abgedeckt.
+
+Die Grundlast am Wandler kostet am PC rechnerisch ~27 mA (typisch) bis ~37 mA (ungünstig). Ob sie entfallen kann, entscheidet die Leerlaufspannung des Wandlers (Messung M8a).
 
 ## Strombegrenzung und Schutz
 
@@ -38,4 +40,4 @@ Modul 4,25 V (−15 %) → Klemmregler (Dropout ~0,1 V) → TPS2116 (~50 mΩ) �
 
 ## Zwei-PC-Betrieb
 
-Jede Domäne versorgt sich selbst aus ihrem PC (TPS2116 bevorzugt VIN1); beide Wandler sind aus (Firmware), Strom je PC ≈ 3,3-V-Last + eigenes Gerät (typ. ~90 mA, ungünstig ~170 mA).
+Jede Domäne versorgt sich selbst aus ihrem PC (TPS2116 bevorzugt VIN1); beide Wandler sind aus (Firmware), Strom je PC ≈ 3,3-V-Last + eigenes Gerät (typ. ~90 mA, ungünstig ~160 mA).
