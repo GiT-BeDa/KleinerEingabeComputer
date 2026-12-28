@@ -15,7 +15,7 @@ ZWECK = [
     ("doku/kupfer_", "Kupferlagen als PDF", "exportiert"),
     ("doku/ansicht_", "3D-Ansichten", "gerendert"),
     ("doku/kec.step", "3D-Modell", "exportiert"),
-    ("firmware/", "Firmware-Abbilder (UF2/BIN/ELF)", "kompiliert, nicht auf Hardware getestet"),
+    ("firmware/", "Firmware-Abbilder (UF2/BIN/ELF)", "kompiliert, läuft auf einem Erstmuster mit einem PC"),
 ]
 
 

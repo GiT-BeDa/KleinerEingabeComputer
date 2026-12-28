@@ -42,6 +42,7 @@ Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil d
 | Aufbau | zwei Raspberry Pi Pico auf Träger | eine Platine, zwei RP2040 + Flash |
 | Nur ein PC an | andere Seite stromlos, ihr Gerät fällt aus | isolierter Wandler versorgt die andere Seite mit |
 | Wechsel auf ausgeschalteten PC | möglich (Zeiger „verschwindet“) | gesperrt, solange der PC nicht enumeriert ist |
+| Abfrage der Maus | so oft, wie die Maus es anmeldet | jede Millisekunde (1000 Hz), auch wenn sie an KEC weniger anmeldet; Low-Speed-Mäuse unverändert |
 | USB-A-Anschlüsse | ungeschaltet | Schalter mit Strombegrenzung 0,45 A, 2 × 22 µF |
 | Trennabstand | ≈ 1,6 mm | ≥ 3,5 mm Kupfer (4-mm-Trennstreifen) |
 | Status-LED | Pico-LED an GP25 | rote LED an GP25 (470 Ω) je Seite |

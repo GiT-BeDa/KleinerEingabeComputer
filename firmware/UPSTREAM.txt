@@ -26,3 +26,6 @@ KEC-Firmwarestand 8 (Versionsnummer 908, Anzeige 0.808): Antworten beim Update t
 KEC-Firmwarestand 9 (Versionsnummer 909, Anzeige 0.809): Schutz gegen RP2040-E15 in TinyUSB (dcd_rp2040.c, rp2040_usb.c/.h) auf Interrupt-IN erweitert.
 - TinyUSB hält nur Bulk-IN in den letzten 200 us eines USB-Takts zurück, jetzt auch Tastatur- und Mausmeldungen. Der Takt-Interrupt läuft dafür, solange solche Endpunkte offen sind.
 - Bei einem Wechsel des Pico SDK oder von TinyUSB neu prüfen: firmware/tests/usb_e15/run.sh
+KEC-Firmwarestand 10 (Versionsnummer 910, Anzeige 0.810): Full-Speed-Mäuse werden jede Millisekunde abgefragt (hid_host.c, hidh_open), egal welches Intervall sie anmelden.
+- Anlass: Corsair M65 RGB Ultra meldet für High- und Full-Speed bInterval 4, das sind an KEC 4 ms = 250 Hz statt 1000 Hz.
+- Tastaturen, Low-Speed-Mäuse und Schnittstellen ohne Boot-Maus-Kennung bleiben unverändert. Test: firmware/tests/maus_abfrage/run.sh

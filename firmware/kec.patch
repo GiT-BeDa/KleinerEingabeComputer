@@ -9,7 +9,7 @@ index 61cbf5a..f10807b 100644
 -        path: build/deskhop.uf2
 +        path: build/kec.uf2
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a83f8f2..78c15d1 100644
+index a83f8f2..c2bcd7c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -70,6 +70,10 @@ set(COMMON_SOURCES
@@ -50,17 +50,19 @@ index a83f8f2..78c15d1 100644
  )
  
  ## Support building a debug version
-@@ -138,7 +146,13 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
+@@ -138,7 +146,15 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
  pico_add_extra_outputs(${binary})
  
  # For internal firmware use, to simplify comparison: 0.72 -> 172
 -math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} + 100")
-+# KEC: eigene Stelle angehängt (0.80, KEC-Stand 9 -> 909, Webkonfiguration zeigt 0.809). Bei JEDER Firmwareänderung KEC_REV erhöhen,
++# KEC: eigene Stelle angehängt (0.80, KEC-Stand 10 -> 910, Webkonfiguration zeigt 0.810). Bei JEDER Firmwareänderung KEC_REV erhöhen,
 +# sonst übernimmt die Gegenseite das Update nicht (sie vergleicht nur auf "größer").
-+set(KEC_REV 9)
++set(KEC_REV 10)
 +math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 10 + ${KEC_REV} + 100")
-+if (KEC_REV GREATER 9)
-+  message(FATAL_ERROR "KEC_REV ist einstellig (0-9)")
++# Ab Stand 10 läuft die Nummer in die nächste Zehnerstelle. Beim Wechsel auf eine neuere Originalversion (VERSION_MINOR)
++# KEC_REV deshalb so wählen, dass FIRMWARE_VERSION größer bleibt als die zuletzt ausgelieferte.
++if (KEC_REV GREATER 99)
++  message(FATAL_ERROR "KEC_REV darf höchstens 99 sein")
 +endif()
  
  ## Post-Build Commands
@@ -402,6 +404,26 @@ index d7b425a..9817213 100644
  with open(output_filename, 'wb') as f:
 -    f.write(struct.pack('<IHI', MAGIC_VALUE, int(version), crc32_value))
 +    f.write(struct.pack('<IHHI', MAGIC_VALUE, int(version), 0, crc32_value))
+diff --git a/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c b/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c
+index 115a8a4..afbdb15 100644
+--- a/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c
++++ b/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c
+@@ -491,7 +491,14 @@ bool hidh_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const* desc_
+ 
+   for (int i = 0; i < desc_itf->bNumEndpoints; i++) {
+     TU_ASSERT(TUSB_DESC_ENDPOINT == desc_ep->bDescriptorType);
+-    TU_ASSERT(tuh_edpt_open(daddr, desc_ep));
++    // KEC: poll full-speed mice every millisecond. Some high-speed gaming mice report the same bInterval for both
++    // speeds (Corsair M65 RGB Ultra: 4), which means 1 ms at high speed but 4 ms (250 Hz) at full speed.
++    tusb_desc_endpoint_t ep_cfg = *desc_ep;
++    if (HID_SUBCLASS_BOOT == desc_itf->bInterfaceSubClass && HID_ITF_PROTOCOL_MOUSE == desc_itf->bInterfaceProtocol &&
++        TUSB_DIR_IN == tu_edpt_dir(desc_ep->bEndpointAddress) && TUSB_SPEED_FULL == tuh_speed_get(daddr)) {
++      ep_cfg.bInterval = 1;
++    }
++    TU_ASSERT(tuh_edpt_open(daddr, &ep_cfg));
+ 
+     if (tu_edpt_dir(desc_ep->bEndpointAddress) == TUSB_DIR_IN) {
+       p_hid->ep_in = desc_ep->bEndpointAddress;
 diff --git a/pico-sdk/lib/tinyusb/src/host/usbh.c b/pico-sdk/lib/tinyusb/src/host/usbh.c
 index 53b8527..88465d7 100644
 --- a/pico-sdk/lib/tinyusb/src/host/usbh.c
