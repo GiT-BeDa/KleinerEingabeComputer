@@ -1,4 +1,4 @@
-/* Hosttests der DeskHop-C-Stromlogik: Szenarien laut Anforderungen (Betrieb mit einem PC, Rückspeisung, Umschaltung). */
+/* Hosttests der KEC-Stromlogik: Szenarien laut Anforderungen (Betrieb mit einem PC, Rückspeisung, Umschaltung). */
 #include <stdio.h>
 #include <string.h>
 #include "power_logic.h"

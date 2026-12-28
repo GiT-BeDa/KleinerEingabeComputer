@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Leistungsbilanz DeskHop-C (berechnet, nicht gemessen). Schreibt docs/leistungsbilanz.md.
+"""Leistungsbilanz KEC (berechnet, nicht gemessen). Schreibt docs/leistungsbilanz.md.
 Alle Eingangswerte sind Annahmen bzw. Datenblattwerte; jede Zeile nennt ihre Quelle."""
 import os
 
@@ -26,7 +26,7 @@ for name, f in FALL.items():
     rows.append((name, f, i3, ib, ipre, p_out, p_in, i_mod_in, ia, LIMIT - ia))
 
 L = []
-L.append("# Leistungsbilanz DeskHop-C (Rev. C3)\n")
+L.append("# Leistungsbilanz KEC (Rev. C3)\n")
 L.append("Status: **berechnet** (Skript `tools/leistungsbilanz.py`), **nicht gemessen**. Annahmen siehe Tabelle; Messplan in `docs/inbetriebnahme.md`.\n")
 L.append("Betrachtet wird der kritische Fall: nur PC A ist angeschlossen und versorgt beide Domänen; an jedem USB-A-Anschluss hängt ein Gerät (Tastatur an A, Maus an B oder umgekehrt).\n")
 L.append("| Größe | typisch | ungünstig | Quelle/Annahme |\n|---|---:|---:|---|")

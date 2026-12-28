@@ -1,4 +1,4 @@
-# Leistungsbilanz DeskHop-C (Rev. C3)
+# Leistungsbilanz KEC (Rev. C3)
 
 Status: **berechnet** (Skript `tools/leistungsbilanz.py`), **nicht gemessen**. Annahmen siehe Tabelle; Messplan in `docs/inbetriebnahme.md`.
 

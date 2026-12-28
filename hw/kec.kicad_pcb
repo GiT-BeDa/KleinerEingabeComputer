@@ -1374,7 +1374,7 @@
 			)
 		)
 	)
-	(footprint "deskhop:L_FTC252012"
+	(footprint "kec:L_FTC252012"
 		(layer "F.Cu")
 		(uuid "0a04191b-1776-4332-a93b-590f6f98fcca")
 		(at 69.9 65.65 90)
@@ -6377,7 +6377,7 @@
 			)
 		)
 	)
-	(footprint "deskhop:L_FTC252012"
+	(footprint "kec:L_FTC252012"
 		(layer "F.Cu")
 		(uuid "2a538f34-c64f-4ad8-95d2-89de73139147")
 		(at 73.15 65.65 180)
@@ -10767,7 +10767,7 @@
 			)
 		)
 	)
-	(footprint "deskhop:SOIC-8_3.9x4.9mm_P1.27mm_Iso4mm"
+	(footprint "kec:SOIC-8_3.9x4.9mm_P1.27mm_Iso4mm"
 		(layer "F.Cu")
 		(uuid "59bc1c5e-7d36-4479-b695-fe6c4635f7da")
 		(at 80 77)
@@ -10941,7 +10941,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "deskhop:SIP7_F_S-1WR3"
+	(footprint "kec:SIP7_F_S-1WR3"
 		(layer "F.Cu")
 		(uuid "6088fab8-8059-402b-a3b2-6ef64838db0e")
 		(at 81.27 68.45)
@@ -11963,7 +11963,7 @@
 			)
 		)
 	)
-	(footprint "deskhop:L_FTC252012"
+	(footprint "kec:L_FTC252012"
 		(layer "F.Cu")
 		(uuid "6be091a2-61d0-444c-b0f0-a50632b97aa6")
 		(at 86.85 65.65)
@@ -12078,7 +12078,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "deskhop:L_FTC252012"
+	(footprint "kec:L_FTC252012"
 		(layer "F.Cu")
 		(uuid "6de6574f-0314-4f08-8657-9d0eaea4167e")
 		(at 90.1 65.65 90)
@@ -16883,7 +16883,7 @@
 			)
 		)
 	)
-	(footprint "deskhop:SIP7_F_S-1WR3"
+	(footprint "kec:SIP7_F_S-1WR3"
 		(layer "F.Cu")
 		(uuid "a0a8ff69-569a-43dc-974f-5751d4fa99dc")
 		(at 78.73 62.85 180)

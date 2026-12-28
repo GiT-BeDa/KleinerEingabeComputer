@@ -1,0 +1,896 @@
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index 61cbf5a..f10807b 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -45,4 +45,4 @@ jobs:
+       uses: actions/upload-artifact@v4
+       with:
+         name: deskhop-gha-${{ github.run_number }}
+-        path: build/deskhop.uf2
++        path: build/kec.uf2
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a83f8f2..7c96e21 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -70,6 +70,8 @@ set(COMMON_SOURCES
+   ${SRC_DIR}/usb.c
+   ${SRC_DIR}/main.c
+   ${SRC_DIR}/ramdisk.c
++  ${SRC_DIR}/power.c
++  ${SRC_DIR}/power_logic.c
+   ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c
+   ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c
+ )
+@@ -88,6 +90,7 @@ set(COMMON_LINK_LIBRARIES
+   hardware_gpio
+   hardware_pio
+   hardware_dma
++  hardware_adc
+ 
+   tinyusb_device 
+   tinyusb_host
+@@ -95,7 +98,7 @@ set(COMMON_LINK_LIBRARIES
+   pico_unique_id
+   Pico-PIO-USB
+ )
+-set(binary deskhop)
++set(binary kec)
+ 
+ ## Disk Image Configuration
+ # This assembles disk.S, then updates the elf section in post-build
+@@ -115,6 +118,8 @@ target_compile_definitions(${binary}
+     PIO_USB_USE_TINYUSB=${PIO_USE_TINYUSB}
+     PIO_USB_DP_PIN_DEFAULT=${DP_PIN_DEFAULT}
+     __disk_file_path__="${DISK_BIN}"
++    # KEC: eigener Quarz statt Pico-Bestückung, Anlaufzeit ca. 64 ms statt 1 ms
++    PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64
+ )
+ 
+ ## Support building a debug version
+@@ -138,7 +143,13 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
+ pico_add_extra_outputs(${binary})
+ 
+ # For internal firmware use, to simplify comparison: 0.72 -> 172
+-math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} + 100")
++# KEC: eigene Stelle angehängt (0.80, KEC-Stand 2 -> 902, Webkonfiguration zeigt 0.802). Bei JEDER Firmwareänderung KEC_REV erhöhen,
++# sonst übernimmt die Gegenseite das Update nicht (sie vergleicht nur auf "größer").
++set(KEC_REV 2)
++math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 10 + ${KEC_REV} + 100")
++if (KEC_REV GREATER 9)
++  message(FATAL_ERROR "KEC_REV ist einstellig (0-9)")
++endif()
+ 
+ ## Post-Build Commands
+ add_custom_command(
+diff --git a/disk/create.sh b/disk/create.sh
+index 25f2002..2037c20 100755
+--- a/disk/create.sh
++++ b/disk/create.sh
+@@ -3,7 +3,7 @@
+ 
+ dd if=/dev/zero of=fat.img bs=2M count=1
+ 
+-mkdosfs  -F12 -n DESKHOP -i 0 fat.img
++mkdosfs  -F12 -n KEC -i 0 fat.img
+ 
+ sudo mount -o loop,x-mount.mkdir -t vfat fat.img /mnt/disk/
+ sudo cp ../webconfig/config.htm /mnt/disk/config.htm
+diff --git a/disk/disk.img b/disk/disk.img
+index 2ab4fd854afdcb2724584a07aada40b332312f91..1cb50cb53f4aa30d1992a4216dfa28037a0e531d 100644
+GIT binary patch
+delta 10253
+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
+z9-p@rm}WpH%0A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
+
+delta 8421
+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
+
+diff --git a/pico-sdk/lib/tinyusb/src/host/usbh.c b/pico-sdk/lib/tinyusb/src/host/usbh.c
+index 53b8527..88465d7 100644
+--- a/pico-sdk/lib/tinyusb/src/host/usbh.c
++++ b/pico-sdk/lib/tinyusb/src/host/usbh.c
+@@ -1324,6 +1324,7 @@ static void process_enumeration(tuh_xfer_t* xfer) {
+     }
+ 
+     if (!retry) {
++      failed_count = 0; // DeskHop-C: next enumeration gets a fresh retry budget (hrvach/deskhop#373)
+       enum_full_complete();
+     }
+ 
+diff --git a/src/handlers.c b/src/handlers.c
+index 460d149..d8ac538 100644
+--- a/src/handlers.c
++++ b/src/handlers.c
+@@ -21,6 +21,10 @@ void output_toggle_hotkey_handler(device_t *state, hid_keyboard_report_t *report
+     if (state->switch_lock)
+         return;
+ 
++    /* KEC: nicht auf einen PC wechseln, der nicht enumeriert ist */
++    if (!power_may_switch_to(state, state->active_output ^ 1))
++        return;
++
+     state->active_output ^= 1;
+     set_active_output(state, state->active_output);
+ };
+diff --git a/src/include/main.h b/src/include/main.h
+index 4fb63a5..0a0b903 100644
+--- a/src/include/main.h
++++ b/src/include/main.h
+@@ -45,6 +45,7 @@
+ #include "setup.h"
+ #include "tasks.h"
+ #include "watchdog.h"
++#include "power.h"
+ 
+ 
+ #include <hardware/structs/ioqspi.h>
+diff --git a/src/include/power.h b/src/include/power.h
+new file mode 100644
+index 0000000..2f83a5c
+--- /dev/null
++++ b/src/include/power.h
+@@ -0,0 +1,20 @@
++#ifndef POWER_H
++#define POWER_H
++#include "power_logic.h"
++
++#define GPIO_PORT_EN    2   /* SY6280 EN, USB-A-Anschluss */
++#define GPIO_MOD_EN     3   /* SY6280 EN, Speisung des isolierten Wandlers */
++#define GPIO_LOCAL_PWR 24   /* TPS2116 ST, high = eigener PC */
++#define GPIO_ADC_SYS   26   /* SYS über 22k/22k */
++#define GPIO_ADC_PORT  27   /* Port-Spannung über 22k/22k */
++
++
++void power_init(void);
++void power_task(device_t *state);
++void power_send_status_task(device_t *state);
++void handle_power_status_msg(uart_packet_t *packet, device_t *state);
++bool power_may_switch_to(device_t *state, uint8_t target);
++uint16_t power_sys_mv(void);
++uint16_t power_port_mv(void);
++
++#endif
+diff --git a/src/include/power_logic.h b/src/include/power_logic.h
+new file mode 100644
+index 0000000..05956c3
+--- /dev/null
++++ b/src/include/power_logic.h
+@@ -0,0 +1,71 @@
++/*
++ * KEC: Entscheidungslogik der Stromversorgung (ohne SDK-Abhängigkeiten, auf dem PC testbar).
++ *
++ * Jede Domäne (Platine A bzw. B auf einer Leiterplatte) hat:
++ *  - PORT_EN: schaltet den USB-A-Anschluss (Tastatur/Maus) über SY6280 an SYS
++ *  - MOD_EN : schaltet die eigene PC-Versorgung (VBUS) über SY6280 auf den isolierten
++ *             DC/DC-Wandler, der die andere Domäne mitversorgt
++ *  - LOCAL_PWR: TPS2116-ST, high = SYS kommt vom eigenen PC (VIN1)
++ *  - ADC: SYS/2 und PORT/2
++ */
++#ifndef POWER_LOGIC_H
++#define POWER_LOGIC_H
++#include <stdbool.h>
++#include <stdint.h>
++
++#define PWR_SYS_MIN_MV        4300u   /* Untergrenze SYS am eigenen PC (Port-Freigabe und Wandler) */
++#define PWR_SYS_MIN_AUX_MV    4000u   /* Untergrenze SYS, wenn die Gegenseite speist (Bilanz ungünstig ca. 4,1 V) */
++#define PWR_SYS_MAX_MV        5600u   /* Obergrenze SYS (TPS2116/SY6280 abs. max. 6 V) */
++#define PWR_UNDERVOLT_MS       100u   /* so lange darf SYS bei offenem Port unter Minimum liegen */
++#define PWR_PORT_RETRY_MS     2000u   /* Wartezeit nach Abschaltung wegen Unter-/Überspannung */
++#define PWR_MOUNT_SETTLE_MS   1500u   /* erst so lange nach Enumeration den Wandler einschalten */
++#define PWR_PEER_TIMEOUT_MS   1000u   /* Gegenstelle gilt danach als stromlos */
++#define PWR_PEER_OWNPC_MS      500u   /* so lange muss die Gegenstelle eigenen PC melden, bevor wir abschalten */
++#define PWR_UNMOUNT_PORT_MS   3000u   /* eigener PC da, aber nicht enumeriert: Port nach dieser Zeit aus,
++                                         sofern auch der PC der Gegenseite nicht enumeriert ist */
++#define PWR_USB_ATTACH_MS      100u   /* VBUS muss so lange stabil sein, bevor D+ hochgezogen wird */
++
++typedef struct {
++    uint32_t now_ms;
++    bool     own_pc;        /* LOCAL_PWR (TPS2116 nutzt VIN1 = eigener PC) */
++    bool     mounted;       /* USB-Gerät beim eigenen PC enumeriert */
++    uint16_t sys_mv;        /* gemessene SYS-Spannung */
++    bool     peer_seen;     /* je ein Statuspaket der Gegenstelle empfangen */
++    uint32_t peer_last_ms;  /* Zeitpunkt des letzten Statuspakets */
++    bool     peer_own_pc;
++    bool     peer_mounted;
++} power_inputs_t;
++
++typedef struct {
++    bool     port_en;
++    bool     mod_en;
++    bool     usb_attach;    /* beim eigenen PC anmelden (D+-Pullup) */
++    /* interner Zustand */
++    bool     mounted_prev;
++    bool     own_pc_prev;
++    uint32_t own_pc_since_ms;
++    uint32_t mounted_since_ms;
++    uint32_t unmounted_since_ms;
++    uint32_t undervolt_since_ms;
++    bool     undervolt_active;
++    uint32_t port_block_until_ms;
++    uint32_t peer_ownpc_since_ms;
++    bool     peer_ownpc_prev;
++    bool     init;
++} power_state_t;
++
++/* Ist die Gegenstelle aktuell erreichbar (Statuspaket innerhalb des Timeouts)? */
++bool power_peer_alive(const power_inputs_t *in);
++
++/* Ein Entscheidungsschritt; aktualisiert st->port_en, st->mod_en und st->usb_attach. */
++void power_step(power_state_t *st, const power_inputs_t *in);
++
++/*
++ * Darf auf Ausgang `target` umgeschaltet werden?
++ * own_role: eigene Rolle (0 = A, 1 = B). Ein Ausgang ist verfügbar, wenn der zugehörige PC enumeriert ist.
++ * Ist keiner verfügbar, wird nicht blockiert (Verhalten wie Original).
++ */
++bool power_output_available(uint8_t target, uint8_t own_role, bool own_mounted,
++                            bool peer_alive, bool peer_mounted);
++
++#endif
+diff --git a/src/include/protocol.h b/src/include/protocol.h
+index 2b947fd..9e62257 100644
+--- a/src/include/protocol.h
++++ b/src/include/protocol.h
+@@ -36,6 +36,7 @@ enum packet_type_e {
+     PROXY_PACKET_MSG     = 23,
+     REQUEST_BYTE_MSG     = 24,
+     RESPONSE_BYTE_MSG    = 25,
++    POWER_STATUS_MSG     = 40,  /* KEC: Versorgungsstatus der Gegenstelle */
+ };
+ 
+ typedef enum {
+diff --git a/src/main.c b/src/main.c
+index 6f682b7..80609eb 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -30,6 +30,8 @@ int main(void) {
+         [3] = {.exec = &process_mouse_queue_task, .frequency = _HZ(2000)},   // | Check if there were any mouse movements and send them
+         [4] = {.exec = &process_hid_queue_task,   .frequency = _HZ(1000)},   // | Check if there are any packets to send over vendor link
+         [5] = {.exec = &process_uart_tx_task,     .frequency = _TOP()},      // | Check if there are any packets to send over UART
++        [6] = {.exec = &power_task,               .frequency = _HZ(100)},    // | KEC: Port/Wandler schalten
++        [7] = {.exec = &power_send_status_task,   .frequency = _HZ(5)},      // | KEC: Versorgungsstatus senden
+     };                                                                       // `----- then go back and repeat forever
+     const int NUM_TASKS = ARRAY_SIZE(tasks_core0);
+ 
+diff --git a/src/mouse.c b/src/mouse.c
+index 6bd4344..d9d065c 100644
+--- a/src/mouse.c
++++ b/src/mouse.c
+@@ -188,6 +188,10 @@ int16_t scale_y_coordinate(int screen_from, int screen_to, device_t *state) {
+ 
+ void switch_to_another_pc(
+     device_t *state, output_t *output, int output_to, int direction) {
++    /* KEC: nicht auf einen PC wechseln, der nicht enumeriert ist */
++    if (!power_may_switch_to(state, output_to))
++        return;
++
+     uint8_t *mouse_park_pos = &state->config.output[state->active_output].mouse_park_pos;
+ 
+     int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
+diff --git a/src/power.c b/src/power.c
+new file mode 100644
+index 0000000..2daf2ff
+--- /dev/null
++++ b/src/power.c
+@@ -0,0 +1,134 @@
++/*
++ * KEC: Stromsteuerung (Hardware-Anbindung von power_logic.c)
++ *
++ * - Statuspaket POWER_STATUS_MSG alle 200 ms an die Gegenstelle (eigener PC, enumeriert, SYS in 10 mV)
++ * - PORT_EN/MOD_EN nach power_step()
++ * - USB-Anmeldung (D+-Pullup) nur, solange der eigene PC VBUS liefert
++ * - Umschaltsperre: kein Wechsel auf einen Ausgang, dessen PC nicht enumeriert ist
++ */
++#include "main.h"
++#include <hardware/adc.h>
++
++static power_state_t pwr_state;
++static volatile bool     peer_seen;
++static volatile uint32_t peer_last_ms;
++static volatile bool     peer_own_pc;
++static volatile bool     peer_mounted;
++static uint16_t          sys_mv_filt;
++static uint16_t          port_mv_filt;
++
++static uint16_t read_mv(uint input) {
++    adc_select_input(input);
++    uint32_t raw = adc_read();                  /* 12 bit, Referenz 3,3 V */
++    return (uint16_t)((raw * 3300u * 2u) / 4095u);  /* Teiler 22k/22k */
++}
++
++static uint32_t now_ms(void) {
++    return to_ms_since_boot(get_absolute_time());
++}
++
++void power_init(void) {
++    /* Ausgänge zuerst definiert aus (die Pulldowns auf der Platine halten EN bis hierhin low) */
++    gpio_init(GPIO_PORT_EN);
++    gpio_put(GPIO_PORT_EN, 0);
++    gpio_set_dir(GPIO_PORT_EN, GPIO_OUT);
++
++    gpio_init(GPIO_MOD_EN);
++    gpio_put(GPIO_MOD_EN, 0);
++    gpio_set_dir(GPIO_MOD_EN, GPIO_OUT);
++
++    gpio_init(GPIO_LOCAL_PWR);
++    gpio_set_dir(GPIO_LOCAL_PWR, GPIO_IN);
++    gpio_disable_pulls(GPIO_LOCAL_PWR);       /* externer 10k-Pullup auf 3,3 V */
++
++    adc_init();
++    adc_gpio_init(GPIO_ADC_SYS);
++    adc_gpio_init(GPIO_ADC_PORT);
++    sys_mv_filt  = read_mv(GPIO_ADC_SYS - 26);
++    port_mv_filt = read_mv(GPIO_ADC_PORT - 26);
++}
++
++uint16_t power_sys_mv(void)  { return sys_mv_filt; }
++uint16_t power_port_mv(void) { return port_mv_filt; }
++
++static void fill_inputs(device_t *state, power_inputs_t *in) {
++    in->now_ms       = now_ms();
++    in->own_pc       = gpio_get(GPIO_LOCAL_PWR);
++    in->mounted      = state->tud_connected;
++    in->sys_mv       = sys_mv_filt;
++    in->peer_seen    = peer_seen;
++    in->peer_last_ms = peer_last_ms;
++    in->peer_own_pc  = peer_own_pc;
++    in->peer_mounted = peer_mounted;
++}
++
++/* 100 Hz */
++void power_task(device_t *state) {
++    /* einfacher Tiefpass (1/4) gegen Einzelausreißer */
++    sys_mv_filt  = (uint16_t)((3u * sys_mv_filt  + read_mv(GPIO_ADC_SYS - 26))  / 4u);
++    port_mv_filt = (uint16_t)((3u * port_mv_filt + read_mv(GPIO_ADC_PORT - 26)) / 4u);
++
++    power_inputs_t in;
++    fill_inputs(state, &in);
++    power_step(&pwr_state, &in);
++
++    gpio_put(GPIO_PORT_EN, pwr_state.port_en);
++    gpio_put(GPIO_MOD_EN, pwr_state.mod_en);
++
++    /* tud_init() schaltet den Pullup ein; danach folgt er der eigenen PC-Versorgung.
++       TinyUSB erkennt das Abstecken hier nicht selbst (FORCE_VBUS_DETECT), daher tud_connected zurücksetzen. */
++    static bool attached = true;
++    if (pwr_state.usb_attach != attached) {
++        attached = pwr_state.usb_attach;
++        if (attached) {
++            tud_connect();
++        } else {
++            tud_disconnect();
++            state->tud_connected = false;
++            in.mounted = false;
++        }
++    }
++
++    /* Aktiver Ausgang nicht mehr verfügbar, der andere schon: dorthin wechseln.
++       Beide Platinen rechnen mit denselben Informationen und kommen zum selben Ergebnis. */
++    bool alive = power_peer_alive(&in);
++    uint8_t cur = state->active_output;
++    if (!power_output_available(cur, BOARD_ROLE, in.mounted, alive, in.peer_mounted)
++        && power_output_available(1 - cur, BOARD_ROLE, in.mounted, alive, in.peer_mounted)
++        && !state->fw.upgrade_in_progress) {
++        set_active_output(state, 1 - cur);
++    }
++}
++
++/* 5 Hz, dient zugleich als schneller Lebenszeichen-Kanal */
++void power_send_status_task(device_t *state) {
++    if (state->fw.upgrade_in_progress)
++        return;
++
++    uart_packet_t packet = {
++        .type = POWER_STATUS_MSG,
++        .data = {
++            [0] = gpio_get(GPIO_LOCAL_PWR) ? 1 : 0,
++            [1] = state->tud_connected ? 1 : 0,
++            [2] = pwr_state.port_en ? 1 : 0,
++            [3] = pwr_state.mod_en ? 1 : 0,
++        },
++    };
++    packet.data16[2] = sys_mv_filt;
++    packet.data16[3] = port_mv_filt;
++    queue_try_add(&global_state.uart_tx_queue, &packet);
++}
++
++void handle_power_status_msg(uart_packet_t *packet, device_t *state) {
++    (void)state;
++    peer_own_pc  = packet->data[0] != 0;
++    peer_mounted = packet->data[1] != 0;
++    peer_last_ms = now_ms();
++    peer_seen    = true;
++}
++
++bool power_may_switch_to(device_t *state, uint8_t target) {
++    power_inputs_t in;
++    fill_inputs(state, &in);
++    return power_output_available(target, BOARD_ROLE, in.mounted, power_peer_alive(&in), in.peer_mounted);
++}
+diff --git a/src/power_logic.c b/src/power_logic.c
+new file mode 100644
+index 0000000..3f273f4
+--- /dev/null
++++ b/src/power_logic.c
+@@ -0,0 +1,110 @@
++#include "power_logic.h"
++
++static bool elapsed(uint32_t now, uint32_t since, uint32_t ms) {
++    return (uint32_t)(now - since) >= ms;
++}
++
++bool power_peer_alive(const power_inputs_t *in) {
++    return in->peer_seen && !elapsed(in->now_ms, in->peer_last_ms, PWR_PEER_TIMEOUT_MS);
++}
++
++void power_step(power_state_t *st, const power_inputs_t *in) {
++    uint32_t now = in->now_ms;
++
++    if (!st->init) {
++        st->init = true;
++        st->mounted_prev = false;
++        st->unmounted_since_ms = now;
++        st->port_block_until_ms = now;
++        st->port_en = false;
++        st->mod_en = false;
++        st->own_pc_prev = in->own_pc;
++        st->own_pc_since_ms = now;
++        st->usb_attach = in->own_pc;    /* beim Start keine unnötige Trennung */
++    }
++
++    /* Flanken der Enumeration */
++    if (in->mounted && !st->mounted_prev)
++        st->mounted_since_ms = now;
++    if (!in->mounted && st->mounted_prev)
++        st->unmounted_since_ms = now;
++    st->mounted_prev = in->mounted;
++
++    /* eigener PC neu angesteckt: Startphase für die Enumeration beginnt jetzt */
++    if (in->own_pc && !st->own_pc_prev) {
++        st->own_pc_since_ms = now;
++        st->unmounted_since_ms = now;
++    }
++    st->own_pc_prev = in->own_pc;
++
++    /* ---------- USB-Anmeldung: ohne VBUS kein Pullup an D+ (sonst Spannung an der leeren Buchse) ---------- */
++    if (!in->own_pc)
++        st->usb_attach = false;
++    else if (elapsed(now, st->own_pc_since_ms, PWR_USB_ATTACH_MS))
++        st->usb_attach = true;
++
++    bool peer_alive = power_peer_alive(in);
++
++    /* ---------- Wandler (eigener PC speist die andere Domäne) ---------- */
++    bool peer_has_pc = peer_alive && in->peer_own_pc;
++    if (peer_has_pc && !st->peer_ownpc_prev)
++        st->peer_ownpc_since_ms = now;
++    st->peer_ownpc_prev = peer_has_pc;
++
++    bool may_feed = in->own_pc && in->mounted && elapsed(now, st->mounted_since_ms, PWR_MOUNT_SETTLE_MS)
++                    && in->sys_mv >= PWR_SYS_MIN_MV && in->sys_mv <= PWR_SYS_MAX_MV;
++    if (!may_feed) {
++        st->mod_en = false;
++    } else if (!st->mod_en) {
++        /* einschalten, wenn die Gegenstelle stumm ist oder keinen eigenen PC hat */
++        if (!peer_has_pc)
++            st->mod_en = true;
++    } else {
++        /* ausschalten erst, wenn die Gegenstelle stabil eigenen PC meldet */
++        if (peer_has_pc && elapsed(now, st->peer_ownpc_since_ms, PWR_PEER_OWNPC_MS))
++            st->mod_en = false;
++    }
++
++    /* ---------- USB-A-Anschluss ---------- */
++    bool sys_high = in->sys_mv > PWR_SYS_MAX_MV;
++    bool sys_low  = in->sys_mv < (in->own_pc ? PWR_SYS_MIN_MV : PWR_SYS_MIN_AUX_MV);
++
++    if (st->port_en && sys_low) {
++        if (!st->undervolt_active) {
++            st->undervolt_active = true;
++            st->undervolt_since_ms = now;
++        } else if (elapsed(now, st->undervolt_since_ms, PWR_UNDERVOLT_MS)) {
++            st->port_en = false;
++            st->undervolt_active = false;
++            st->port_block_until_ms = now + PWR_PORT_RETRY_MS;
++        }
++    } else {
++        st->undervolt_active = false;
++    }
++
++    if (sys_high) {
++        st->port_en = false;
++        st->port_block_until_ms = now + PWR_PORT_RETRY_MS;
++    }
++
++    /* eigener PC da, aber (noch) nicht enumeriert: Anschluss nur in der Startphase erlauben,
++       damit ein nicht konfigurierter Port nicht dauerhaft mehr als 100 mA zieht.
++       Ausnahme: Der PC der Gegenseite ist enumeriert. Dann wird das Gerät hier gebraucht, z. B. Maus an B,
++       PC B ausgeschaltet mit 5 V Standby, PC A in Betrieb. */
++    bool pc_ok = !in->own_pc || in->mounted || (peer_alive && in->peer_mounted) || !elapsed(now, st->unmounted_since_ms, PWR_UNMOUNT_PORT_MS);
++    bool blocked = (int32_t)(now - st->port_block_until_ms) < 0;
++
++    if (!pc_ok)
++        st->port_en = false;
++    else if (!st->port_en && !blocked && !sys_low && !sys_high)
++        st->port_en = true;
++}
++
++bool power_output_available(uint8_t target, uint8_t own_role, bool own_mounted,
++                            bool peer_alive, bool peer_mounted) {
++    bool own_ok  = own_mounted;
++    bool peer_ok = peer_alive && peer_mounted;
++    if (!own_ok && !peer_ok)
++        return true;
++    return (target == own_role) ? own_ok : peer_ok;
++}
+diff --git a/src/ramdisk.c b/src/ramdisk.c
+index a239c2e..e551149 100644
+--- a/src/ramdisk.c
++++ b/src/ramdisk.c
+@@ -17,7 +17,7 @@
+ #define BLOCK_SIZE       512
+ 
+ void tud_msc_inquiry_cb(uint8_t lun, uint8_t vendor_id[8], uint8_t product_id[16], uint8_t product_rev[4]) {
+-    strcpy((char *)vendor_id, "DeskHop");
++    strcpy((char *)vendor_id, "KEC");
+     strcpy((char *)product_id, "Config Mode");
+     strcpy((char *)product_rev, "1.0");
+ }
+diff --git a/src/setup.c b/src/setup.c
+index 5b04828..6f2fd0d 100644
+--- a/src/setup.c
++++ b/src/setup.c
+@@ -224,6 +224,9 @@ void initial_setup(device_t *state) {
+     /* Detect which board we're running on */
+     state->board_role = board_autoprobe();
+ 
++    /* KEC: Port- und Wandlerschalter definiert aus, ADC vorbereiten */
++    power_init();
++
+     /* Initialize and configure UART */
+     serial_init();
+ 
+diff --git a/src/uart.c b/src/uart.c
+index 9c5073a..94ae76d 100644
+--- a/src/uart.c
++++ b/src/uart.c
+@@ -88,6 +88,7 @@ const uart_handler_t uart_handler[] = {
+     {.type = FIRMWARE_UPGRADE_MSG, .handler = handle_fw_upgrade_msg},
+ 
+     {.type = HEARTBEAT_MSG, .handler = handle_heartbeat_msg},
++    {.type = POWER_STATUS_MSG, .handler = handle_power_status_msg},
+     {.type = PROXY_PACKET_MSG, .handler = handle_proxy_msg},
+ };
+ 
+diff --git a/src/usb_descriptors.c b/src/usb_descriptors.c
+index d7c1893..b939c88 100644
+--- a/src/usb_descriptors.c
++++ b/src/usb_descriptors.c
+@@ -89,13 +89,13 @@ bool tud_mouse_report(uint8_t mode, uint8_t buttons, int16_t x, int16_t y, int8_
+ char const *string_desc_arr[] = {
+     (const char[]){0x09, 0x04}, // 0: is supported language is English (0x0409)
+     "Hrvoje Cavrak",            // 1: Manufacturer
+-    "DeskHop Switch",           // 2: Product
++    "KEC",                      // 2: Product
+     "0",                        // 3: Serials, should use chip ID
+-    "DeskHop Helper",           // 4: Mouse Helper Interface
+-    "DeskHop Config",           // 5: Vendor Interface
+-    "DeskHop Disk",             // 6: Disk Interface
++    "KEC Helper",               // 4: Mouse Helper Interface
++    "KEC Config",               // 5: Vendor Interface
++    "KEC Disk",                 // 6: Disk Interface
+ #ifdef DH_DEBUG
+-    "DeskHop Debug",            // 7: Debug Interface
++    "KEC Debug",                // 7: Debug Interface
+ #endif
+ };
+ 
+diff --git a/webconfig/config-unpacked.htm b/webconfig/config-unpacked.htm
+index bea44f7..e03f588 100644
+--- a/webconfig/config-unpacked.htm
++++ b/webconfig/config-unpacked.htm
+@@ -674,7 +674,7 @@ img {
+ }
+   </style>
+ 
+-  <title>DeskHop Config</title>
++  <title>KEC Config</title>
+ </head>
+ 
+ <body>
+diff --git a/webconfig/config.htm b/webconfig/config.htm
+index d7e6560..b67899a 100644
+--- a/webconfig/config.htm
++++ b/webconfig/config.htm
+@@ -1 +1 @@
+-<!DOCTYPE html><html lang="en"><head><script>var TINF_OK=0;var TINF_DATA_ERROR=-3;function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288)}function Data(b,a){this.source=b;this.sourceIndex=0;this.tag=0;this.bitcount=0;this.dest=a;this.destLen=0;this.ltree=new Tree();this.dtree=new Tree()}var sltree=new Tree();var sdtree=new Tree();var length_bits=new Uint8Array(30);var length_base=new Uint16Array(30);var dist_bits=new Uint8Array(30);var dist_base=new Uint16Array(30);var clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);var code_tree=new Tree();var lengths=new Uint8Array(288+32);function tinf_build_bits_base(d,c,f,e){var a,b;for(a=0;a<f;++a){d[a]=0}for(a=0;a<30-f;++a){d[a+f]=a/f|0}for(b=e,a=0;a<30;++a){c[a]=b;b+=1<<d[a]}}function tinf_build_fixed_trees(a,c){var b;for(b=0;b<7;++b){a.table[b]=0}a.table[7]=24;a.table[8]=152;a.table[9]=112;for(b=0;b<24;++b){a.trans[b]=256+b}for(b=0;b<144;++b){a.trans[24+b]=b}for(b=0;b<8;++b){a.trans[24+144+b]=280+b}for(b=0;b<112;++b){a.trans[24+144+8+b]=144+b}for(b=0;b<5;++b){c.table[b]=0}c.table[5]=32;for(b=0;b<32;++b){c.trans[b]=b}}var offs=new Uint16Array(16);function tinf_build_tree(c,f,e,a){var b,d;for(b=0;b<16;++b){c.table[b]=0}for(b=0;b<a;++b){c.table[f[e+b]]++}c.table[0]=0;for(d=0,b=0;b<16;++b){offs[b]=d;d+=c.table[b]}for(b=0;b<a;++b){if(f[e+b]){c.trans[offs[f[e+b]]++]=b}}}function tinf_getbit(b){if(!b.bitcount--){b.tag=b.source[b.sourceIndex++];b.bitcount=7}var a=b.tag&1;b.tag>>>=1;return a}function tinf_read_bits(e,a,b){if(!a){return b}while(e.bitcount<24){e.tag|=e.source[e.sourceIndex++]<<e.bitcount;e.bitcount+=8}var c=e.tag&(65535>>>(16-a));e.tag>>>=a;e.bitcount-=a;return c+b}function tinf_decode_symbol(g,c){while(g.bitcount<24){g.tag|=g.source[g.sourceIndex++]<<g.bitcount;g.bitcount+=8}var e=0,f=0,b=0;var a=g.tag;do{f=2*f+(a&1);a>>>=1;++b;e+=c.table[b];f-=c.table[b]}while(f>=0);g.tag=a;g.bitcount-=b;return c.trans[e+f]}function tinf_decode_trees(j,f,c){var n,k,l;var g,h,b;n=tinf_read_bits(j,5,257);k=tinf_read_bits(j,5,1);l=tinf_read_bits(j,4,4);for(g=0;g<19;++g){lengths[g]=0}for(g=0;g<l;++g){var m=tinf_read_bits(j,3,0);lengths[clcidx[g]]=m}tinf_build_tree(code_tree,lengths,0,19);for(h=0;h<n+k;){var a=tinf_decode_symbol(j,code_tree);switch(a){case 16:var e=lengths[h-1];for(b=tinf_read_bits(j,2,3);b;--b){lengths[h++]=e}break;case 17:for(b=tinf_read_bits(j,3,3);b;--b){lengths[h++]=0}break;case 18:for(b=tinf_read_bits(j,7,11);b;--b){lengths[h++]=0}break;default:lengths[h++]=a;break}}tinf_build_tree(f,lengths,0,n);tinf_build_tree(c,lengths,n,k)}function tinf_inflate_block_data(j,a,f){while(1){var b=tinf_decode_symbol(j,a);if(b===256){return TINF_OK}if(b<256){j.dest[j.destLen++]=b}else{var e,h,g;var c;b-=257;e=tinf_read_bits(j,length_bits[b],length_base[b]);h=tinf_decode_symbol(j,f);g=j.destLen-tinf_read_bits(j,dist_bits[h],dist_base[h]);for(c=g;c<g+e;++c){j.dest[j.destLen++]=j.dest[c]}}}}function tinf_inflate_uncompressed_block(e){var b,c;var a;while(e.bitcount>8){e.sourceIndex--;e.bitcount-=8}b=e.source[e.sourceIndex+1];b=256*b+e.source[e.sourceIndex];c=e.source[e.sourceIndex+3];c=256*c+e.source[e.sourceIndex+2];if(b!==(~c&65535)){return TINF_DATA_ERROR}e.sourceIndex+=4;for(a=b;a;--a){e.dest[e.destLen++]=e.source[e.sourceIndex++]}e.bitcount=0;return TINF_OK}function tinf_uncompress(e,b){var f=new Data(e,b);var a,g,c;do{a=tinf_getbit(f);g=tinf_read_bits(f,2,0);switch(g){case 0:c=tinf_inflate_uncompressed_block(f);break;case 1:c=tinf_inflate_block_data(f,sltree,sdtree);break;case 2:tinf_decode_trees(f,f.ltree,f.dtree);c=tinf_inflate_block_data(f,f.ltree,f.dtree);break;default:c=TINF_DATA_ERROR}if(c!==TINF_OK){throw new Error("Data error")}}while(!a);if(f.destLen<f.dest.length){if(typeof f.dest.slice==="function"){return f.dest.slice(0,f.destLen)}else{return f.dest.subarray(0,f.destLen)}}return f.dest}tinf_build_fixed_trees(sltree,sdtree);tinf_build_bits_base(length_bits,length_base,4,3);tinf_build_bits_base(dist_bits,dist_base,2,1);length_bits[28]=0;length_base[28]=258;var compressedData = Uint8Array.from(atob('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'), c => c.charCodeAt(0));var decData = new Uint8Array(100000); tinf_uncompress(compressedData, decData);document.open();document.write(new TextDecoder("utf-8").decode(decData));document.close();</script></head><body></body></html>
+\ No newline at end of file
++<!DOCTYPE html><html lang="en"><head><script>var TINF_OK=0;var TINF_DATA_ERROR=-3;function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288)}function Data(b,a){this.source=b;this.sourceIndex=0;this.tag=0;this.bitcount=0;this.dest=a;this.destLen=0;this.ltree=new Tree();this.dtree=new Tree()}var sltree=new Tree();var sdtree=new Tree();var length_bits=new Uint8Array(30);var length_base=new Uint16Array(30);var dist_bits=new Uint8Array(30);var dist_base=new Uint16Array(30);var clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);var code_tree=new Tree();var lengths=new Uint8Array(288+32);function tinf_build_bits_base(d,c,f,e){var a,b;for(a=0;a<f;++a){d[a]=0}for(a=0;a<30-f;++a){d[a+f]=a/f|0}for(b=e,a=0;a<30;++a){c[a]=b;b+=1<<d[a]}}function tinf_build_fixed_trees(a,c){var b;for(b=0;b<7;++b){a.table[b]=0}a.table[7]=24;a.table[8]=152;a.table[9]=112;for(b=0;b<24;++b){a.trans[b]=256+b}for(b=0;b<144;++b){a.trans[24+b]=b}for(b=0;b<8;++b){a.trans[24+144+b]=280+b}for(b=0;b<112;++b){a.trans[24+144+8+b]=144+b}for(b=0;b<5;++b){c.table[b]=0}c.table[5]=32;for(b=0;b<32;++b){c.trans[b]=b}}var offs=new Uint16Array(16);function tinf_build_tree(c,f,e,a){var b,d;for(b=0;b<16;++b){c.table[b]=0}for(b=0;b<a;++b){c.table[f[e+b]]++}c.table[0]=0;for(d=0,b=0;b<16;++b){offs[b]=d;d+=c.table[b]}for(b=0;b<a;++b){if(f[e+b]){c.trans[offs[f[e+b]]++]=b}}}function tinf_getbit(b){if(!b.bitcount--){b.tag=b.source[b.sourceIndex++];b.bitcount=7}var a=b.tag&1;b.tag>>>=1;return a}function tinf_read_bits(e,a,b){if(!a){return b}while(e.bitcount<24){e.tag|=e.source[e.sourceIndex++]<<e.bitcount;e.bitcount+=8}var c=e.tag&(65535>>>(16-a));e.tag>>>=a;e.bitcount-=a;return c+b}function tinf_decode_symbol(g,c){while(g.bitcount<24){g.tag|=g.source[g.sourceIndex++]<<g.bitcount;g.bitcount+=8}var e=0,f=0,b=0;var a=g.tag;do{f=2*f+(a&1);a>>>=1;++b;e+=c.table[b];f-=c.table[b]}while(f>=0);g.tag=a;g.bitcount-=b;return c.trans[e+f]}function tinf_decode_trees(j,f,c){var n,k,l;var g,h,b;n=tinf_read_bits(j,5,257);k=tinf_read_bits(j,5,1);l=tinf_read_bits(j,4,4);for(g=0;g<19;++g){lengths[g]=0}for(g=0;g<l;++g){var m=tinf_read_bits(j,3,0);lengths[clcidx[g]]=m}tinf_build_tree(code_tree,lengths,0,19);for(h=0;h<n+k;){var a=tinf_decode_symbol(j,code_tree);switch(a){case 16:var e=lengths[h-1];for(b=tinf_read_bits(j,2,3);b;--b){lengths[h++]=e}break;case 17:for(b=tinf_read_bits(j,3,3);b;--b){lengths[h++]=0}break;case 18:for(b=tinf_read_bits(j,7,11);b;--b){lengths[h++]=0}break;default:lengths[h++]=a;break}}tinf_build_tree(f,lengths,0,n);tinf_build_tree(c,lengths,n,k)}function tinf_inflate_block_data(j,a,f){while(1){var b=tinf_decode_symbol(j,a);if(b===256){return TINF_OK}if(b<256){j.dest[j.destLen++]=b}else{var e,h,g;var c;b-=257;e=tinf_read_bits(j,length_bits[b],length_base[b]);h=tinf_decode_symbol(j,f);g=j.destLen-tinf_read_bits(j,dist_bits[h],dist_base[h]);for(c=g;c<g+e;++c){j.dest[j.destLen++]=j.dest[c]}}}}function tinf_inflate_uncompressed_block(e){var b,c;var a;while(e.bitcount>8){e.sourceIndex--;e.bitcount-=8}b=e.source[e.sourceIndex+1];b=256*b+e.source[e.sourceIndex];c=e.source[e.sourceIndex+3];c=256*c+e.source[e.sourceIndex+2];if(b!==(~c&65535)){return TINF_DATA_ERROR}e.sourceIndex+=4;for(a=b;a;--a){e.dest[e.destLen++]=e.source[e.sourceIndex++]}e.bitcount=0;return TINF_OK}function tinf_uncompress(e,b){var f=new Data(e,b);var a,g,c;do{a=tinf_getbit(f);g=tinf_read_bits(f,2,0);switch(g){case 0:c=tinf_inflate_uncompressed_block(f);break;case 1:c=tinf_inflate_block_data(f,sltree,sdtree);break;case 2:tinf_decode_trees(f,f.ltree,f.dtree);c=tinf_inflate_block_data(f,f.ltree,f.dtree);break;default:c=TINF_DATA_ERROR}if(c!==TINF_OK){throw new Error("Data error")}}while(!a);if(f.destLen<f.dest.length){if(typeof f.dest.slice==="function"){return f.dest.slice(0,f.destLen)}else{return f.dest.subarray(0,f.destLen)}}return f.dest}tinf_build_fixed_trees(sltree,sdtree);tinf_build_bits_base(length_bits,length_base,4,3);tinf_build_bits_base(dist_bits,dist_base,2,1);length_bits[28]=0;length_base[28]=258;var compressedData = Uint8Array.from(atob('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'), c => c.charCodeAt(0));var decData = new Uint8Array(100000); tinf_uncompress(compressedData, decData);document.open();document.write(new TextDecoder("utf-8").decode(decData));document.close();</script></head><body></body></html>
+\ No newline at end of file
+diff --git a/webconfig/templates/main.html b/webconfig/templates/main.html
+index c1e70f7..534b368 100644
+--- a/webconfig/templates/main.html
++++ b/webconfig/templates/main.html
+@@ -10,7 +10,7 @@
+     {% include "style.css" %}
+   </style>
+ 
+-  <title>DeskHop Config</title>
++  <title>KEC Config</title>
+ </head>
+ 
+ <body>

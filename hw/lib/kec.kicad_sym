@@ -28,7 +28,7 @@
     (on_board yes)
     (property "Reference" "PS" (at -7.62 6.35 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Value" "F0505S-1WR3" (at -7.62 -6.35 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Footprint" "deskhop:SIP7_F_S-1WR3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Footprint" "kec:SIP7_F_S-1WR3" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "https://datasheet.lcsc.com (YLPTEC F_S-1WR3)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "Isoliertes DC/DC-Modul 5V->5V 1W ungeregelt, 3000 VDC 1 min" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (symbol "F0505S-1WR3_0_1"

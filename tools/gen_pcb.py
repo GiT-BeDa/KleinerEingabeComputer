@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt hw/deskhop-c.kicad_pcb (unverdrahtet) aus design.py + placement.py. Läuft im KiCad-Container."""
+"""Erzeugt hw/kec.kicad_pcb (unverdrahtet) aus design.py + placement.py. Läuft im KiCad-Container."""
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "hw")]
@@ -18,7 +18,7 @@ def P(x, y):
 
 def load_fp(fpid):
     lib, name = fpid.split(":")
-    path = os.path.join(ROOT, "hw", "lib", "deskhop.pretty") if lib == "deskhop" else os.path.join(FPDIR, lib + ".pretty")
+    path = os.path.join(ROOT, "hw", "lib", "kec.pretty") if lib == "kec" else os.path.join(FPDIR, lib + ".pretty")
     fp = pcbnew.FootprintLoad(path, name)
     if fp is None:
         raise SystemExit("Footprint fehlt: " + fpid)
@@ -93,7 +93,7 @@ def optimize_b_rotations(board, pos):
 
 
 def main():
-    out = os.path.join(ROOT, "hw", "deskhop-c.kicad_pcb")
+    out = os.path.join(ROOT, "hw", "kec.kicad_pcb")
     board = pcbnew.NewBoard(out)
     ds = board.GetDesignSettings()
     ds.SetCopperLayerCount(2)
@@ -177,7 +177,7 @@ def main():
         rect_zone(board, nets["GND_B"], layer, placement.XC + g, 0.3, W - 0.3, H - 0.3, "GND_B")
     # Beschriftung
     for txt, x, y, layer, size, ang in [
-        ("DeskHop-C " + design.REVISION, placement.XC, 20.0, pcbnew.B_SilkS, 1.0, 90),
+        (design.AUFDRUCK, placement.XC, 27.0, pcbnew.B_SilkS, 1.0, 90),   # ca. 24 mm lang, mittig im Trennstreifen
         ("Trennung 4 mm", placement.XC, 41.6, pcbnew.F_SilkS, 0.8, 90),   # frei zwischen C303 und H302 (C3: Wandler queren y 20)
         ("PC A", 16.6, 1.2, pcbnew.F_SilkS, 0.9, 0), ("PC B", 45.4, 1.2, pcbnew.F_SilkS, 0.9, 0),
         ("Tastatur/Maus", 18.4, 47.6, pcbnew.F_SilkS, 0.8, 90), ("Tastatur/Maus", W - 18.4, 47.6, pcbnew.F_SilkS, 0.8, 90),

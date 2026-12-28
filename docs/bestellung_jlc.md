@@ -1,4 +1,4 @@
-# Bestellung bei JLCPCB – DeskHop-C Rev. C3 (bestückt)
+# Bestellung bei JLCPCB – KEC Rev. C3 (bestückt)
 
 **Empfehlung: zweistufig bestellen.** Der Entwurf ist noch nie gebaut worden. Stufe 1: 5 bestückte Erstmuster
 (PCB Qty 5, PCBA Qty 5), Prüfplan `docs/inbetriebnahme.md` abarbeiten, insbesondere M8a (Modulspannung beim

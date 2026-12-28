@@ -21,7 +21,7 @@ def txt(p):
         return None
 
 
-L = ["# Prüfbericht DeskHop-C (Rev. C3)\n",
+L = ["# Prüfbericht KEC (Rev. C3)\n",
      f"Erstellt: {datetime.date.today().isoformat()} durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.\n",
      "Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch geprüft** (KiCad ERC/DRC) · **gemessen**. "
      "Gemessen wurde nichts; fünf Erstmuster sind bestellt (11.12.2026), noch nicht geliefert.\n",
@@ -49,7 +49,7 @@ if drc:
     L.append(f"| Parität Leiterplatte ↔ Schaltplan | dto. | {len(drc['schematic_parity'])} Abweichungen | geprüft |")
 else:
     L.append("| Leiterplatten-DRC | – | nicht durchgeführt | – |")
-L.append("| Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/deskhop-c.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |")
+L.append("| Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/kec.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |")
 
 rt = load(B("build", "routing.json"))
 if rt:
@@ -59,7 +59,7 @@ if rt:
 ht = txt(B("build", "hosttest.txt"))
 L.append(f"| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | {ht or 'nicht durchgeführt'} | simuliert (Logik auf dem PC) |")
 
-fw = B("release", "firmware", "deskhop.uf2")
+fw = B("release", "firmware", "kec.uf2")
 if os.path.exists(fw):
     h = hashlib.sha256(open(fw, "rb").read()).hexdigest()
     log = txt(B("build", "firmware_build.log")) or ""
@@ -67,7 +67,7 @@ if os.path.exists(fw):
     ne = sum(1 for l in log.splitlines() if "error" in l.lower() and "werror" not in l.lower())
     gcc = next((l for l in log.splitlines() if l.startswith("arm-none-eabi-gcc")), "arm-none-eabi-gcc")
     wtxt = f"{nw} Compilerwarnungen, {ne} Fehlerzeilen laut `build/firmware_build.log`" if log else "Buildprotokoll fehlt"
-    L.append(f"| Firmware-Build | `firmware/build.sh` (Debian trixie, {gcc}) | deskhop.uf2 erzeugt, SHA256 {h[:16]}…, {wtxt} | kompiliert |")
+    L.append(f"| Firmware-Build | `firmware/build.sh` (Debian trixie, {gcc}) | kec.uf2 erzeugt, SHA256 {h[:16]}…, {wtxt} | kompiliert |")
 else:
     L.append("| Firmware-Build | – | nicht durchgeführt | – |")
 L.append("| Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungsbilanz.md` | berechnet |")
@@ -100,7 +100,7 @@ L.append("- Rev. C3 Entflechtung: Lauf var_c3c, Variante v25 (Masseanbindung GND
 L.append("## Nicht geprüft\n")
 L.append("- Drehlagen in der CPL gegenüber der JLC-Bibliothek: korrigiert nach Erfahrungswerten (`tools/jlc_korrekturen.csv`), für SOT-583, QFN-56, USB-A, Quarz, Module ohne Beleg; Abgleich mit den EasyEDA-Footprints war nicht abrufbar. Kontrolle nach `release/fertigung/drehlagen_pruefliste.md` in der JLC-Vorschau, Bestelloption „Confirm Parts Placement“. Am 18.12.2026 in der JLC-Bestückungsansicht des Auftrags geprüft: Pin 1 und Lage aller gepolten Teile passen.")
 L.append("- Signalqualität USB/QSPI, EMV, thermisches Verhalten, Isolationsfestigkeit der gefertigten Platine.")
-L.append("- Firmware auf echter DeskHop-C-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).")
+L.append("- Firmware auf echter KEC-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).")
 L.append("- Mechanik: Passung der Buchsen J101/J102/J201/J202 an der Kontur nur über Footprint-Lage geprüft; J102/J202 ragen bewusst über die Kante.")
 open(B("docs", "pruefbericht.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L[:20]))

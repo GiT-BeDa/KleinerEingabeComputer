@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Einfacher, reproduzierbarer Zweilagen-Gitterrouter für DeskHop-C (läuft im KiCad-Container).
+"""Einfacher, reproduzierbarer Zweilagen-Gitterrouter für KEC (läuft im KiCad-Container).
 
 Verfahren: Raster 0,05 mm je Lage; Fremdkupfer wird um Abstand + halbe Leiterbreite + halbe Rasterweite
 dilatiert; A* (8 Richtungen + Lagenwechsel über Via) verbindet Pads eines Netzes baumartig; anschließend
@@ -18,7 +18,7 @@ ASTAR.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, 
                   ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_long, ctypes.c_void_p, ctypes.c_int]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PCB = os.environ.get("PCB_FILE") or os.path.join(ROOT, "hw", "deskhop-c.kicad_pcb")   # Varianten: eigene Datei
+PCB = os.environ.get("PCB_FILE") or os.path.join(ROOT, "hw", "kec.kicad_pcb")   # Varianten: eigene Datei
 G = 0.05                     # Rasterweite mm
 CLR = 0.15                   # Abstand mm
 EDGE = 0.55                  # Mittellinie zum Rand: 0,3 mm Regel + halbe Bahnbreite (max. 0,2) + Raster

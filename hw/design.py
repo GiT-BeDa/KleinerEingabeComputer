@@ -1,4 +1,4 @@
-"""DeskHop-C – maßgebliche Entwurfsbeschreibung (einzige Quelle für Schaltplan, PCB und Stückliste).
+"""KEC – maßgebliche Entwurfsbeschreibung (einzige Quelle für Schaltplan, PCB und Stückliste).
 
 Zwei gleich aufgebaute Domänen A und B (je ein RP2040, eine USB-C-Buchse zum PC, eine USB-A-Buchse
 für Tastatur bzw. Maus). Galvanische Trennung zwischen den Domänen; Datenpfad über ISO7721,
@@ -12,8 +12,10 @@ Versorgungskonzept je Domäne d:
 Das Modul wird nur aus dem eigenen PC-Eingang gespeist, nie aus d_SYS: keine Selbstspeiseschleife.
 """
 
-PROJECT = "DeskHop-C"
+PROJECT = "KEC"
 REVISION = "C3"
+# Aufdruck Unterseite ab der nächsten Revision (Betreiber 28.12.2026). Die gefertigte C3 trägt noch „DeskHop-C C3“.
+AUFDRUCK = "KEC v0.1b - www.bk99.de/kec"
 
 # --------------------------------------------------------------------------------------------
 # Bauteilkatalog: Schlüssel -> (Symbol, Footprint, Wert, Hersteller-Teilenummer, Hersteller, LCSC)
@@ -40,7 +42,7 @@ PARTS = {
     "C10u":  ("Device:C", C0805, "10uF 25V", "CL21A106KAYNNNE", "Samsung", "C15850"),
     "C22u":  ("Device:C", C0805, "22uF 25V", "CL21A226MAQNNNE", "Samsung", "C45783"),
     # EMV-Filter der Wandler nach YLPTEC F_S-1WR3 Datenblatt S. 4, Bild 2 / Tabelle 2: Lin = Lout = 4,7 uH
-    "L4u7":  ("Device:L", "deskhop:L_FTC252012", "4.7uH 1.8A", "FTC252012S4R7MBCA", "cjiang", "C5832374"),
+    "L4u7":  ("Device:L", "kec:L_FTC252012", "4.7uH 1.8A", "FTC252012S4R7MBCA", "cjiang", "C5832374"),
     # Y-Kondensator ueber die Trennung: nur Platz vorgesehen, NICHT bestueckt (kein LCSC-Teil -> nicht in BOM/CPL)
     "CY":    ("Device:C", "Capacitor_THT:C_Disc_D8.0mm_W5.0mm_P7.50mm", "Y1 1nF 400VAC DNP", None, None, None),
     "LED":   ("Device:LED", "LED_SMD:LED_0603_1608Metric", "rot", "KT-0603R", "Hubei KENTO", "C2286"),
@@ -50,12 +52,12 @@ PARTS = {
     "MUX":   ("Power_Management:TPS2116DRL", "Package_TO_SOT_SMD:SOT-583-8", "TPS2116DRLR", "TPS2116DRLR", "TI", "C3235557"),
     "LDO33": ("Regulator_Linear:ME6211C33M5", "Package_TO_SOT_SMD:SOT-23-5", "ME6211C33M5G-N", "ME6211C33M5G-N", "MICRONE", "C82942"),
     "LDO50": ("Regulator_Linear:ME6211C33M5", "Package_TO_SOT_SMD:SOT-23-5", "ME6211C50M5G-N", "ME6211C50M5G-N", "MICRONE", "C236670"),
-    "SW":    ("deskhop:SY6280AAC", "Package_TO_SOT_SMD:SOT-23-5", "SY6280AAC", "SY6280AAC", "Silergy", "C55136"),
+    "SW":    ("kec:SY6280AAC", "Package_TO_SOT_SMD:SOT-23-5", "SY6280AAC", "SY6280AAC", "Silergy", "C55136"),
     "ESD":   ("Power_Protection:USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "USBLC6-2SC6", "USBLC6-2SC6", "TECH PUBLIC", "C2687116"),
     "USBC":  ("Connector:USB_C_Receptacle_USB2.0_16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "USB-C (zum PC)", "TYPE-C-31-M-12", "Korean Hroparts", "C165948"),
     "USBA":  ("Connector:USB3_A", "Connector_USB:USB_A_Receptacle_XKB_U231-091N-4BLRA00-S", "USB-A (Eingabegerät)", "U231-091N-4BLRA00-S", "XKB", "C2880618"),
-    "ISO":   ("Isolator:ISO7721D", "deskhop:SOIC-8_3.9x4.9mm_P1.27mm_Iso4mm", "ISO7721DR", "ISO7721DR", "TI", "C366164"),
-    "MOD":   ("deskhop:F0505S-1WR3", "deskhop:SIP7_F_S-1WR3", "F0505S-1WR3 3kVDC", "F0505S-1WR3", "YLPTEC", "C2992398"),
+    "ISO":   ("Isolator:ISO7721D", "kec:SOIC-8_3.9x4.9mm_P1.27mm_Iso4mm", "ISO7721DR", "ISO7721DR", "TI", "C366164"),
+    "MOD":   ("kec:F0505S-1WR3", "kec:SIP7_F_S-1WR3", "F0505S-1WR3 3kVDC", "F0505S-1WR3", "YLPTEC", "C2992398"),
     "TP":    ("Connector:TestPoint", "TestPoint:TestPoint_Pad_D1.0mm", "TP", None, None, None),
     "HOLE":  ("Mechanical:MountingHole", "MountingHole:MountingHole_3.2mm_M3", "M3 isolierend", None, None, None),
 }

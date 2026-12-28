@@ -1,5 +1,5 @@
 Basis: https://github.com/hrvach/deskhop, Commit 7c1e7b2 (Version 0.80), ohne Verzeichnisse img/ pcb/ case/ schematics/.
-Eigene Änderungen für DeskHop-C sind in firmware/deskhop-c.patch zusammengefasst (git diff gegen diesen Stand).
-DeskHop-C-Firmwarestand 0.80 C1 (Versionsnummer 901, Anzeige 0.801): Port bleibt an, solange ein PC enumeriert ist; 4,0 V Grenze auf der
-mitversorgten Seite; D+-Pullup nur mit eigenem PC; Quarz-Anlaufzeit 64 ms. Bei Änderungen DESKHOP_C_REV erhöhen.
+Eigene Änderungen für KEC sind in firmware/kec.patch zusammengefasst (git diff gegen diesen Stand).
+KEC-Firmwarestand 2 (Versionsnummer 902, Anzeige 0.802; bis 28.12.2026 „DeskHop-C“): USB-Namen, Laufwerk und Webkonfiguration heißen KEC. Seit Stand 1 (901): Port bleibt an, solange ein PC enumeriert ist; 4,0 V Grenze auf der
+mitversorgten Seite; D+-Pullup nur mit eigenem PC; Quarz-Anlaufzeit 64 ms. Bei Änderungen KEC_REV erhöhen.
 Zusätzlich: TinyUSB-Enumerationszähler wird nach Abbruch zurückgesetzt (hrvach/deskhop#373, im Patch enthalten).

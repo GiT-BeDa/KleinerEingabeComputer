@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PathFinder-Router (Negotiated Congestion) für DeskHop-C, läuft im KiCad-Container.
+"""PathFinder-Router (Negotiated Congestion) für KEC, läuft im KiCad-Container.
 
 Vorgehen:
  1. Raster und feste Hindernisse wie tools/router.py (Pads, Rand, Trennstreifen, Bohrungen).
