@@ -1,9 +1,9 @@
-# DeskHop-C (Rev. C3)
+# KEC – KleinerEingabeComputer (Rev. C3)
 
 Tastatur-/Maus-Umschalter für zwei PCs auf Basis von [hrvach/deskhop](https://github.com/hrvach/deskhop) –
 neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Betrieb mit nur einem PC**.
 
-> *English:* A redesign of the DeskHop keyboard/mouse switch as a single 2-layer board with USB-C,
+> *English:* **KEC** (German *KleinerEingabeComputer*, "little input computer") is a redesign of the DeskHop keyboard/mouse switch as a single 2-layer board with USB-C,
 > two discrete RP2040s, galvanic isolation (3 kV) and the ability to run both sides from just one PC.
 > Firmware is upstream DeskHop 0.80 plus a small patch. Documentation is in German.
 
@@ -12,6 +12,8 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 > [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
 
 Dies ist ein eigenständiges Projekt und nicht mit dem DeskHop-Autor verbunden.
+
+Bis Dezember 2026 hieß das Projekt „DeskHop-C“; die ersten Erstmuster (Rev. C3) und ihre Fertigungsdateien tragen noch diesen Namen.
 
 | Oberseite | Unterseite |
 |---|---|
@@ -22,7 +24,7 @@ Dies ist ein eigenständiges Projekt und nicht mit dem DeskHop-Autor verbunden.
 Wie beim DeskHop: Maus über den Bildschirmrand schieben wechselt den PC, die Tastatur folgt; Tastenkürzel,
 Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil die Original-Firmware läuft.
 
-| | Original-DeskHop | DeskHop-C |
+| | Original-DeskHop | KEC |
 |---|---|---|
 | Anschluss zum PC | Micro-USB (Pico) | USB-C (5,1 kΩ an CC1/CC2) |
 | Aufbau | zwei Raspberry Pi Pico auf Träger | eine Platine, zwei RP2040 + Flash |
@@ -45,7 +47,7 @@ Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil d
   einen isolierten 1-W-Wandler F0505S-1WR3 (3 kV DC, Grundlast 2 × 470 Ω für die Mindestlast) und einen
   5-V-Klemmregler ME6211C50. Jeder Wandler wird nur aus dem VBUS **seiner** Domäne gespeist und per SY6280
   zugeschaltet → keine Rückspeisung in einen PC, keine Schleife.
-- Firmware: Upstream 0.80 + [`firmware/deskhop-c.patch`](firmware/UPSTREAM.txt): Stromsteuerung (Wandler nur,
+- Firmware: Upstream 0.80 + [`firmware/kec.patch`](firmware/UPSTREAM.txt): Stromsteuerung (Wandler nur,
   wenn eigener PC enumeriert und die Gegenseite keinen hat; Port-Freigabe mit Spannungsfenster), Umschaltsperre,
   TinyUSB-Fix aus hrvach/deskhop#373.
 
@@ -58,13 +60,13 @@ Grenzen: Versorgt ein PC beide Seiten, reicht das Budget rechnerisch für Tastat
 |---|---|
 | `hw/design.py` | Entwurfsquelle: Teile (MPN, LCSC-Nummer), Netzliste |
 | `hw/placement.py` | Bauteilplatzierung |
-| `hw/deskhop-c.kicad_*` | KiCad-9-Projekt (Schaltplan, Leiterplatte, Regeln) |
+| `hw/kec.kicad_*` | KiCad-9-Projekt (Schaltplan, Leiterplatte, Regeln) |
 | `hw/lib/` | eigene Symbole/Footprints (SY6280, F0505S, SOIC-8 mit 4 mm Isolationsabstand) |
 | `tools/` | Generatoren: Schaltplan, Leiterplatte, Router, Export, Preise, Leistungsbilanz, Prüfbericht |
 | `firmware/` | Patch gegen Upstream, `get_upstream.sh`, `build.sh`, Hosttests |
 | `release/fertigung/` | Gerber/Bohr-ZIP, BOM und CPL im JLCPCB-Format, Drehlagen-Prüfliste |
 | `release/doku/` | Schaltplan, Kupferlagen, Bestückung (PDF), 3D-Ansichten, STEP |
-| `release/firmware/` | `deskhop.uf2` (zum Flashen), `.bin`, `.elf` |
+| `release/firmware/` | `kec.uf2` (zum Flashen), `.bin`, `.elf` |
 | `docs/` | Bestellanleitung, Inbetriebnahme/Prüfplan, Prüfbericht, Leistungsbilanz, Kosten, 2 vs. 4 Lagen |
 
 ## Dokumentation
@@ -93,12 +95,12 @@ firmware/build.sh     # baut im Container debian:trixie
 firmware/test.sh      # Hosttests der Stromlogik (45 Prüfungen)
 ```
 
-Der Build ist reproduzierbar; `release/firmware/deskhop.uf2` hat SHA256
-`60e527d12c7f993d1d1c4b6bbef829bf23751d673f5953d4d88d45c2ff66ebfa`. Flashen: BOOT-Prüfpunkt beim Einstecken
+Der Build ist reproduzierbar; `release/firmware/kec.uf2` hat SHA256
+`47aaf0b81fc7dc7adf67abb6426292bc1f937b26e355a716012334b8542f70a2`. Flashen: BOOT-Prüfpunkt beim Einstecken
 gegen GND halten, UF2 auf das Laufwerk `RPI-RP2` kopieren – beide Seiten bekommen dieselbe Datei.
 
 **Nie die Original-Firmware von hrvach/deskhop aufspielen:** Sie lässt die USB-A-Anschlüsse stromlos, Tastatur und Maus
-bleiben tot. Bei eigenen Firmwareänderungen `DESKHOP_C_REV` in `CMakeLists.txt` erhöhen, sonst übernimmt die
+bleiben tot. Bei eigenen Firmwareänderungen `KEC_REV` in `CMakeLists.txt` erhöhen, sonst übernimmt die
 Gegenseite das Update nicht.
 
 ## Hardware neu erzeugen

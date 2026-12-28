@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(ROOT, "hw"))
 import design
 OUT = os.path.join(ROOT, "release", "fertigung")
 os.makedirs(OUT, exist_ok=True)
-board = pcbnew.LoadBoard(os.path.join(ROOT, "hw", "deskhop-c.kicad_pcb"))
+board = pcbnew.LoadBoard(os.path.join(ROOT, "hw", "kec.kicad_pcb"))
 part_of = {c["ref"]: c["part"] for c in design.COMPONENTS}
 ox = board.GetDesignSettings().GetAuxOrigin()
 bb = board.GetBoardEdgesBoundingBox()

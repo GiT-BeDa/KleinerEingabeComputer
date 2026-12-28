@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prüft jeden eigenen Footprint (hw/lib/deskhop.pretty) gegen die Datenblattmaße in hw/lib/datenblatt_nachweis.csv.
+"""Prüft jeden eigenen Footprint (hw/lib/kec.pretty) gegen die Datenblattmaße in hw/lib/datenblatt_nachweis.csv.
 
 Hintergrund: Rev. C2 wurde mit einem Wandler-Footprint bestellt, dessen Körper mittig um die Stiftreihe lag;
 laut Datenblatt sitzt die Reihe 0,7 mm vor der Rückseite. Die DRC prüft nur gegen den Footprint selbst und
@@ -10,7 +10,7 @@ Geprüft: Eintrag vorhanden, F.Fab-Körper = Datenblattkörper (±0,05), F.CrtYd
 """
 import csv, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIB = os.path.join(ROOT, "hw", "lib", "deskhop.pretty")
+LIB = os.path.join(ROOT, "hw", "lib", "kec.pretty")
 TAB = os.path.join(ROOT, "hw", "lib", "datenblatt_nachweis.csv")
 TOL = 0.05
 

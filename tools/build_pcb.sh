@@ -7,7 +7,7 @@ mkdir -p build
 gcc -O2 -Wall -shared -fPIC -o build/astar.so tools/astar.c
 K() { tools/kicad.sh "$1" 2>&1 | grep -v -i "warn\|libeval" || true; }
 drc() {
-  tools/kicad.sh 'kicad-cli pcb drc --schematic-parity --severity-all --format json --output build/drc.json hw/deskhop-c.kicad_pcb' >/dev/null 2>&1 || true
+  tools/kicad.sh 'kicad-cli pcb drc --schematic-parity --severity-all --format json --output build/drc.json hw/kec.kicad_pcb' >/dev/null 2>&1 || true
   python3 - <<'PY'
 import json, collections
 d = json.load(open("build/drc.json"))
@@ -15,7 +15,7 @@ v = d.get("violations", []); u = d.get("unconnected_items", []); p = d.get("sche
 print("DRC:", dict(collections.Counter((x["type"], x["severity"]) for x in v)), "| nicht verbunden:", len(u), "| Parität:", len(p))
 PY
 }
-K 'python3 tools/gen_sch.py && kicad-cli sch erc --severity-all --format json --output build/erc.json hw/deskhop-c.kicad_sch >/dev/null && kicad-cli sch export netlist --output build/netlist.net hw/deskhop-c.kicad_sch >/dev/null'
+K 'python3 tools/gen_sch.py && kicad-cli sch erc --severity-all --format json --output build/erc.json hw/kec.kicad_sch >/dev/null && kicad-cli sch export netlist --output build/netlist.net hw/kec.kicad_sch >/dev/null'
 K 'python3 tools/gen_pcb.py >/dev/null && PF_ITERS=${PF_ITERS:-120} python3 -u tools/router2.py > build/router2.log 2>&1; tail -1 build/router2.log'
 K 'python3 tools/finish.py'
 drc

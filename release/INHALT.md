@@ -1,6 +1,6 @@
-# DeskHop-C Rev. C3 – Paketinhalt
+# KEC Rev. C3 – Paketinhalt
 
-Stand: 2026-12-22. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SUMS`).
+Stand: 2026-12-28. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SUMS`).
 
 ## Status
 
@@ -15,11 +15,11 @@ Stand: 2026-12-22. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SU
 |---|---|---|---|---|
 | `doku/ansicht_oben.png` | 481.215 B | `0c8c068d561a` | 3D-Ansichten | gerendert |
 | `doku/ansicht_unten.png` | 391.140 B | `048701291146` | 3D-Ansichten | gerendert |
-| `doku/bestueckung_oben.pdf` | 255.822 B | `7826e8bfd42e` | Bestückungsansicht | exportiert |
-| `doku/deskhop-c.step` | 101.256 B | `5efea5d19284` | 3D-Modell | exportiert |
+| `doku/bestueckung_oben.pdf` | 255.262 B | `c9a6de972ae4` | Bestückungsansicht | exportiert |
+| `doku/kec.step` | 101.256 B | `5efea5d19284` | 3D-Modell | exportiert |
 | `doku/kupfer_oben.pdf` | 352.935 B | `9b9540d5fc55` | Kupferlagen als PDF | exportiert |
 | `doku/kupfer_unten.pdf` | 204.502 B | `2b1e0de29d3c` | Kupferlagen als PDF | exportiert |
-| `doku/schaltplan.pdf` | 829.812 B | `d14316cbfa67` | Schaltplan | ERC geprüft |
+| `doku/schaltplan.pdf` | 828.767 B | `0e89d3f053ce` | Schaltplan | ERC geprüft |
 | `fertigung/bom_jlc.csv` | 2.562 B | `3b04e2c6f2d0` | Stückliste im JLC-Format (LCSC-Nummern) | aus Entwurfsquelle erzeugt |
 | `fertigung/cpl_jlc.csv` | 4.264 B | `f447cb5310c4` | Bestückungsdaten (Pick&Place) | Drehlagen am 18.12.2026 in der JLC-Bestückungsansicht geprüft |
 | `fertigung/drehlagen_pruefliste.md` | 4.845 B | `ae9f50d0ae12` |  |  |
@@ -38,6 +38,6 @@ Stand: 2026-12-22. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SU
 | `fertigung/gerber/deskhop-c-PTH.drl` | 6.813 B | `f1a81c890bf9` | Einzeldateien Gerber/Excellon/Bohrplan | exportiert |
 | `fertigung/gerber/deskhop-c-job.gbrjob` | 2.700 B | `8fb3b11d1687` | Einzeldateien Gerber/Excellon/Bohrplan | exportiert |
 | `fertigung/gerber_jlc.zip` | 278.097 B | `705091f60465` | Gerber + Bohrdaten für JLCPCB (Upload) | aus KiCad exportiert. DRC siehe Prüfbericht |
-| `firmware/deskhop.bin` | 262.144 B | `aee6ac0e5f5f` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
-| `firmware/deskhop.elf` | 386.536 B | `38aeb50ff711` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
-| `firmware/deskhop.uf2` | 524.288 B | `60e527d12c7f` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
+| `firmware/kec.bin` | 262.144 B | `7746e7a78dab` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
+| `firmware/kec.elf` | 386.536 B | `7195ff585208` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
+| `firmware/kec.uf2` | 524.288 B | `47aaf0b81fc7` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |

@@ -1,4 +1,4 @@
-# Kostenaufstellung DeskHop-C (Rev. C3)
+# Kostenaufstellung KEC (Rev. C3)
 
 Bauteilpreise: JLCPCB-Teilekatalog, abgefragt 2026-12-11T08:29:31 (Momentaufnahme, USD, ohne Steuern/Zoll/Versand). Staffelpreis jeweils für die Gesamtmenge der Serie. Status: **berechnet aus abgefragten Katalogpreisen**.
 

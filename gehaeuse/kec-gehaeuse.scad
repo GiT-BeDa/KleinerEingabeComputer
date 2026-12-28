@@ -1,12 +1,12 @@
-// DeskHop-C Rev. C3 – 3D-druckbares Gehäuse (Wanne + Deckel), OpenSCAD.
+// KEC Rev. C3 – 3D-druckbares Gehäuse (Wanne + Deckel), OpenSCAD.
 // Koordinaten der Platine wie in KiCad: Ursprung oben links, x nach rechts, y nach unten (y = 0: Kante mit den PCs).
 // Im Modell liegt y = 0 hinten (große Y-Werte), die Tastatur/Maus-Kante vorne.
 // Maße der Buchsen: Datenblätter HRO TYPE-C-31-M-12 (LCSC C165948) und XKB U231-091N-4BLRA00-S (C2880618).
 // Höhe der Wandler F0505S-1WR3: 10 mm (LCSC C2992398). Alle Werte unten sind Einstellgrößen; nach dem ersten
 // Probedruck prüfen (Stecker ganz einstecken, Deckel schließt, LED sichtbar).
 //
-// Ausgabe:  openscad -D 'teil="wanne"'  -o wanne.stl  deskhop-c-gehaeuse.scad
-//           openscad -D 'teil="deckel"' -o deckel.stl deskhop-c-gehaeuse.scad
+// Ausgabe:  openscad -D 'teil="wanne"'  -o wanne.stl  kec-gehaeuse.scad
+//           openscad -D 'teil="deckel"' -o deckel.stl kec-gehaeuse.scad
 //           teil="alles" zeigt beides zusammen (Deckel angehoben), teil="platine" nur die Platinenhülle.
 
 teil = "alles";

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt hw/deskhop-c.kicad_sch aus hw/design.py.
+"""Erzeugt hw/kec.kicad_sch aus hw/design.py.
 
 Darstellung: jedes Bauteil unrotiert; jeder angeschlossene Pin erhält einen kurzen Drahtstummel
 und ein globales Netzlabel (elektrisch eindeutige Label-Darstellung). Unbenutzte Pins erhalten
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "hw"))
 from sexp import parse, dump, find, find1, Sym
 import design
 
-LIBDIRS = {"deskhop": os.path.join(ROOT, "hw", "lib", "deskhop.kicad_sym")}
+LIBDIRS = {"kec": os.path.join(ROOT, "hw", "lib", "kec.kicad_sym")}
 CACHE = os.path.join(ROOT, ".cache")
 NS = uuid.UUID("6f1b6c1e-6a4e-4d0f-9a0c-5e0d5ad0c001")
 
@@ -231,13 +231,13 @@ def main():
                       [Sym("uuid"), uid("note", i)]])
     sch = [Sym("kicad_sch"), [Sym("version"), 20250114], [Sym("generator"), "eeschema"], [Sym("generator_version"), "9.0"],
            [Sym("uuid"), ROOT_UUID], [Sym("paper"), "A1"],
-           [Sym("title_block"), [Sym("title"), "DeskHop-C – zwei RP2040, USB-C, Versorgung aus einem PC"],
+           [Sym("title_block"), [Sym("title"), "KEC – zwei RP2040, USB-C, Versorgung aus einem PC"],
             [Sym("date"), "2026-12-10"], [Sym("rev"), design.REVISION],
             [Sym("comment"), 1, "Grundlage: github.com/hrvach/deskhop (GPL-3.0). Digitaler Entwurf, nicht am Gerät gemessen."]],
            [Sym("lib_symbols")] + list(libsyms.values())]
     sch += items + symbols
     sch += [[Sym("sheet_instances"), [Sym("path"), "/", [Sym("page"), "1"]]], [Sym("embedded_fonts"), Sym("no")]]
-    out = os.path.join(ROOT, "hw", "deskhop-c.kicad_sch")
+    out = os.path.join(ROOT, "hw", "kec.kicad_sch")
     open(out, "w").write(dump(sch) + "\n")
     print("geschrieben:", out, "Symbole:", len(symbols), "Elemente:", len(items))
 

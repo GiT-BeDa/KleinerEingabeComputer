@@ -1,6 +1,6 @@
-# Prüfbericht DeskHop-C (Rev. C3)
+# Prüfbericht KEC (Rev. C3)
 
-Erstellt: 2026-12-22 durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.
+Erstellt: 2026-12-28 durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.
 
 Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch geprüft** (KiCad ERC/DRC) · **gemessen**. Gemessen wurde nichts; fünf Erstmuster sind bestellt (11.12.2026), noch nicht geliefert.
 
@@ -12,10 +12,10 @@ Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch
 | Leiterplatten-DRC Warnungen | dto. | 23 (silk_overlap 11, silk_edge_clearance 8, silk_over_copper 4) | geometrisch geprüft |
 | Nicht verbundene Elemente | dto. | 0 | geometrisch geprüft |
 | Parität Leiterplatte ↔ Schaltplan | dto. | 0 Abweichungen | geprüft |
-| Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/deskhop-c.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |
+| Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/kec.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |
 | Entflechtung | eigener Router `tools/router2.py` (PathFinder) | 92 Netze, 294 Vias, Endstand laut Router: konfliktfrei | Werkzeugaussage, maßgeblich ist die DRC |
 | Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 45 Prüfungen, 0 Fehler | simuliert (Logik auf dem PC) |
-| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | deskhop.uf2 erzeugt, SHA256 60e527d12c7f993d…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
+| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 47aaf0b81fc7dc7a…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
 | Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungsbilanz.md` | berechnet |
 | Teileverfügbarkeit für 20 Stück | JLC-Teilesuche (nur lesend), `tools/bom_prices.py` | alle 28 Positionen lagernd; knappster Posten USB-A C2880618: 564 Stück (Bedarf 40) | abgefragt (Momentaufnahme) |
 | BOM ↔ CPL ↔ Entwurf | Abgleich der Referenzen | 125 bestückte Teile in BOM und CPL identisch; nicht bestückt: 2 Befestigungslöcher, 10 Testpunkt-Pads | geprüft |
@@ -43,5 +43,5 @@ Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch
 
 - Drehlagen in der CPL gegenüber der JLC-Bibliothek: korrigiert nach Erfahrungswerten (`tools/jlc_korrekturen.csv`), für SOT-583, QFN-56, USB-A, Quarz, Module ohne Beleg; Abgleich mit den EasyEDA-Footprints war nicht abrufbar. Kontrolle nach `release/fertigung/drehlagen_pruefliste.md` in der JLC-Vorschau, Bestelloption „Confirm Parts Placement“. Am 18.12.2026 in der JLC-Bestückungsansicht des Auftrags geprüft: Pin 1 und Lage aller gepolten Teile passen.
 - Signalqualität USB/QSPI, EMV, thermisches Verhalten, Isolationsfestigkeit der gefertigten Platine.
-- Firmware auf echter DeskHop-C-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).
+- Firmware auf echter KEC-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).
 - Mechanik: Passung der Buchsen J101/J102/J201/J202 an der Kontur nur über Footprint-Lage geprüft; J102/J202 ragen bewusst über die Kante.

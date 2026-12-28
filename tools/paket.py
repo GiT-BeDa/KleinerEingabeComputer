@@ -14,7 +14,7 @@ ZWECK = [
     ("doku/bestueckung_oben.pdf", "Bestückungsansicht", "exportiert"),
     ("doku/kupfer_", "Kupferlagen als PDF", "exportiert"),
     ("doku/ansicht_", "3D-Ansichten", "gerendert"),
-    ("doku/deskhop-c.step", "3D-Modell", "exportiert"),
+    ("doku/kec.step", "3D-Modell", "exportiert"),
     ("firmware/", "Firmware-Abbilder (UF2/BIN/ELF)", "kompiliert, nicht auf Hardware getestet"),
 ]
 
@@ -42,7 +42,7 @@ open(os.path.join(REL, "SHA256SUMS"), "w").write("".join(f"{h}  {r}\n" for r, h,
 drc = json.load(open(os.path.join(ROOT, "build", "drc.json")))
 err = sum(1 for x in drc["violations"] if x["severity"] == "error")
 unc = len(drc["unconnected_items"]); par = len(drc["schematic_parity"])
-L = ["# DeskHop-C Rev. C3 – Paketinhalt\n",
+L = ["# KEC Rev. C3 – Paketinhalt\n",
      f"Stand: {datetime.date.today().isoformat()}. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SUMS`).\n",
      "## Status\n",
      f"- Leiterplatte: DRC {err} Fehler, {unc} nicht verbundene Elemente, {par} Paritätsabweichungen (KiCad 9, Details `docs/pruefbericht.md`).",

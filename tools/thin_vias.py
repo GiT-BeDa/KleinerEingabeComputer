@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import finish as F
 from router import VIA_D, VIA_DRILL, mm, tomm
 
-PCB = sys.argv[1] if len(sys.argv) > 1 else "hw/deskhop-c.kicad_pcb"
+PCB = sys.argv[1] if len(sys.argv) > 1 else "hw/kec.kicad_pcb"
 MIN_D = float(sys.argv[2]) if len(sys.argv) > 2 else 3.5
 b = pcbnew.LoadBoard(PCB)
 ends = set()
