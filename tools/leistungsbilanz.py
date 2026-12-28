@@ -7,8 +7,8 @@ def domain_3v3(rp, flash, iso, led):
     return rp + flash + iso + led
 
 FALL = {
-    "typisch": dict(rp=30, flash=4, iso=3, led=3.0, dev=50, eta=0.80, vbus=5.0, mod_vout=5.0),
-    "ungünstig": dict(rp=50, flash=15, iso=5, led=3.0, dev=100, eta=0.70, vbus=4.75, mod_vout=5.4),
+    "typisch": dict(rp=30, flash=0.05, iso=3, led=3.0, dev=50, eta=0.80, vbus=5.0, mod_vout=5.0),
+    "ungünstig": dict(rp=50, flash=0.05, iso=5, led=3.0, dev=100, eta=0.70, vbus=4.75, mod_vout=5.4),
 }
 PRELOAD_R = 235.0       # 2 x 470 Ohm parallel am Modulausgang (Mindestlast F0505S-1WR3: 20 mA)
 LIMIT = 500.0           # mA, USB-2.0-Port nach Enumeration
@@ -31,7 +31,7 @@ L.append("Status: **berechnet** (Skript `tools/leistungsbilanz.py`), **nicht gem
 L.append("Betrachtet wird der kritische Fall: nur PC A ist angeschlossen und versorgt beide Domänen; an jedem USB-A-Anschluss hängt ein Gerät (Tastatur an A, Maus an B oder umgekehrt).\n")
 L.append("| Größe | typisch | ungünstig | Quelle/Annahme |\n|---|---:|---:|---|")
 names = [("RP2040 inkl. PIO-USB, 120 MHz [mA]", "rp", "Annahme nach RP2040-Datenblatt (Kap. Stromaufnahme) + Reserve"),
-         ("Flash W25Q16JV aktiv [mA]", "flash", "Datenblatt W25Q16JV, Lesen 4–15 mA"),
+         ("Flash W25Q16JV in Ruhe [mA]", "flash", "Datenblatt W25Q16JV, höchstens 50 µA; die Firmware läuft aus dem RAM, der Flash arbeitet nur beim Start, Speichern und Update"),
          ("ISO7721 eine Seite bei 3,7 Mbit/s [mA]", "iso", "Datenblatt ISO7721 (Versorgungsstrom je Seite)"),
          ("LED (3,3 V − 1,9 V)/470 Ω [mA]", "led", "berechnet"),
          ("Gerät am USB-A (Tastatur bzw. Maus) [mA]", "dev", "Annahme; 100 mA = eine USB-Lasteinheit"),
@@ -49,6 +49,8 @@ for label, idx in labels:
     L.append(f"| {label} | {fmt(a)} | {fmt(b)} | berechnet |")
 L.append("")
 L.append(f"Bewertung: typisch reichlich Reserve; im ungünstigen Fall (beide Geräte 100 mA, schlechter Wirkungsgrad, 4,75 V) bleiben rechnerisch nur ~{rows[1][9]:.0f} mA. Geräte mit mehr als 100 mA (z. B. beleuchtete Tastaturen) sind im Ein-PC-Betrieb nicht abgedeckt.\n")
+ohne = [r[4] * r[1]["mod_vout"] / r[1]["eta"] / r[1]["vbus"] for r in rows]
+L.append(f"Die Grundlast am Wandler kostet am PC rechnerisch ~{ohne[0]:.0f} mA (typisch) bis ~{ohne[1]:.0f} mA (ungünstig). Ob sie entfallen kann, entscheidet die Leerlaufspannung des Wandlers (Messung M8a).\n")
 L.append("## Strombegrenzung und Schutz\n")
 L.append("- SY6280AAC: I_lim = 6800 V / R_ISET; mit 15 kΩ → 0,45 A (Datenblatt-Formel, Toleranz laut Datenblatt). Je Domäne begrenzt einer den USB-A-Anschluss, einer die Modulspeisung.")
 L.append("- Ein PC-Port kann damit rechnerisch höchstens ~0,45 A (Port) + 0,45 A (Modul) liefern müssen, bevor die Schalter begrenzen; die Firmware schaltet zusätzlich bei SYS < 4,3 V (mitversorgte Seite: < 4,0 V) für > 100 ms den Port ab (Wiederversuch nach 2 s).")
@@ -62,7 +64,7 @@ L.append("Modul 4,25 V (−15 %) → Klemmregler (Dropout ~0,1 V) → TPS2116 (~
          "Gegenmaßnahme bei zu niedrigen Werten: offen (geregeltes isoliertes Modul gleicher Bauform suchen; nicht geprüft).")
 L.append("")
 L.append("## Zwei-PC-Betrieb\n")
-L.append("Jede Domäne versorgt sich selbst aus ihrem PC (TPS2116 bevorzugt VIN1); beide Wandler sind aus (Firmware), Strom je PC ≈ 3,3-V-Last + eigenes Gerät (typ. ~90 mA, ungünstig ~170 mA).")
+L.append("Jede Domäne versorgt sich selbst aus ihrem PC (TPS2116 bevorzugt VIN1); beide Wandler sind aus (Firmware), Strom je PC ≈ 3,3-V-Last + eigenes Gerät (typ. ~90 mA, ungünstig ~160 mA).")
 open(os.path.join(os.path.dirname(__file__), "..", "docs", "leistungsbilanz.md"), "w").write("\n".join(L) + "\n")
 for r in rows:
     print(r[0], f"A gesamt {r[8]:.0f} mA, Reserve {r[9]:.0f} mA, Modul-Eingang {r[7]:.0f} mA")
