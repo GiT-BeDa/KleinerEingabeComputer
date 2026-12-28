@@ -74,7 +74,7 @@ Firmware selbst bauen: `firmware/build.sh` (Docker, Debian trixie, arm-none-eabi
 | M16 | Rückspeisung: nur PC B, Spannung an J101-VBUS messen (offen) | < 0,5 V (die Firmware schaltet den D+-Pullup ohne eigenen PC ab; vorher wären rechnerisch ca. 2,6 V über den ESD-Schutz möglich gewesen) | |
 | M16a | PC B ausschalten, 5 V bleiben an J201 (Standby), KEC neu einstecken, nur PC A läuft, Maus an J202 | Maus arbeitet an PC A länger als 3 s weiter | |
 | M17 | Kurzschluss an J102 (über 1-Ω-Last, kurz) | Port begrenzt/abgeschaltet, MCU läuft weiter, Wiederversuch nach 2 s | |
-| M18 | Temperatur PS301/PS302 und LDO U109/U209 nach 30 min Ein-PC-Betrieb | < 60 °C Oberfläche (Annahme) | |
+| M18 | Temperatur PS301/PS302 und LDO U109/U209 nach 30 min Ein-PC-Betrieb | < 60 °C Oberfläche (Annahme) |  **vorläufig 28.12.2026:** höchstens 47,9 °C an PS301, PS302 deutlich kühler (drei Wärmebilder 12:53, 12:55 und 13:05 Uhr, nur PC A, Gehäuse offen; Laufzeit unter 30 min nicht ausgeschlossen, Emissionsgrad nicht geprüft), [Bild](bilder/waermebild.jpg). Offen: geschlossenes Gehäuse, 30 min |
 | M19 | EMV-Vorprüfung: Ein-PC-Betrieb, Mittelwellen-/UKW-Radio bzw. SDR neben dem Gerät, Wandler ein/aus (MOD_EN) vergleichen; Brummen/Pfeifen an USB-Audio des PCs prüfen | kein deutlicher Unterschied; sonst C303 (Y1, 1 nF, Raster 7,5 mm) bestücken und wiederholen | |
 
 ## 5. Bekannte offene Punkte
