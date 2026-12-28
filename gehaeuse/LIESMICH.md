@@ -39,7 +39,8 @@ als Einstellgrößen oben in der Datei). Außenmaß 64,8 × 58,8 × 20,8 mm.
 
 ## Stand
 
-Die Passung ist **am Modell geprüft, nicht am Druck**. Die Maße der Buchsen stammen aus den Datenblättern,
-nicht aus 3D-Modellen. Ein Probedruck mit einem Erstmuster klärt den Rest. Typische Stellschrauben in der
+**Erstes Gehäuse gedruckt (28.12.2026):** Das Erstmuster passt in Wanne und Deckel, ein USB-C-Kabel an „PC A“ und je ein Stecker
+an beiden USB-A-Buchsen lassen sich einstecken, die LED ist durch den Deckel zu sehen (nach Fotos beurteilt). Offen: Die kleine Schrift
+„Tastatur/Maus“ ist beim Druck zugelaufen und muss größer oder tiefer werden. Typische Stellschrauben in der
 SCAD-Datei sind `PORTS` (Lage und Größe der Ausschnitte), `SPALT` (Luft um die Platine), `OBEN`/`UNTEN`
 und `LICHT_D`.

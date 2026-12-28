@@ -1,5 +1,7 @@
 # KEC – KleinerEingabeComputer (Rev. C3)
 
+![KEC: bestückte Platine in der unteren Gehäusehälfte, vorne die beiden USB-A-Buchsen, hinten die beiden USB-C-Buchsen](docs/bilder/gehaeuse-offen.jpg)
+
 Tastatur-/Maus-Umschalter für zwei PCs auf Basis von [hrvach/deskhop](https://github.com/hrvach/deskhop) –
 neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Betrieb mit nur einem PC**.
 
@@ -13,15 +15,16 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 
 **[⬇ Firmware herunterladen (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
 [alle Releases](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases) ·
-**[Tastenkürzel](docs/tastenkuerzel.md)**
+**[Tastenkürzel](docs/tastenkuerzel.md)** ·
+**[Blogbeitrag](https://www.bk99.de/blog/2026/kec/)** ([English](https://www.bk99.de/en/blog/2026/kec/), [Español](https://www.bk99.de/es/blog/2026/kec/))
+
+| Im Gehäuse | Blick hinein: ein PC versorgt beide Seiten |
+|---|---|
+| ![KEC im weißen 3D-Druck-Gehäuse mit angeschlossenem PC, Tastatur und Maus](docs/bilder/gehaeuse-zu.jpg) | ![Offenes KEC: nur PC A ist angeschlossen, Tastatur und Maus stecken auf beiden Seiten](docs/bilder/im-betrieb.jpg) |
 
 Dies ist ein eigenständiges Projekt und nicht mit dem DeskHop-Autor verbunden.
 
 Bis Dezember 2026 hieß das Projekt „DeskHop-C“; die ersten Erstmuster (Rev. C3) und ihre Fertigungsdateien tragen noch diesen Namen.
-
-| Oberseite | Unterseite |
-|---|---|
-| ![Oberseite](release/doku/ansicht_oben.png) | ![Unterseite](release/doku/ansicht_unten.png) |
 
 ## Funktion
 
@@ -52,6 +55,10 @@ Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil d
 Vollständige Liste mit Hinweisen für deutsche Tastaturen: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md)
 
 ## Architektur
+
+| Oberseite | Unterseite |
+|---|---|
+| ![Oberseite](release/doku/ansicht_oben.png) | ![Unterseite](release/doku/ansicht_unten.png) |
 
 - Zwei Domänen A und B auf einer Leiterplatte (60 × 54 mm, 2 Lagen). Beide PC-Anschlüsse (USB-C, „PC A“/„PC B“)
   liegen an der Oberkante, beide USB-A für Tastatur/Maus an der Unterkante. B ist das Spiegelbild von A; nur der
