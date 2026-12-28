@@ -58,6 +58,18 @@ Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil d
 
 Vollständige Liste mit Hinweisen für deutsche Tastaturen: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md)
 
+### Was die LED anzeigt
+
+| LED (je Hälfte eine) | Bedeutung |
+|---|---|
+| leuchtet dauerhaft | Tastatur und Maus sind auf diesem PC |
+| aus | der andere PC ist dran |
+| blinkt kurz und schnell | Kürzel angenommen |
+| wird langsam heller und dunkler | der andere PC versorgt diese Hälfte mit (ab Firmware 0.805, noch nicht veröffentlicht) |
+| blitzt alle 2 Sekunden doppelt | Stromproblem (ab Firmware 0.805, noch nicht veröffentlicht) |
+
+Alle Anzeigen und was bei einem Stromproblem hilft: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md#was-die-led-anzeigt)
+
 ## Architektur
 
 | Oberseite | Unterseite |
@@ -100,7 +112,7 @@ Grenzen: Versorgt ein PC beide Seiten, reicht das Budget rechnerisch für Tastat
 ## Dokumentation
 
 - [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md) – Bestellung bei JLCPCB Schritt für Schritt (bestückt)
-- [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md) – alle Tastenkürzel
+- [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md) – alle Tastenkürzel und LED-Anzeigen
 - [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) – Lage der Anschlüsse, Flashen, Prüfplan M1–M19
 - [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md) – 3D-druckbares Gehäuse (OpenSCAD, STL), Ports und LED-Fenster
 - [`docs/pruefbericht.md`](docs/pruefbericht.md) – ERC/DRC, Netzvergleich, Firmware-Build, Teileverfügbarkeit
