@@ -10,8 +10,8 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 > Firmware is upstream DeskHop 0.80 plus a small patch. Documentation is in German.
 
 > **Status: Rev. C3, das erste Erstmuster läuft (28.12.2026).** Firmware auf beiden Seiten aufgespielt, Tastatur und Maus arbeiten im
-> Betrieb mit einem PC. Umschalten zwischen zwei PCs, Spannungen, Ströme und Temperaturen sind noch **nicht gemessen**; die Zahlen in
-> der Doku sind berechnet. Vor einer Serie den Prüfplan [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
+> Betrieb mit einem PC. Erste Wärmebilder bei offenem Gehäuse: höchstens 47,9 °C. Umschalten zwischen zwei PCs, Spannungen und Ströme sind
+> noch **nicht gemessen**; die Zahlen in der Doku sind berechnet. Vor einer Serie den Prüfplan [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
 
 **[⬇ Firmware herunterladen (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
 [alle Releases](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases) ·
@@ -21,6 +21,10 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 | Im Gehäuse | Blick hinein: ein PC versorgt beide Seiten |
 |---|---|
 | ![KEC im weißen 3D-Druck-Gehäuse mit angeschlossenem PC, Tastatur und Maus](docs/bilder/gehaeuse-zu.jpg) | ![Offenes KEC: nur PC A ist angeschlossen, Tastatur und Maus stecken auf beiden Seiten](docs/bilder/im-betrieb.jpg) |
+
+![Foto und Wärmebild derselben Ansicht: Nur der Wandler von A nach B ist warm, höchstens 47,8 °C](docs/bilder/waermebild.jpg)
+
+*Foto und Wärmebild derselben Ansicht: Nur der Wandler, der die Seite B aus PC A versorgt, arbeitet.*
 
 Dies ist ein eigenständiges Projekt und nicht mit dem DeskHop-Autor verbunden.
 
