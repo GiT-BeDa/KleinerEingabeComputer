@@ -7,9 +7,13 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 > two discrete RP2040s, galvanic isolation (3 kV) and the ability to run both sides from just one PC.
 > Firmware is upstream DeskHop 0.80 plus a small patch. Documentation is in German.
 
-> **Status: Rev. C3, fünf Erstmuster bestellt, noch nicht gemessen.** Alle Angaben sind berechnet, simuliert, kompiliert oder per DRC
-> geprüft – nichts ist an echter Hardware gemessen. Vor einer Serie erst Erstmuster bauen und den Prüfplan
-> [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
+> **Status: Rev. C3, das erste Erstmuster läuft (28.12.2026).** Firmware auf beiden Seiten aufgespielt, Tastatur und Maus arbeiten im
+> Betrieb mit einem PC. Umschalten zwischen zwei PCs, Spannungen, Ströme und Temperaturen sind noch **nicht gemessen**; die Zahlen in
+> der Doku sind berechnet. Vor einer Serie den Prüfplan [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
+
+**[⬇ Firmware herunterladen (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
+[alle Releases](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases) ·
+**[Tastenkürzel](docs/tastenkuerzel.md)**
 
 Dies ist ein eigenständiges Projekt und nicht mit dem DeskHop-Autor verbunden.
 
@@ -33,6 +37,19 @@ Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil d
 | USB-A-Anschlüsse | ungeschaltet | Schalter mit Strombegrenzung 0,45 A, 2 × 22 µF |
 | Trennabstand | ≈ 1,6 mm | ≥ 3,5 mm Kupfer (4-mm-Trennstreifen) |
 | Status-LED | Pico-LED an GP25 | rote LED an GP25 (470 Ω) je Seite |
+
+### Die wichtigsten Tastenkürzel
+
+| Kürzel | Wirkung |
+|---|---|
+| Strg links + Feststelltaste | auf den anderen PC umschalten |
+| Strg rechts + K | Umschalten sperren/freigeben |
+| Strg rechts + L | beide PCs sperren |
+| Strg rechts + AltGr | langsame Maus ein/aus |
+| Strg links + Umschalt rechts + G | Spielmodus ein/aus |
+| Strg links + Umschalt rechts + C + O | Konfigurationsmodus (Laufwerk `KEC`) |
+
+Vollständige Liste mit Hinweisen für deutsche Tastaturen: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md)
 
 ## Architektur
 
@@ -72,6 +89,7 @@ Grenzen: Versorgt ein PC beide Seiten, reicht das Budget rechnerisch für Tastat
 ## Dokumentation
 
 - [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md) – Bestellung bei JLCPCB Schritt für Schritt (bestückt)
+- [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md) – alle Tastenkürzel
 - [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) – Lage der Anschlüsse, Flashen, Prüfplan M1–M19
 - [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md) – 3D-druckbares Gehäuse (OpenSCAD, STL), Ports und LED-Fenster
 - [`docs/pruefbericht.md`](docs/pruefbericht.md) – ERC/DRC, Netzvergleich, Firmware-Build, Teileverfügbarkeit
@@ -96,12 +114,16 @@ firmware/test.sh      # Hosttests der Stromlogik (45 Prüfungen)
 ```
 
 Der Build ist reproduzierbar; `release/firmware/kec.uf2` hat SHA256
-`47aaf0b81fc7dc7adf67abb6426292bc1f937b26e355a716012334b8542f70a2`. Flashen: BOOT-Prüfpunkt beim Einstecken
-gegen GND halten, UF2 auf das Laufwerk `RPI-RP2` kopieren – beide Seiten bekommen dieselbe Datei.
+`47aaf0b81fc7dc7adf67abb6426292bc1f937b26e355a716012334b8542f70a2`. Flashen: Bei leerem Flash
+erscheint beim Einstecken von selbst das Laufwerk `RPI-RP2`; UF2 daraufkopieren – beide Seiten bekommen dieselbe Datei. Nur als Notweg
+den BOOT-Prüfpunkt beim Einstecken gegen GND halten.
 
 **Nie die Original-Firmware von hrvach/deskhop aufspielen:** Sie lässt die USB-A-Anschlüsse stromlos, Tastatur und Maus
 bleiben tot. Bei eigenen Firmwareänderungen `KEC_REV` in `CMakeLists.txt` erhöhen, sonst übernimmt die
 Gegenseite das Update nicht.
+
+Neues Release: Abbild nach `release/firmware/`, Text nach `docs/release-notizen/firmware-<Version>.md`, dann Tag `firmware-v<Version>`
+pushen; `.github/workflows/release.yml` prüft die Prüfsumme und legt das Release an.
 
 ## Hardware neu erzeugen
 
