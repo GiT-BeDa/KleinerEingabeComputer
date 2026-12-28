@@ -10,7 +10,8 @@ neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Be
 > Firmware is upstream DeskHop 0.80 plus a small patch. Documentation is in German.
 
 > **Status: Rev. C3, das erste Erstmuster läuft (28.12.2026).** Firmware auf beiden Seiten aufgespielt, Tastatur und Maus arbeiten im
-> Betrieb mit einem PC. Erste Wärmebilder bei offenem Gehäuse: höchstens 47,9 °C. Umschalten zwischen zwei PCs, Spannungen und Ströme sind
+> Betrieb mit einem PC, ein Firmware-Update holt sich die andere Seite selbst. Erste Wärmebilder bei offenem Gehäuse: höchstens 47,9 °C.
+> Umschalten zwischen zwei PCs, Spannungen und Ströme sind
 > noch **nicht gemessen**; die Zahlen in der Doku sind berechnet. Vor einer Serie den Prüfplan [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
 
 **[⬇ Firmware herunterladen (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
@@ -65,8 +66,9 @@ Vollständige Liste mit Hinweisen für deutsche Tastaturen: [`docs/tastenkuerzel
 | leuchtet dauerhaft | Tastatur und Maus sind auf diesem PC |
 | aus | der andere PC ist dran |
 | blinkt kurz und schnell | Kürzel angenommen |
-| wird langsam heller und dunkler | der andere PC versorgt diese Hälfte mit (ab Firmware 0.805, noch nicht veröffentlicht) |
-| blitzt alle 2 Sekunden doppelt | Stromproblem (ab Firmware 0.805, noch nicht veröffentlicht) |
+| wird langsam heller und dunkler | der andere PC versorgt diese Hälfte mit |
+| blinkt aufgeregt, fünfmal pro Sekunde | Update läuft, Kabel stecken lassen |
+| blitzt alle 2 Sekunden doppelt | Stromproblem |
 
 Alle Anzeigen und was bei einem Stromproblem hilft: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md#was-die-led-anzeigt)
 
@@ -133,11 +135,11 @@ in der Bestückungsvorschau prüfen bzw. „Confirm Parts Placement“ wählen
 ```
 firmware/get_upstream.sh   # holt Upstream 7c1e7b2 und wendet den Patch an (zuerst)
 firmware/build.sh     # baut im Container debian:trixie
-firmware/test.sh      # Hosttests der Stromlogik (45 Prüfungen)
+firmware/test.sh      # Hosttests: Stromlogik, LED-Anzeige, USB-Schutz
 ```
 
 Der Build ist reproduzierbar; `release/firmware/kec.uf2` hat SHA256
-`47aaf0b81fc7dc7adf67abb6426292bc1f937b26e355a716012334b8542f70a2`. Flashen: Bei leerem Flash
+`0a77448e1ef537a75550153ffde14d4f1a673298c87e98eed5840aaebf9fd296`. Flashen: Bei leerem Flash
 erscheint beim Einstecken von selbst das Laufwerk `RPI-RP2`; UF2 daraufkopieren – beide Seiten bekommen dieselbe Datei. Nur als Notweg
 den BOOT-Prüfpunkt beim Einstecken gegen GND halten.
 

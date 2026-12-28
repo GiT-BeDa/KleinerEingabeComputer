@@ -49,10 +49,10 @@ Jede Domäne hat einen eigenen RP2040 mit eigenem Flash. Beide erhalten **dassel
 4. Dasselbe für Domäne B über TP205/TP204 und J201.
 5. Alternativ SWD über TP101 (SWCLK), TP102 (SWDIO), TP103 (RUN), TP104 (GND) mit Debugprobe und `openocd -f interface/cmsis-dap.cfg -f target/rp2040.cfg -c "program kec.elf verify reset exit"`.
 
-Spätere Updates (Upstream-Mechanismus unverändert, auf KEC-Hardware nicht getestet):
+Spätere Updates:
 
-- **Konfigurationsmodus:** Linke Strg + rechte Umschalt + C + O. Die Seite mit der Tastatur (A) meldet sich als Laufwerk `KEC`; `kec.uf2` daraufkopieren. A prüft und schreibt das Abbild und überträgt es dann über die Verbindung durch den ISO7721 an B. Die LED blinkt währenddessen. B übernimmt das Abbild nur, wenn dessen Versionsnummer **höher** ist als die eigene; deshalb bei jeder Firmwareänderung `KEC_REV` in `firmware/deskhop/CMakeLists.txt` erhöhen. Während der Übertragung keinen PC abziehen.
-- **Bootloader per Tastenkombination:** Linke + rechte Umschalt + A startet A in den USB-Bootloader (Laufwerk `RPI-RP2` an PC A), linke + rechte Umschalt + B entsprechend B (Laufwerk an PC B).
+- **Konfigurationsmodus:** Linke Strg + rechte Umschalt + C + O. Die Seite mit der Tastatur (A) meldet sich als Laufwerk `KEC`; `kec.uf2` daraufkopieren. A lädt das Abbild in den Zwischenspeicher, prüft es, übernimmt es und startet neu; danach holt B es über die Verbindung durch den ISO7721 ab (dauert etwa eine Minute, bei gestörter Verbindung länger, die LED blinkt so lange aufgeregt) und startet ebenfalls neu. Bricht die Übertragung ab, läuft die alte Firmware weiter. Beide Versionen stehen in der Webkonfiguration unter „Running FW version“ und „Other side FW version“. B übernimmt das Abbild nur, wenn dessen Versionsnummer **höher** ist als die eigene; deshalb bei jeder Firmwareänderung `KEC_REV` in `firmware/deskhop/CMakeLists.txt` erhöhen. Nur während der eigentlichen Übernahme (wenige Sekunden vor dem Neustart) darf der Strom nicht wegfallen; sonst startet die Seite in den Bootloader und wird neu bespielt.
+- **Bootloader per Tastenkombination:** Linke + rechte Umschalt + F12 + A startet A in den USB-Bootloader (Laufwerk `RPI-RP2` an PC A), linke + rechte Umschalt + F12 + B entsprechend B (Laufwerk an PC B).
 - Notweg ohne funktionierende Firmware: BOOT-Prüfpunkt (siehe oben).
 
 Firmware selbst bauen: `firmware/build.sh` (Docker, Debian trixie, arm-none-eabi-gcc 14.2). Hosttests der Stromlogik: siehe `docs/pruefbericht.md`.

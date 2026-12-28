@@ -160,6 +160,36 @@ int main(void) {
         run(&a, &b, false, true, 10200, 10220);
         CHECK(!b.st.usb_attach, "B: nach dem Abstecken sofort abgemeldet");
     }
+    /* 12: Störungsanzeige: nur Spannung/Überlast, nicht das normale Abschalten ohne laufenden PC */
+    {
+        side_t a = {0};
+        uint16_t port = 4900;
+        uint32_t t = 0;
+#define FAULT_RUN(bis) for (; t < (bis); t += 10) { tick(&a, t); power_fault_step(&a.st, &a.in, a.st.port_en ? port : 0); }
+        a.in.own_pc = true; a.in.sys_mv = 5000;
+        FAULT_RUN(20000);
+        CHECK(!a.st.port_en && !a.st.fault, "PC aus mit Standby-Strom: Port aus, keine Störung");
+        a.in.mounted = true;
+        FAULT_RUN(25000);
+        CHECK(a.st.port_en && !a.st.fault, "Normalbetrieb: keine Störung");
+        port = 2000; FAULT_RUN(25300);
+        CHECK(!a.st.fault, "Überlast kürzer als 500 ms: noch keine Anzeige");
+        port = 4900; FAULT_RUN(26000);
+        CHECK(!a.st.fault, "Kurzer Einbruch beim Anstecken bleibt unsichtbar");
+        port = 2000; FAULT_RUN(26700);
+        CHECK(a.st.fault, "Überlast am Anschluss: Störung");
+        port = 4900; FAULT_RUN(31000);
+        CHECK(a.st.fault, "Störung bleibt 5 s stehen");
+        FAULT_RUN(32500);
+        CHECK(!a.st.fault, "Störung erlischt danach");
+        a.in.sys_mv = 4100; FAULT_RUN(33500);
+        CHECK(a.st.fault && !a.st.port_en, "Unterspannung: Störung, Port aus");
+        bool durch = true;
+        for (uint32_t e = 60000; t < e; t += 10) { a.in.sys_mv = a.st.port_en ? 4100 : 4900; tick(&a, t); power_fault_step(&a.st, &a.in, a.st.port_en ? port : 0); durch &= a.st.fault; }
+        CHECK(durch, "Pendelnde Unterspannung: Anzeige ohne Lücken");
+        a.in.sys_mv = 5900; FAULT_RUN(61000);
+        CHECK(a.st.fault, "Überspannung: Störung");
+    }
     printf("%d Prüfungen, %d Fehler\n", checks, fails);
     return fails ? 1 : 0;
 }

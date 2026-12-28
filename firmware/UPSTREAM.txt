@@ -1,5 +1,28 @@
 Basis: https://github.com/hrvach/deskhop, Commit 7c1e7b2 (Version 0.80), ohne Verzeichnisse img/ pcb/ case/ schematics/.
 Eigene Änderungen für KEC sind in firmware/kec.patch zusammengefasst (git diff gegen diesen Stand).
-KEC-Firmwarestand 2 (Versionsnummer 902, Anzeige 0.802; bis 28.12.2026 „DeskHop-C“): USB-Namen, Laufwerk und Webkonfiguration heißen KEC. Seit Stand 1 (901): Port bleibt an, solange ein PC enumeriert ist; 4,0 V Grenze auf der
+Firmwarestand 2 (Versionsnummer 902, Anzeige 0.802; bis 28.12.2026 „DeskHop-C“): USB-Namen, Laufwerk und Webkonfiguration heißen KEC. Seit Stand 1 (901): Port bleibt an, solange ein PC enumeriert ist; 4,0 V Grenze auf der
 mitversorgten Seite; D+-Pullup nur mit eigenem PC; Quarz-Anlaufzeit 64 ms. Bei Änderungen KEC_REV erhöhen.
 Zusätzlich: TinyUSB-Enumerationszähler wird nach Abbruch zurückgesetzt (hrvach/deskhop#373, im Patch enthalten).
+Firmwarestand 3 (Versionsnummer 903, Anzeige 0.803). Aus dem Original nach 0.80 übernommen, alles im Patch enthalten:
+- hrvach/deskhop#385 (623276c): Tastaturen, die ihre Tasten auf mehrere USB-Schnittstellen verteilen.
+- hrvach/deskhop#391 (d8bb44a): Prüfsumme in den Firmware-Metadaten an der richtigen Stelle.
+- hrvach/deskhop#395 (cdbc4b0, dort noch offen): leere Tastaturmeldungen wecken einen schlafenden PC nicht mehr.
+- Auszug aus hrvach/deskhop#401 (dort noch offen): Power-/Sleep-/Wake-Tasten erreichen auch die Gegenseite; Bootloader-Kürzel nur noch mit F12.
+Bewusst nicht übernommen: #389 (Quarz-Anlaufzeit 32 ms, KEC hat 64 ms), #403 (nur README: udev-Regel für 2e8a:107c; passt auch für KEC im Konfigurationsmodus, im Normalbetrieb meldet sich KEC als 1209:c000).
+KEC-Firmwarestand 4 (Versionsnummer 904, Anzeige 0.804): Firmware-Update neu aufgebaut (src/fw_update.c, Tests in firmware/tests/fw_update/).
+- Beide Wege (Laufwerk, Übernahme von der Gegenseite) laden zuerst in den Zwischenspeicher; übernommen wird nur ein vollständiges Abbild mit passender Prüfsumme.
+- Übernahme mit Wiederholung und Zeitgrenze, Kernsperre bei Flash-Zugriffen (Ansatz nach hrvach/deskhop#399, dort noch offen), nicht im Konfigurationsmodus.
+- Gegenseiten bis 0.803 bekommen keine Firmware geliefert, weil deren alter Updateweg hängen bleiben oder den Startblock löschen kann.
+- Beschädigte Pakete verschlucken das folgende nicht mehr (aus hrvach/deskhop#401). Webkonfiguration zeigt auch die Version der anderen Seite.
+KEC-Firmwarestand 5 (Versionsnummer 905, Anzeige 0.805): LED-Anzeige per PWM (src/led_logic.c, Test firmware/tests/test_led_logic.c).
+- Atmen = eigener PC liefert keinen Strom, Doppelblitz = Störung (Unter-/Überspannung, Überlast am USB-A-Anschluss; power_fault_step in power_logic.c, nur Anzeige).
+- Die Einstellung „Onboard LED“ gilt weiter: „Status blinks only“ zeigt Störungen, aber kein Atmen; „Disabled“ bleibt dunkel.
+KEC-Firmwarestand 6 (Versionsnummer 906, Anzeige 0.806): Atmen ruhiger, 6 statt 3 s, höchstens rund 30 % Tastverhältnis, weiche Umkehrpunkte; LED-PWM mit 16 Bit.
+KEC-Firmwarestand 7 (Versionsnummer 907, Anzeige 0.807): Update sichtbar und messbar.
+- LED blinkt fünfmal je Sekunde, solange Firmware geladen wird. Verlorene Antworten werden nach 5 statt 50 ms neu angefordert.
+- Auslesbar (Felder 93-99, 100-106, 110-116, 120-124; tools/kec_lesen.py): Spannungen, Störungen und Geräteanmeldungen beider Seiten, Leitungsfehler, Wiederholungen, Fortschritt. Das Lebenszeichen trägt dafür Zähler in bisher ungenutzten Bytes.
+KEC-Firmwarestand 8 (Versionsnummer 908, Anzeige 0.808): Antworten beim Update tragen eine 14-Bit-CRC in den ungenutzten oberen Adressbits.
+- Beschädigte Datenworte werden sofort erkannt und einzeln neu angefordert. Wirkt, sobald die empfangende Seite 0.808 hat; ältere bekommen das alte Format.
+KEC-Firmwarestand 9 (Versionsnummer 909, Anzeige 0.809): Schutz gegen RP2040-E15 in TinyUSB (dcd_rp2040.c, rp2040_usb.c/.h) auf Interrupt-IN erweitert.
+- TinyUSB hält nur Bulk-IN in den letzten 200 us eines USB-Takts zurück, jetzt auch Tastatur- und Mausmeldungen. Der Takt-Interrupt läuft dafür, solange solche Endpunkte offen sind.
+- Bei einem Wechsel des Pico SDK oder von TinyUSB neu prüfen: firmware/tests/usb_e15/run.sh
