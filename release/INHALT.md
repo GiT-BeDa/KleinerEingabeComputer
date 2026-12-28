@@ -1,6 +1,6 @@
 # KEC Rev. C3 – Paketinhalt
 
-Stand: 2026-12-28. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SUMS`).
+Stand: 2026-12-29. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SUMS`).
 
 ## Status
 
@@ -38,6 +38,6 @@ Stand: 2026-12-28. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SU
 | `fertigung/gerber/deskhop-c-PTH.drl` | 6.813 B | `f1a81c890bf9` | Einzeldateien Gerber/Excellon/Bohrplan | exportiert |
 | `fertigung/gerber/deskhop-c-job.gbrjob` | 2.700 B | `8fb3b11d1687` | Einzeldateien Gerber/Excellon/Bohrplan | exportiert |
 | `fertigung/gerber_jlc.zip` | 278.097 B | `705091f60465` | Gerber + Bohrdaten für JLCPCB (Upload) | aus KiCad exportiert. DRC siehe Prüfbericht |
-| `firmware/kec.bin` | 262.144 B | `8fb7bcbac865` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
-| `firmware/kec.elf` | 389.696 B | `c143a3b0d38e` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
-| `firmware/kec.uf2` | 524.288 B | `0a77448e1ef5` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. nicht auf Hardware getestet |
+| `firmware/kec.bin` | 262.144 B | `bc0a79d6bba6` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. läuft auf einem Erstmuster mit einem PC |
+| `firmware/kec.elf` | 389.756 B | `744ccbb96482` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. läuft auf einem Erstmuster mit einem PC |
+| `firmware/kec.uf2` | 524.288 B | `ff09ce35a891` | Firmware-Abbilder (UF2/BIN/ELF) | kompiliert. läuft auf einem Erstmuster mit einem PC |

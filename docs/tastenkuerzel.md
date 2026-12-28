@@ -11,7 +11,7 @@ Alle Kürzel gibst du auf der Tastatur ein, die an KEC angeschlossen ist. Nimmt 
 | **Strg rechts + K** | Umschalten sperren bzw. wieder freigeben (Maus und Kürzel bleiben auf dem aktuellen PC) |
 | **Strg rechts + L** | Beide PCs sperren. Vorher in der Web-Konfiguration das Betriebssystem je Seite einstellen: Voreingestellt sind macOS für A und Linux für B. |
 | **Strg rechts + Alt rechts (AltGr)** | Langsame Maus für genaues Arbeiten ein/aus |
-| **Strg links + Umschalt rechts + G** | Spielmodus ein/aus: Die Maus bleibt auf dem aktuellen PC und arbeitet wie eine normale (relative) Maus |
+| **Strg links + Umschalt rechts + G** | Spielmodus ein/aus: Die Maus bleibt auf dem aktuellen PC und arbeitet wie eine normale (relative) Maus. Für Spiele empfohlen: Ihre Bewegungen kommen ohne die Mausbeschleunigung von KEC an. Gilt bis zum Neustart von KEC, dauerhaft über „Gaming Mode Default ON“ in der Web-Konfiguration. |
 
 Ohne Kürzel geht es auch: Maus über den Bildschirmrand zum anderen PC schieben, die Tastatur folgt.
 

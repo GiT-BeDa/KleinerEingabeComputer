@@ -1,8 +1,8 @@
 # Prüfbericht KEC (Rev. C3)
 
-Erstellt: 2026-12-28 durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.
+Erstellt: 2026-12-29 durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.
 
-Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch geprüft** (KiCad ERC/DRC) · **gemessen**. Gemessen wurde nichts; fünf Erstmuster sind bestellt (11.12.2026), noch nicht geliefert.
+Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch geprüft** (KiCad ERC/DRC) · **gemessen**. Dieser Bericht enthält nur Prüfungen am PC; das erste Erstmuster läuft seit 28.12.2026, Messungen stehen in `docs/inbetriebnahme.md`.
 
 | Prüfung | Werkzeug | Ergebnis | Stufe |
 |---|---|---|---|
@@ -14,13 +14,13 @@ Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch
 | Parität Leiterplatte ↔ Schaltplan | dto. | 0 Abweichungen | geprüft |
 | Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/kec.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |
 | Entflechtung | eigener Router `tools/router2.py` (PathFinder) | 92 Netze, 294 Vias, Endstand laut Router: konfliktfrei | Werkzeugaussage, maßgeblich ist die DRC |
-| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 55 Prüfungen, 0 Fehler; LED: 14 Prüfungen, 0 Fehler; USB-Schutz: 648121 Prüfungen, 0 Fehler | simuliert (Logik auf dem PC) |
-| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 0a77448e1ef537a7…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
+| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 55 Prüfungen, 0 Fehler; LED: 14 Prüfungen, 0 Fehler; USB-Schutz: 648121 Prüfungen, 0 Fehler; Mausabfrage: 7 Prüfungen, 0 Fehler, Durchsatz 1001 Zeitlagen, 0 Fehler | simuliert (Logik auf dem PC) |
+| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 ff09ce35a8915a94…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
 | Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungsbilanz.md` | berechnet |
 | Teileverfügbarkeit für 20 Stück | JLC-Teilesuche (nur lesend), `tools/bom_prices.py` | alle 28 Positionen lagernd; knappster Posten USB-A C2880618: 564 Stück (Bedarf 40) | abgefragt (Momentaufnahme) |
 | BOM ↔ CPL ↔ Entwurf | Abgleich der Referenzen | 125 bestückte Teile in BOM und CPL identisch; nicht bestückt: 2 Befestigungslöcher, 10 Testpunkt-Pads | geprüft |
 | 3D-Ansicht / STEP | `kicad-cli pcb render` / `export step` | erzeugt, **ohne Bauteilkörper** (Container-Image ohne 3D-Modellbibliothek); Kollisionsprüfung mit Gehäuse damit nicht möglich | exportiert |
-| Funktion an Hardware, Spannungen, Ströme, Isolation | – | **nicht durchgeführt** (Erstmuster noch nicht geliefert) | – |
+| Funktion an Hardware, Spannungen, Ströme, Isolation | – | nicht Teil dieses Berichts, siehe `docs/inbetriebnahme.md` | – |
 
 ## Bewertung der DRC-Warnungen
 

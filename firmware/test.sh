@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hosttests von Stromlogik, LED-Anzeige und USB-Schutz (laufen auf dem Entwicklungsrechner, kein RP2040 nötig).
+# Hosttests von Stromlogik, LED-Anzeige, USB-Schutz und Mausabfrage (laufen auf dem Entwicklungsrechner, kein RP2040 nötig).
 # Der Test des Firmware-Updates braucht zwei gebaute Abbilder: tests/fw_update/run.sh <alt.bin> <neu.bin>
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -11,3 +11,4 @@ for T in power led; do
     "$HERE/build/test_${T}_logic"
 done
 "$HERE/tests/usb_e15/run.sh"
+"$HERE/tests/maus_abfrage/run.sh"

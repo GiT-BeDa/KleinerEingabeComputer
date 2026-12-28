@@ -24,7 +24,7 @@ def txt(p):
 L = ["# Prüfbericht KEC (Rev. C3)\n",
      f"Erstellt: {datetime.date.today().isoformat()} durch `tools/pruefbericht.py` aus den Prüfausgaben im Ordner `build/`.\n",
      "Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch geprüft** (KiCad ERC/DRC) · **gemessen**. "
-     "Gemessen wurde nichts; fünf Erstmuster sind bestellt (11.12.2026), noch nicht geliefert.\n",
+     "Dieser Bericht enthält nur Prüfungen am PC; das erste Erstmuster läuft seit 28.12.2026, Messungen stehen in `docs/inbetriebnahme.md`.\n",
      "| Prüfung | Werkzeug | Ergebnis | Stufe |", "|---|---|---|---|"]
 
 erc = load(B("build", "erc.json"))
@@ -74,7 +74,7 @@ L.append("| Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungs
 L.append("| Teileverfügbarkeit für 20 Stück | JLC-Teilesuche (nur lesend), `tools/bom_prices.py` | alle 28 Positionen lagernd; knappster Posten USB-A C2880618: 564 Stück (Bedarf 40) | abgefragt (Momentaufnahme) |")
 L.append("| BOM ↔ CPL ↔ Entwurf | Abgleich der Referenzen | 125 bestückte Teile in BOM und CPL identisch; nicht bestückt: 2 Befestigungslöcher, 10 Testpunkt-Pads | geprüft |")
 L.append("| 3D-Ansicht / STEP | `kicad-cli pcb render` / `export step` | erzeugt, **ohne Bauteilkörper** (Container-Image ohne 3D-Modellbibliothek); Kollisionsprüfung mit Gehäuse damit nicht möglich | exportiert |")
-L.append("| Funktion an Hardware, Spannungen, Ströme, Isolation | – | **nicht durchgeführt** (Erstmuster noch nicht geliefert) | – |")
+L.append("| Funktion an Hardware, Spannungen, Ströme, Isolation | – | nicht Teil dieses Berichts, siehe `docs/inbetriebnahme.md` | – |")
 L.append("")
 
 if drc:
