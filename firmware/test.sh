@@ -1,9 +1,13 @@
 #!/bin/bash
-# Hosttests der Stromlogik (laufen auf dem Entwicklungsrechner, kein RP2040 nötig).
+# Hosttests von Stromlogik, LED-Anzeige und USB-Schutz (laufen auf dem Entwicklungsrechner, kein RP2040 nötig).
+# Der Test des Firmware-Updates braucht zwei gebaute Abbilder: tests/fw_update/run.sh <alt.bin> <neu.bin>
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -d "$HERE/deskhop" ] || "$HERE/get_upstream.sh"
 mkdir -p "$HERE/build"
-gcc -O2 -Wall -I "$HERE/deskhop/src/include" -o "$HERE/build/test_power_logic" \
-    "$HERE/tests/test_power_logic.c" "$HERE/deskhop/src/power_logic.c"
-"$HERE/build/test_power_logic"
+for T in power led; do
+    gcc -O2 -Wall -I "$HERE/deskhop/src/include" -o "$HERE/build/test_${T}_logic" \
+        "$HERE/tests/test_${T}_logic.c" "$HERE/deskhop/src/${T}_logic.c"
+    "$HERE/build/test_${T}_logic"
+done
+"$HERE/tests/usb_e15/run.sh"

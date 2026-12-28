@@ -14,8 +14,8 @@ Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch
 | Parität Leiterplatte ↔ Schaltplan | dto. | 0 Abweichungen | geprüft |
 | Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/kec.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |
 | Entflechtung | eigener Router `tools/router2.py` (PathFinder) | 92 Netze, 294 Vias, Endstand laut Router: konfliktfrei | Werkzeugaussage, maßgeblich ist die DRC |
-| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 45 Prüfungen, 0 Fehler | simuliert (Logik auf dem PC) |
-| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 47aaf0b81fc7dc7a…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
+| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 55 Prüfungen, 0 Fehler; LED: 14 Prüfungen, 0 Fehler; USB-Schutz: 648121 Prüfungen, 0 Fehler | simuliert (Logik auf dem PC) |
+| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 0a77448e1ef537a7…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
 | Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungsbilanz.md` | berechnet |
 | Teileverfügbarkeit für 20 Stück | JLC-Teilesuche (nur lesend), `tools/bom_prices.py` | alle 28 Positionen lagernd; knappster Posten USB-A C2880618: 564 Stück (Bedarf 40) | abgefragt (Momentaufnahme) |
 | BOM ↔ CPL ↔ Entwurf | Abgleich der Referenzen | 125 bestückte Teile in BOM und CPL identisch; nicht bestückt: 2 Befestigungslöcher, 10 Testpunkt-Pads | geprüft |
