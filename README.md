@@ -69,7 +69,7 @@ Full list, with notes for German keyboards: [`docs/tastenkuerzel.md`](docs/taste
 | blinks briefly | shortcut accepted |
 | slowly fades in and out | the other PC powers this half too |
 | blinks rapidly, five times per second | update running, leave the cables plugged in |
-| double flash every 2 seconds | power problem |
+| double flash every 2 seconds | power problem; with RGB keyboards and mice a powered USB hub helps |
 
 All signals, and what to do about a power problem: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md#was-die-led-anzeigt)
 

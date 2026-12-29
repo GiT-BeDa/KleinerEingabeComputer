@@ -49,10 +49,24 @@ Each half has its own red LED. It shows the state of **that** half.
 | **blinks rapidly**, five times per second without a pause | This half is being updated. Leave all cables plugged in until it stops. |
 | **blinks briefly** | Shortcut accepted or device plugged in |
 | **blinks briefly every second** | Configuration mode is on |
-| **double flash every 2 seconds** | Power problem: the voltage is too low or too high, or the keyboard/mouse port is overloaded. Try another cable or another USB port on the PC, and unplug the device you connected last. |
+| **double flash every 2 seconds** | Power problem: the voltage is too low or too high, or the keyboard/mouse port is overloaded. Try another cable or another USB port on the PC, and unplug the device you connected last. If that is not enough, use a [powered USB hub](#not-enough-power-use-a-powered-usb-hub). |
 
 You can change the LED in the web configuration under "Onboard LED": turn off after 1 second or 2 minutes without input,
 status blinks only, or always off.
+
+## Not enough power? Use a powered USB hub
+
+Keyboards and mice with RGB lighting need far more power than simple models. Each USB-A port on KEC supplies at most about
+0.45 A (calculated), and less is available when one PC powers both halves. If the LED shows a power problem or a device keeps dropping out,
+connect a USB hub **with its own power supply** between KEC and the keyboard and mouse. The hub then powers the devices.
+
+- Use one simple USB 2.0 hub with four ports. KEC can handle one hub with up to four devices per side; many hubs with seven or more
+  ports contain two hubs internally.
+- Only keyboards and mice work behind it.
+- Pick a hub that does not feed its 5 V back to the upstream port.
+- If keyboard and mouse share the hub, leave "Enforce Ports" switched off in the web configuration (default).
+
+The firmware supports hubs, but this has not been tested on KEC hardware yet.
 
 ## Notes
 
