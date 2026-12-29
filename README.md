@@ -138,7 +138,7 @@ File names, code comments and the generated reports are still in German.
 - [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md): all keyboard shortcuts and LED signals
 - [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md): connector layout, flashing, test plan M1 to M19
 - [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md): ordering assembled boards from JLCPCB, step by step
-- [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md): 3D-printable case (OpenSCAD, STL), ports and LED window
+- [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md): 3D-printable case (OpenSCAD, STL), ports and LED window; test version with snap-fit lid in [`gehaeuse/clip/`](gehaeuse/clip/README.md)
 - [`docs/lagen.md`](docs/lagen.md): why 2 layers instead of 4
 - [`release/doku/schaltplan.pdf`](release/doku/schaltplan.pdf): schematic
 - [`docs/pruefbericht.md`](docs/pruefbericht.md) (German): ERC/DRC, net comparison, firmware build, part availability
