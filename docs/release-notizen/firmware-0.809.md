@@ -24,7 +24,7 @@ Bei leerem Flash erscheint das Laufwerk `RPI-RP2` von selbst.
 ## Stand der Prüfung
 - Am PC simuliert, ohne Fehler: Update mit gestörter Leitung und mit Stromausfall an jeder Schreibstelle, Eingabelogik, Stromlogik, LED-Anzeige.
 - Auf einem Erstmuster mit einem PC: Update per Konfigurationsmodus, automatische Übertragung zur anderen Seite (zuletzt 0.808 → 0.809 in unter einer Minute, Versionen beider Seiten ausgelesen), Tastatur und Maus.
-- **Bekannt:** Hängt der PC an Seite 2 des Erstmusters, setzt er die USB-Verbindung ab und zu kurz zurück. An Seite 1 trat das nicht auf. Die Ursache ist noch offen, möglicherweise liegt es an diesem einen Exemplar.
+- **Bekannt:** Hängt der PC beim Erstmuster am Anschluss „PC A“, setzt er die USB-Verbindung ab und zu kurz zurück. An „PC B“ trat das nicht auf. Die Ursache ist noch offen, möglicherweise liegt es an diesem einen Exemplar.
 - **Noch nicht getestet:** Betrieb mit zwei PCs.
 
 Lizenz GPL-3.0. Basis: hrvach/deskhop 0.80 (Commit 7c1e7b2) plus `firmware/kec.patch` aus diesem Repo.

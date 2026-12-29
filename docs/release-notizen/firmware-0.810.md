@@ -21,7 +21,7 @@ Bei leerem Flash erscheint das Laufwerk `RPI-RP2` von selbst.
 - Am PC simuliert, ohne Fehler: Mausabfrage mit den USB-Angaben der Corsair, 1000 Meldungen pro Sekunde zum PC, Update mit gestörter Leitung und mit Stromausfall an jeder Schreibstelle, Eingabelogik, Stromlogik, LED-Anzeige.
 - Auf einem Erstmuster mit einem PC: Update 0.809 → 0.810 per Konfigurationsmodus, automatische Übertragung zur anderen Seite (Versionen beider Seiten ausgelesen), Maus mit 1000 Hz.
 - **Offen:** Die Zieltaste der Corsair (senkt die Auflösung, solange sie gedrückt ist) wirkt im Spielmodus, im Normalmodus war davon nichts zu merken. Die Ursache ist noch nicht geklärt.
-- **Bekannt:** Hängt der PC an Seite 2 des Erstmusters, setzt er die USB-Verbindung ab und zu kurz zurück. An Seite 1 trat das nicht auf. Die Ursache ist noch offen, möglicherweise liegt es an diesem einen Exemplar.
+- **Bekannt:** Hängt der PC beim Erstmuster am Anschluss „PC A“, setzt er die USB-Verbindung ab und zu kurz zurück. An „PC B“ trat das nicht auf. Die Ursache ist noch offen, möglicherweise liegt es an diesem einen Exemplar.
 - **Noch nicht getestet:** Betrieb mit zwei PCs.
 
 Lizenz GPL-3.0. Basis: hrvach/deskhop 0.80 (Commit 7c1e7b2) plus `firmware/kec.patch` aus diesem Repo.
