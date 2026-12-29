@@ -9,10 +9,19 @@ index 61cbf5a..f10807b 100644
 -        path: build/deskhop.uf2
 +        path: build/kec.uf2
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a83f8f2..c2bcd7c 100644
+index a83f8f2..75e3c27 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -70,6 +70,10 @@ set(COMMON_SOURCES
+@@ -63,6 +63,8 @@ set(COMMON_SOURCES
+   ${SRC_DIR}/handlers.c
+   ${SRC_DIR}/setup.c
+   ${SRC_DIR}/keyboard.c
++  ${SRC_DIR}/kbd_repeat.c
++  ${SRC_DIR}/info_text.c
+   ${SRC_DIR}/mouse.c
+   ${SRC_DIR}/tasks.c
+   ${SRC_DIR}/led.c
+@@ -70,6 +72,10 @@ set(COMMON_SOURCES
    ${SRC_DIR}/usb.c
    ${SRC_DIR}/main.c
    ${SRC_DIR}/ramdisk.c
@@ -23,7 +32,7 @@ index a83f8f2..c2bcd7c 100644
    ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c
    ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c
  )
-@@ -88,6 +92,8 @@ set(COMMON_LINK_LIBRARIES
+@@ -88,6 +94,8 @@ set(COMMON_LINK_LIBRARIES
    hardware_gpio
    hardware_pio
    hardware_dma
@@ -32,7 +41,7 @@ index a83f8f2..c2bcd7c 100644
  
    tinyusb_device 
    tinyusb_host
-@@ -95,7 +101,7 @@ set(COMMON_LINK_LIBRARIES
+@@ -95,7 +103,7 @@ set(COMMON_LINK_LIBRARIES
    pico_unique_id
    Pico-PIO-USB
  )
@@ -41,7 +50,7 @@ index a83f8f2..c2bcd7c 100644
  
  ## Disk Image Configuration
  # This assembles disk.S, then updates the elf section in post-build
-@@ -115,6 +121,8 @@ target_compile_definitions(${binary}
+@@ -115,6 +123,8 @@ target_compile_definitions(${binary}
      PIO_USB_USE_TINYUSB=${PIO_USE_TINYUSB}
      PIO_USB_DP_PIN_DEFAULT=${DP_PIN_DEFAULT}
      __disk_file_path__="${DISK_BIN}"
@@ -50,14 +59,14 @@ index a83f8f2..c2bcd7c 100644
  )
  
  ## Support building a debug version
-@@ -138,7 +146,15 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
+@@ -138,7 +148,15 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
  pico_add_extra_outputs(${binary})
  
  # For internal firmware use, to simplify comparison: 0.72 -> 172
 -math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} + 100")
 +# KEC: eigene Stelle angehängt (0.80, KEC-Stand 10 -> 910, Webkonfiguration zeigt 0.810). Bei JEDER Firmwareänderung KEC_REV erhöhen,
 +# sonst übernimmt die Gegenseite das Update nicht (sie vergleicht nur auf "größer").
-+set(KEC_REV 10)
++set(KEC_REV 16)
 +math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 10 + ${KEC_REV} + 100")
 +# Ab Stand 10 läuft die Nummer in die nächste Zehnerstelle. Beim Wechsel auf eine neuere Originalversion (VERSION_MINOR)
 +# KEC_REV deshalb so wählen, dass FIRMWARE_VERSION größer bleibt als die zuletzt ausgelieferte.
@@ -855,7 +864,7 @@ index 0000000..a508a6f
 +    return fw_leave(state, FW_MSC, FW_READY);
 +}
 diff --git a/src/handlers.c b/src/handlers.c
-index 460d149..9c65f58 100644
+index 460d149..8b35a5c 100644
 --- a/src/handlers.c
 +++ b/src/handlers.c
 @@ -21,6 +21,10 @@ void output_toggle_hotkey_handler(device_t *state, hid_keyboard_report_t *report
@@ -869,7 +878,28 @@ index 460d149..9c65f58 100644
      state->active_output ^= 1;
      set_active_output(state, state->active_output);
  };
-@@ -241,6 +245,7 @@ void handle_sync_borders_msg(uart_packet_t *packet, device_t *state) {
+@@ -98,6 +102,7 @@ void screenlock_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
+         } else {
+             queue_packet((uint8_t *)&lock_report, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
+             queue_packet((uint8_t *)&release_keys, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
++            kbd_repeat_start(&release_keys);
+         }
+     }
+ }
+@@ -170,6 +175,12 @@ void handle_keyboard_uart_msg(uart_packet_t *packet, device_t *state) {
+     /* Create a combined report from all device states */
+     combine_kbd_states(state, &combined_report);
+ 
++    /* KEC: Tasten der Gegenseite brechen eine laufende Statusausgabe ab */
++    for (int i = 0; i < KBD_REPORT_LENGTH; i++) {
++        if (packet->data[i])
++            info_text_cancel(state);
++    }
++
+     /* Queue the combined report */
+     queue_kbd_report(&combined_report, state);
+     state->last_activity[BOARD_ROLE] = time_us_64();
+@@ -241,6 +252,7 @@ void handle_sync_borders_msg(uart_packet_t *packet, device_t *state) {
  
  /* When this message is received, flash the locally attached LED to verify serial comms */
  void handle_flash_led_msg(uart_packet_t *packet, device_t *state) {
@@ -877,7 +907,7 @@ index 460d149..9c65f58 100644
      blink_led(state);
  }
  
-@@ -260,6 +265,11 @@ void handle_consumer_control_msg(uart_packet_t *packet, device_t *state) {
+@@ -260,6 +272,11 @@ void handle_consumer_control_msg(uart_packet_t *packet, device_t *state) {
      queue_cc_packet(packet->data, state);
  }
  
@@ -889,17 +919,17 @@ index 460d149..9c65f58 100644
  /* Process request to store config to flash */
  void handle_save_config_msg(uart_packet_t *packet, device_t *state) {
      save_config(state);
-@@ -327,67 +337,41 @@ void handle_api_read_all_msg(uart_packet_t *packet, device_t *state) {
+@@ -327,67 +344,41 @@ void handle_api_read_all_msg(uart_packet_t *packet, device_t *state) {
  void handle_request_byte_msg(uart_packet_t *packet, device_t *state) {
      uint32_t address = packet->data32[0];
  
 -    if (address >= STAGING_IMAGE_SIZE)
 +    if (DISABLE_FW_UPGRADE || (address & 3) || address >= STAGING_IMAGE_SIZE)
-+        return;
-+
-+    if (state->fw.peer_version < FW_SAFE_PEER_VERSION)
          return;
  
++    if (state->fw.peer_version < FW_SAFE_PEER_VERSION)
++        return;
++
 +    state->link.served++;
 +    if (address == state->link.served_address && address != 0)
 +        state->link.served_again++;
@@ -1112,6 +1142,45 @@ index de7c044..ad271ba 100644
  void handle_flash_led_msg(uart_packet_t *, device_t *);
  void handle_fw_upgrade_msg(uart_packet_t *, device_t *);
  void handle_toggle_gaming_msg(uart_packet_t *, device_t *);
+diff --git a/src/include/info_text.h b/src/include/info_text.h
+new file mode 100644
+index 0000000..4d20f1b
+--- /dev/null
++++ b/src/include/info_text.h
+@@ -0,0 +1,15 @@
++/* KEC: Status als Text eintippen, siehe info_text.c */
++#pragma once
++
++#include "structs.h"
++
++#define INFO_TEXT_MAX 1400
++
++void info_text_hotkey_handler(device_t *, hid_keyboard_report_t *);
++void info_text_keys(device_t *, const hid_keyboard_report_t *);
++void info_text_cancel(device_t *);
++void info_text_forget(void);
++void send_side_info(device_t *, uint16_t temp_c10);
++void handle_side_info_msg(uart_packet_t *, device_t *);
++void info_text_task(device_t *);
++void handle_info_text_msg(uart_packet_t *, device_t *);
+diff --git a/src/include/kbd_repeat.h b/src/include/kbd_repeat.h
+new file mode 100644
+index 0000000..d89d9a2
+--- /dev/null
++++ b/src/include/kbd_repeat.h
+@@ -0,0 +1,12 @@
++/* KEC: Tastenstand zur anderen Seite wiederholen, siehe kbd_repeat.c */
++#pragma once
++
++#include "structs.h"
++
++#define KBD_REPEAT_RELEASES 8
++
++void kbd_repeat_init(device_t *);
++void kbd_repeat_start(const hid_keyboard_report_t *);
++void kbd_repeat_stop(void);
++void kbd_repeat_task(device_t *);
++void handle_keyboard_repeat_msg(uart_packet_t *, device_t *);
 diff --git a/src/include/led_logic.h b/src/include/led_logic.h
 new file mode 100644
 index 0000000..e6aab4e
@@ -1153,10 +1222,10 @@ index 0000000..e6aab4e
 +
 +#endif
 diff --git a/src/include/main.h b/src/include/main.h
-index 4fb63a5..7ee7851 100644
+index 4fb63a5..76b8d5d 100644
 --- a/src/include/main.h
 +++ b/src/include/main.h
-@@ -34,6 +34,7 @@
+@@ -34,9 +34,12 @@
  #include "dma.h"
  
  #include "firmware.h"
@@ -1164,7 +1233,12 @@ index 4fb63a5..7ee7851 100644
  #include "flash.h"
  #include "handlers.h"
  #include "keyboard.h"
-@@ -45,6 +46,7 @@
++#include "kbd_repeat.h"
++#include "info_text.h"
+ #include "mouse.h"
+ #include "packet.h"
+ #include "pinout.h"
+@@ -45,6 +48,7 @@
  #include "setup.h"
  #include "tasks.h"
  #include "watchdog.h"
@@ -1183,10 +1257,10 @@ index fc057d0..40dc49f 100644
 +void    led_init(void);
 diff --git a/src/include/power.h b/src/include/power.h
 new file mode 100644
-index 0000000..31c2e17
+index 0000000..d95294e
 --- /dev/null
 +++ b/src/include/power.h
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +#ifndef POWER_H
 +#define POWER_H
 +#include "power_logic.h"
@@ -1207,6 +1281,7 @@ index 0000000..31c2e17
 +uint16_t power_port_mv(void);
 +bool power_fault(void);
 +bool power_own_pc(void);
++bool power_peer_running(void);
 +
 +#endif
 diff --git a/src/include/power_logic.h b/src/include/power_logic.h
@@ -1299,22 +1374,25 @@ index 0000000..0a2b444
 +
 +#endif
 diff --git a/src/include/protocol.h b/src/include/protocol.h
-index 2b947fd..9e62257 100644
+index 2b947fd..bb6f1f4 100644
 --- a/src/include/protocol.h
 +++ b/src/include/protocol.h
-@@ -36,6 +36,7 @@ enum packet_type_e {
+@@ -36,6 +36,10 @@ enum packet_type_e {
      PROXY_PACKET_MSG     = 23,
      REQUEST_BYTE_MSG     = 24,
      RESPONSE_BYTE_MSG    = 25,
++    KEYBOARD_REPEAT_MSG  = 41,  /* KEC: Tastenstand, Wiederholung (kbd_repeat.c) */
++    SIDE_INFO_MSG        = 43,  /* KEC: Temperatur, PC-Resets, ersetzte Tastenpakete (info_text.c) */
++    INFO_TEXT_MSG        = 42,  /* KEC: Status als Text eintippen (info_text.c) */
 +    POWER_STATUS_MSG     = 40,  /* KEC: Versorgungsstatus der Gegenstelle */
  };
  
  typedef enum {
 diff --git a/src/include/structs.h b/src/include/structs.h
-index d74913d..cea0776 100644
+index d74913d..86f51f8 100644
 --- a/src/include/structs.h
 +++ b/src/include/structs.h
-@@ -57,14 +57,63 @@ typedef struct {
+@@ -57,14 +57,68 @@ typedef struct {
  
  typedef enum { IDLE, READING_PACKET, PROCESSING_PACKET } receiver_state_t;
  
@@ -1366,6 +1444,8 @@ index d74913d..cea0776 100644
 +    uint8_t  peer_rx_bad;    // höchstens 255
 +    uint8_t  peer_uart_err;
 +    uint8_t  peer_fw_error;
++    uint16_t kbd_repaired;   // verlorene Tastenpakete, die eine Wiederholung ersetzt hat
++    uint16_t peer_kbd_repaired;
 +} link_stats_t;
 +
 +/* Versorgung beider Seiten, nur zum Auslesen. flags: 1 eigener PC, 2 angemeldet, 4 Anschluss an, 8 Wandler an, 16 Störung */
@@ -1378,12 +1458,15 @@ index d74913d..cea0776 100644
 +    uint16_t port_min_mv;   // dto., nur bei eingeschaltetem Anschluss
 +    uint8_t  port_ons;      // so oft wurde der Anschluss eingeschaltet
 +    uint32_t port_on_ms;
++    uint16_t temp_c10;       // Chiptemperatur in 0,1 Grad, unkalibriert
++    uint16_t temp_max_c10;   // höchster Wert seit dem Start
++    uint16_t pc_resets;      // USB-Resets durch den PC im laufenden Betrieb
 +} power_diag_t;
 +
  typedef struct {
      uint32_t magic_header;
      uint32_t version;
-@@ -130,6 +179,9 @@ typedef struct {
+@@ -130,6 +184,9 @@ typedef struct {
  
      /* Firmware */
      fw_upgrade_state_t fw;           // State of the firmware upgrader
@@ -1393,7 +1476,7 @@ index d74913d..cea0776 100644
      firmware_metadata_t _running_fw; // RAM copy of running fw metadata
      bool reboot_requested;           // If set, stop updating watchdog
      uint64_t config_mode_timer;      // Counts how long are we to remain in config mode
-@@ -144,7 +196,6 @@ typedef struct {
+@@ -144,7 +201,6 @@ typedef struct {
      /* Feature flags */
      bool mouse_zoom;         // True when "mouse zoom" is enabled
      bool switch_lock;        // True when device is prevented from switching
@@ -1401,11 +1484,483 @@ index d74913d..cea0776 100644
      bool relative_mouse;     // True when relative mouse mode is used
      bool gaming_mode;        // True when gaming mode is on (relative passthru + lock)
      bool config_mode_active; // True when config mode is active
+diff --git a/src/include/user_config.h b/src/include/user_config.h
+index 81ed7e8..6e09108 100644
+--- a/src/include/user_config.h
++++ b/src/include/user_config.h
+@@ -192,8 +192,8 @@
+  *
+  * */
+ 
+-#define OUTPUT_A_OS MACOS
+-#define OUTPUT_B_OS LINUX
++#define OUTPUT_A_OS WINDOWS
++#define OUTPUT_B_OS WINDOWS
+ 
+ 
+ /**================================================== *
+diff --git a/src/info_text.c b/src/info_text.c
+new file mode 100644
+index 0000000..837d6df
+--- /dev/null
++++ b/src/info_text.c
+@@ -0,0 +1,350 @@
++/*
++ * KEC: Status als Text eintippen (Strg rechts + I)
++ *
++ * Die Seite mit der Tastatur wartet, bis alle Tasten losgelassen sind, und stößt dann die Ausgabe an. Getippt wird immer
++ * von der Seite, deren PC gerade aktiv ist. So muss der Text nicht über die Verbindung zwischen den Seiten.
++ *
++ * Nur Zeichen, die auf deutscher und englischer Belegung gleich liegen: Buchstaben außer Y und Z, Ziffern, Leerzeichen,
++ * Punkt und Komma. Zeilen enden mit Umschalt + Eingabe, damit Chatprogramme nicht jede Zeile einzeln abschicken.
++ * Jeder Tastendruck bricht die Ausgabe ab.
++ *
++ * Läuft auf Kern 1, nur der Reset-Zähler kommt aus dem USB-Interrupt.
++ */
++#include "main.h"
++#include "device/dcd.h"
++
++static char text[INFO_TEXT_MAX];
++static uint16_t text_len, text_pos;
++static bool typing, key_down, pending;
++static volatile uint16_t bus_resets;
++
++/* Interrupt, vor der Verarbeitung durch TinyUSB: angemeldet heißt, der Reset kommt mitten im Betrieb. */
++void tud_event_hook_cb(uint8_t rhport, uint32_t eventid, bool in_isr) {
++    if (eventid == DCD_EVENT_BUS_RESET && tud_mounted() && bus_resets < UINT16_MAX)
++        bus_resets++;
++}
++
++/* ---------- Werte für die Gegenseite, jede Sekunde von Kern 0 ---------- */
++
++void send_side_info(device_t *state, uint16_t temp_c10) {
++    power_diag_t *own = &state->power_own;
++
++    own->temp_c10 = temp_c10;
++    if (temp_c10 > own->temp_max_c10)
++        own->temp_max_c10 = temp_c10;
++    own->pc_resets = bus_resets;
++
++    uart_packet_t packet = {.type = SIDE_INFO_MSG};
++    packet.data16[0] = own->temp_c10;
++    packet.data16[1] = own->temp_max_c10;
++    packet.data16[2] = own->pc_resets;
++    packet.data16[3] = state->link.kbd_repaired;
++    queue_try_add(&state->uart_tx_queue, &packet);
++}
++
++void handle_side_info_msg(uart_packet_t *packet, device_t *state) {
++    state->power_peer.temp_c10      = packet->data16[0];
++    state->power_peer.temp_max_c10  = packet->data16[1];
++    state->power_peer.pc_resets     = packet->data16[2];
++    state->link.peer_kbd_repaired   = packet->data16[3];
++}
++
++/* ---------- Text zusammenstellen ---------- */
++
++static void add(const char *s) {
++    while (*s && text_len < sizeof(text) - 1)
++        text[text_len++] = *s++;
++    text[text_len] = 0;
++}
++
++static void add_num(uint32_t value) {
++    char digits[11];
++    int i = sizeof(digits) - 1;
++    digits[i] = 0;
++    do {
++        digits[--i] = '0' + value % 10;
++        value /= 10;
++    } while (value);
++    add(&digits[i]);
++}
++
++/* 915 -> 0.815 wie in der Webkonfiguration */
++static void add_version(uint16_t version) {
++    if (version < 100) {
++        add("unknown");
++        return;
++    }
++    version -= 100;
++    add_num(version / 1000);
++    add(".");
++    for (uint16_t d = 100; d; d /= 10)
++        add_num(version / d % 10);
++}
++
++static void add_volt(uint16_t mv) {
++    uint16_t cv = (mv + 5) / 10;
++    add_num(cv / 100);
++    add(".");
++    add_num(cv / 10 % 10);
++    add_num(cv % 10);
++    add(" V");
++}
++
++static const char *on_off(bool on) { return on ? "on" : "off"; }
++
++static const char *os_name(uint8_t os) {
++    switch (os) {
++        case LINUX:   return "Linux";
++        case MACOS:   return "macOS";
++        case WINDOWS: return "Windows";
++        default:      return "other";
++    }
++}
++
++/* Tabelle mit fester Spaltenbreite. Zeilen beginnen nie mit Leerzeichen, sonst rücken manche Editoren alles Weitere ein. */
++enum { COL_A = 20, COL_B = 32 };
++static uint16_t line_start;
++
++static void add_column(uint16_t column) {
++    do {
++        add(" ");
++    } while (text_len - line_start < column && text_len < sizeof(text) - 1);
++}
++
++static void new_line(void) {
++    add("\n");
++    line_start = text_len;
++}
++
++enum row_e {
++    ROW_FIRMWARE, ROW_POWER, ROW_PC, ROW_OS, ROW_TEMP, ROW_TEMP_MAX, ROW_VOLT, ROW_VOLT_MIN, ROW_PORT, ROW_PORT_VOLT,
++    ROW_PORT_MIN, ROW_CONVERTER, ROW_FAULTS, ROW_RESETS, ROW_DEVICES, ROW_BAD, ROW_RESCUED, ROW_COUNT
++};
++
++static const char *const row_names[ROW_COUNT] = {
++    "Firmware", "Power from", "PC connected", "PC OS", "Temperature", "Temperature max", "Voltage", "Voltage min",
++    "USB port", "Port voltage", "Port voltage min", "Converter", "Power faults", "USB resets", "Device connects",
++    "Bad packets", "Rescued inputs"
++};
++
++static void add_temp(uint16_t c10) {
++    add_num((c10 + 5) / 10);
++    add(" C");
++}
++
++static void add_cell(device_t *state, enum row_e row, uint8_t side) {
++    bool own              = side == BOARD_ROLE;
++    const power_diag_t *p = own ? &state->power_own : &state->power_peer;
++    const link_stats_t *l = &state->link;
++
++    if (row == ROW_OS) {
++        add(os_name(state->config.output[side].os));
++        return;
++    }
++
++    if (!own && !power_peer_running()) {
++        add("no answer");
++        return;
++    }
++
++    switch (row) {
++        case ROW_FIRMWARE:  add_version(own ? state->_running_fw.version : state->fw.peer_version); break;
++        case ROW_POWER:     add((p->flags & 1) ? "own PC" : "other PC"); break;
++        case ROW_PC:        add((p->flags & 2) ? "on" : "off"); break;
++        case ROW_VOLT:      add_volt(p->sys_mv); break;
++        case ROW_VOLT_MIN:  add_volt(p->sys_min_mv); break;
++        case ROW_PORT:      add(on_off(p->flags & 4)); break;
++        case ROW_PORT_VOLT: add_volt(p->port_mv); break;
++        case ROW_PORT_MIN:  add_volt(p->port_min_mv); break;
++        case ROW_CONVERTER: add(on_off(p->flags & 8)); break;
++        case ROW_FAULTS:    add_num(p->faults); break;
++        case ROW_DEVICES:   add_num(own ? l->hid_mounts : l->peer_blinks); break;
++        case ROW_BAD:       add_num(own ? l->rx_bad : l->peer_rx_bad); break;
++
++        /* kommen mit SIDE_INFO_MSG, eine ältere Gegenseite schickt sie nicht */
++        default:
++            if (!p->temp_c10)
++                add("unknown");
++            else if (row == ROW_TEMP)
++                add_temp(p->temp_c10);
++            else if (row == ROW_TEMP_MAX)
++                add_temp(p->temp_max_c10);
++            else if (row == ROW_RESETS)
++                add_num(p->pc_resets);
++            else
++                add_num(own ? l->kbd_repaired : l->peer_kbd_repaired);
++            break;
++    }
++}
++
++static void build_text(device_t *state) {
++    uint32_t minutes = (uint32_t)(time_us_64() / 60000000u);
++
++    text_len = line_start = 0;
++    add("KEC STATUS");
++    add_column(COL_A);
++    add("SIDE A");
++    add_column(COL_B);
++    add("SIDE B");
++    new_line();
++
++    for (int row = 0; row < ROW_COUNT; row++) {
++        /* Gruppen: Allgemeines, Temperatur, Versorgung, Verbindung */
++        if (row == ROW_TEMP || row == ROW_VOLT || row == ROW_RESETS)
++            new_line();
++        add(row_names[row]);
++        add_column(COL_A);
++        add_cell(state, row, OUTPUT_A);
++        add_column(COL_B);
++        add_cell(state, row, OUTPUT_B);
++        new_line();
++    }
++
++    new_line();
++    add("Uptime");
++    add_column(COL_A);
++    add_num(minutes / 60);
++    add(" h ");
++    add_num(minutes % 60);
++    add(" min");
++    new_line();
++    add("Switch lock");
++    add_column(COL_A);
++    add(on_off(state->switch_lock));
++    new_line();
++    add("Gaming mode");
++    add_column(COL_A);
++    add(on_off(state->gaming_mode));
++    new_line();
++    add("Slow mouse");
++    add_column(COL_A);
++    add(on_off(state->mouse_zoom));
++    new_line();
++}
++
++/* ---------- Tippen ---------- */
++
++static bool char_to_report(char c, hid_keyboard_report_t *report) {
++    memset(report, 0, sizeof(*report));
++
++    if (c >= 'a' && c <= 'x') {
++        report->keycode[0] = HID_KEY_A + (c - 'a');
++    } else if (c >= 'A' && c <= 'X') {
++        report->modifier   = KEYBOARD_MODIFIER_LEFTSHIFT;
++        report->keycode[0] = HID_KEY_A + (c - 'A');
++    } else if (c >= '1' && c <= '9') {
++        report->keycode[0] = HID_KEY_1 + (c - '1');
++    } else if (c == '0') {
++        report->keycode[0] = HID_KEY_0;
++    } else if (c == ' ') {
++        report->keycode[0] = HID_KEY_SPACE;
++    } else if (c == '.') {
++        report->keycode[0] = HID_KEY_PERIOD;
++    } else if (c == ',') {
++        report->keycode[0] = HID_KEY_COMMA;
++    } else if (c == '\n') {
++        report->modifier   = KEYBOARD_MODIFIER_LEFTSHIFT;
++        report->keycode[0] = HID_KEY_ENTER;
++    } else {
++        return false;
++    }
++    return true;
++}
++
++static void type_start(device_t *state) {
++    if (typing || !state->tud_connected || tud_suspended())
++        return;
++
++    build_text(state);
++    text_pos = 0;
++    key_down = false;
++    typing   = true;
++}
++
++void info_text_cancel(device_t *state) {
++    static hid_keyboard_report_t release = {0};
++
++    if (!typing)
++        return;
++
++    typing = false;
++    if (key_down)
++        queue_kbd_report(&release, state);
++    key_down = false;
++}
++
++/* ein anderes Kürzel vor dem Loslassen (z. B. Sperren) nimmt den Wunsch zurück */
++void info_text_forget(void) {
++    pending = false;
++}
++
++/* 200 Hz, ergibt 100 Zeichen je Sekunde */
++void info_text_task(device_t *state) {
++    hid_keyboard_report_t report = {0};
++
++    if (!typing)
++        return;
++
++    if (!CURRENT_BOARD_IS_ACTIVE_OUTPUT || !state->tud_connected || tud_suspended()) {
++        info_text_cancel(state);
++        return;
++    }
++
++    /* erst weiter, wenn der PC die letzte Meldung abgeholt hat */
++    if (!queue_is_empty(&state->kbd_queue))
++        return;
++
++    if (key_down) {
++        queue_kbd_report(&report, state);
++        key_down = false;
++        text_pos++;
++        return;
++    }
++
++    while (text_pos < text_len && !char_to_report(text[text_pos], &report))
++        text_pos++;
++
++    if (text_pos >= text_len) {
++        typing = false;
++        return;
++    }
++
++    queue_kbd_report(&report, state);
++    key_down = true;
++}
++
++/* ---------- Auslöser ---------- */
++
++void info_text_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
++    pending = true;
++}
++
++/* Nach jeder normalen Tastenmeldung: Sind alle Tasten losgelassen, geht es los. Eine andere Taste verwirft den Wunsch. */
++void info_text_keys(device_t *state, const hid_keyboard_report_t *combined) {
++    if (!pending)
++        return;
++
++    for (int i = 0; i < KEYS_IN_USB_REPORT; i++) {
++        if (combined->keycode[i]) {
++            pending = false;
++            return;
++        }
++    }
++
++    if (combined->modifier)
++        return;
++
++    pending = false;
++    if (CURRENT_BOARD_IS_ACTIVE_OUTPUT) {
++        type_start(state);
++    } else {
++        /* dreimal, falls ein Paket verloren geht; während der Ausgabe werden weitere ignoriert */
++        for (int i = 0; i < 3; i++)
++            send_value(ENABLE, INFO_TEXT_MSG);
++    }
++}
++
++void handle_info_text_msg(uart_packet_t *packet, device_t *state) {
++    if (CURRENT_BOARD_IS_ACTIVE_OUTPUT)
++        type_start(state);
++}
+diff --git a/src/kbd_repeat.c b/src/kbd_repeat.c
+new file mode 100644
+index 0000000..c2deba1
+--- /dev/null
++++ b/src/kbd_repeat.c
+@@ -0,0 +1,81 @@
++/*
++ * KEC: Tastenstand zur anderen Seite wiederholen
++ *
++ * Eine Tastenänderung geht nur als ein einziges Paket über die Verbindung. Wird es beschädigt, fehlt das Zeichen,
++ * oder die Taste bleibt hängen. Deshalb schickt die Seite mit der Tastatur den zuletzt gesendeten Stand alle 5 ms
++ * erneut: solange etwas gedrückt ist, und nach dem Loslassen noch KBD_REPEAT_RELEASES Mal.
++ *
++ * Wiederholungen haben einen eigenen Typ. Die Empfängerseite nimmt sie nur an, wenn sie gerade aktiv ist und der Stand
++ * vom bekannten abweicht. So erzeugt eine Wiederholung nie ein zusätzliches Zeichen und hält beim Umschalten keine
++ * Taste auf dem falschen PC fest.
++ *
++ * Alles hier läuft auf Kern 1, wie der Empfang der Tastatur und der Gegenseite. Senden und Wiederholen überholen sich nicht.
++ */
++#include "main.h"
++
++#define KBD_REPAIRED_MAGIC 0x4B454331u
++
++static hid_keyboard_report_t last_report;
++static uint8_t releases_left;
++static bool active;
++
++/* übersteht den Neustart in den Konfigurationsmodus, nicht das Ausstecken */
++static uint32_t __uninitialized_ram(repaired_magic);
++static uint32_t __uninitialized_ram(repaired_count);
++
++static bool any_key(const hid_keyboard_report_t *report) {
++    static const hid_keyboard_report_t none = {0};
++    return memcmp(report, &none, sizeof(none)) != 0;
++}
++
++void kbd_repeat_start(const hid_keyboard_report_t *report) {
++    memcpy(&last_report, report, sizeof(last_report));
++    releases_left = KBD_REPEAT_RELEASES;
++    active = true;
++}
++
++void kbd_repeat_stop(void) {
++    active = false;
++}
++
++/* 200 Hz */
++void kbd_repeat_task(device_t *state) {
++    if (!active)
++        return;
++
++    if (CURRENT_BOARD_IS_ACTIVE_OUTPUT) {
++        active = false;
++        return;
++    }
++
++    if (!any_key(&last_report)) {
++        if (!releases_left) {
++            active = false;
++            return;
++        }
++        releases_left--;
++    }
++
++    queue_packet((uint8_t *)&last_report, KEYBOARD_REPEAT_MSG, KBD_REPORT_LENGTH);
++}
++
++void handle_keyboard_repeat_msg(uart_packet_t *packet, device_t *state) {
++    if (!CURRENT_BOARD_IS_ACTIVE_OUTPUT)
++        return;
++
++    if (memcmp(&state->remote_kbd_state, packet->data, sizeof(state->remote_kbd_state)) == 0)
++        return;
++
++    /* Das ursprüngliche Paket ist nicht angekommen */
++    repaired_count++;
++    state->link.kbd_repaired = repaired_count > UINT16_MAX ? UINT16_MAX : (uint16_t)repaired_count;
++    handle_keyboard_uart_msg(packet, state);
++}
++
++void kbd_repeat_init(device_t *state) {
++    if (repaired_magic != KBD_REPAIRED_MAGIC) {
++        repaired_magic = KBD_REPAIRED_MAGIC;
++        repaired_count = 0;
++    }
++    state->link.kbd_repaired = repaired_count > UINT16_MAX ? UINT16_MAX : (uint16_t)repaired_count;
++}
 diff --git a/src/keyboard.c b/src/keyboard.c
-index 3a807bf..74ab1ae 100644
+index 3a807bf..3a4fdab 100644
 --- a/src/keyboard.c
 +++ b/src/keyboard.c
-@@ -96,15 +96,15 @@ hotkey_combo_t hotkeys[] = {
+@@ -45,6 +45,13 @@ hotkey_combo_t hotkeys[] = {
+      .acknowledge    = true,
+      .action_handler = &screenlock_hotkey_handler},
+ 
++    /* KEC: Status als Text eintippen */
++    {.modifier       = KEYBOARD_MODIFIER_RIGHTCTRL,
++     .keys           = {HID_KEY_I},
++     .key_count      = 1,
++     .acknowledge    = true,
++     .action_handler = &info_text_hotkey_handler},
++
+     /* Toggle gaming mode */
+     {.modifier       = KEYBOARD_MODIFIER_LEFTCTRL | KEYBOARD_MODIFIER_RIGHTSHIFT,
+      .keys           = {HID_KEY_G},
+@@ -96,15 +103,15 @@ hotkey_combo_t hotkeys[] = {
  
      /* Hold down left shift + right shift + F12 + A ==> firmware upgrade mode for board A (kbd) */
      {.modifier       = KEYBOARD_MODIFIER_RIGHTSHIFT | KEYBOARD_MODIFIER_LEFTSHIFT,
@@ -1425,7 +1980,7 @@ index 3a807bf..74ab1ae 100644
       .acknowledge    = true,
       .action_handler = &fw_upgrade_hotkey_handler_B}};
  
-@@ -206,7 +206,7 @@ void combine_kbd_states(device_t *state, hid_keyboard_report_t *combined_report)
+@@ -206,7 +213,7 @@ void combine_kbd_states(device_t *state, hid_keyboard_report_t *combined_report)
          combined_report->modifier |= state->local_kbd_states[i].modifier;
          add_keys(combined_report, &state->local_kbd_states[i]);
      }
@@ -1434,7 +1989,7 @@ index 3a807bf..74ab1ae 100644
      /* Add remote keyboard */
      combined_report->modifier |= state->remote_kbd_state.modifier;
      add_keys(combined_report, &state->remote_kbd_state);
-@@ -225,29 +225,51 @@ static bool send_keyboard_report(hid_keyboard_report_t *report) {
+@@ -225,29 +232,51 @@ static bool send_keyboard_report(hid_keyboard_report_t *report) {
      return tud_hid_keyboard_report(REPORT_ID_KEYBOARD, report->modifier, report->keycode);
  }
  
@@ -1499,7 +2054,15 @@ index 3a807bf..74ab1ae 100644
          queue_try_remove(&state->kbd_queue, &report);
  }
  
-@@ -301,6 +323,7 @@ void send_system_control(uint8_t *raw_report, device_t *state) {
+@@ -272,6 +301,7 @@ void send_key(hid_keyboard_report_t *report, device_t *state) {
+     } else {
+         /* Send the combined report to ensure all keys are included */
+         queue_packet((uint8_t *)&combined_report, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
++        kbd_repeat_start(&combined_report);
+     }
+ }
+ 
+@@ -301,6 +331,7 @@ void send_system_control(uint8_t *raw_report, device_t *state) {
  
  void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_interface_t *iface) {
      hid_keyboard_report_t new_report = {0};
@@ -1507,7 +2070,7 @@ index 3a807bf..74ab1ae 100644
      device_t *state                  = &global_state;
      hotkey_combo_t *hotkey           = NULL;
  
-@@ -316,8 +339,9 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
+@@ -316,8 +347,13 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
      /* Update the keyboard state for this device */
      update_kbd_state(state, &new_report, itf);
  
@@ -1516,9 +2079,33 @@ index 3a807bf..74ab1ae 100644
 +    /* Check if any hotkey was pressed, its keys can come from different interfaces */
 +    combine_kbd_states(state, &combined);
 +    hotkey = check_all_hotkeys(&combined, state);
++
++    /* KEC: jeder Tastendruck bricht eine laufende Statusausgabe ab */
++    if (keyboard_has_input(&new_report))
++        info_text_cancel(state);
  
      /* ... and take appropriate action */
      if (hotkey != NULL) {
+@@ -325,6 +361,11 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
+         if (hotkey->acknowledge)
+             blink_led(state);
+ 
++        /* KEC: Kürzel, die nicht an den PC gehen, beenden die Wiederholung */
++        if (!hotkey->pass_to_os)
++            kbd_repeat_stop();
++        info_text_forget();
++
+         /* Execute the corresponding handler */
+         hotkey->action_handler(state, &new_report);
+ 
+@@ -335,6 +376,7 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
+ 
+     /* This method will decide if the key gets queued locally or sent through UART */
+     send_key(&new_report, state);
++    info_text_keys(state, &combined);
+ }
+ 
+ void process_consumer_report(uint8_t *raw_report, int length, uint8_t itf, hid_interface_t *iface) {
 diff --git a/src/led.c b/src/led.c
 index 7017aed..ac4d820 100644
 --- a/src/led.c
@@ -1644,7 +2231,7 @@ index 0000000..215c751
 +    return in->active_on ? LED_FULL : 0;
 +}
 diff --git a/src/main.c b/src/main.c
-index 6f682b7..ec50022 100644
+index 6f682b7..bb6d70d 100644
 --- a/src/main.c
 +++ b/src/main.c
 @@ -30,6 +30,8 @@ int main(void) {
@@ -1664,7 +2251,12 @@ index 6f682b7..ec50022 100644
      multicore_launch_core1(core1_main);
  
      // Setup the watchdog so we reboot and recover from a crash
-@@ -66,6 +69,8 @@ void core1_main() {
+@@ -63,9 +66,13 @@ void core1_main() {
+         [4] = {.exec = &screensaver_task,        .frequency = _HZ(120)},     // | Handle "screensaver" movements
+         [5] = {.exec = &firmware_upgrade_task,   .frequency = _HZ(4000)},    // | Send firmware to the other board if needed
+         [6] = {.exec = &heartbeat_output_task,   .frequency = _HZ(1)},       // | Output periodic heartbeats
++        [7] = {.exec = &kbd_repeat_task,         .frequency = _HZ(200)},     // | KEC: Tastenstand wiederholen
++        [8] = {.exec = &info_text_task,          .frequency = _HZ(200)},     // | KEC: Status als Text eintippen
      };                                                                       // `----- then go back and repeat forever
      const int NUM_TASKS = ARRAY_SIZE(tasks_core1);
  
@@ -1690,10 +2282,10 @@ index 6bd4344..d9d065c 100644
      int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
 diff --git a/src/power.c b/src/power.c
 new file mode 100644
-index 0000000..6c45762
+index 0000000..c5885a4
 --- /dev/null
 +++ b/src/power.c
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,184 @@
 +/*
 + * KEC: Stromsteuerung (Hardware-Anbindung von power_logic.c)
 + *
@@ -1719,6 +2311,17 @@ index 0000000..6c45762
 +    return (uint16_t)((raw * 3300u * 2u) / 4095u);  /* Teiler 22k/22k */
 +}
 +
++/* Fühler im RP2040, Kanal 4: 0,706 V bei 27 Grad, -1,721 mV je Grad (Datenblatt). Ungenau, einige Grad Abweichung. */
++static uint16_t read_temp_c10(void) {
++    uint32_t sum = 0;
++    adc_select_input(4);
++    for (int i = 0; i < 16; i++)
++        sum += adc_read();
++    int32_t uv  = (int32_t)((uint64_t)sum * 3300000u / (16u * 4095u));
++    int32_t c10 = 270 - (uv - 706000) * 10 / 1721;
++    return (uint16_t)(c10 < 0 ? 0 : c10);
++}
++
 +static uint32_t now_ms(void) {
 +    return to_ms_since_boot(get_absolute_time());
 +}
@@ -1738,6 +2341,7 @@ index 0000000..6c45762
 +    gpio_disable_pulls(GPIO_LOCAL_PWR);       /* externer 10k-Pullup auf 3,3 V */
 +
 +    adc_init();
++    adc_set_temp_sensor_enabled(true);
 +    adc_gpio_init(GPIO_ADC_SYS);
 +    adc_gpio_init(GPIO_ADC_PORT);
 +    sys_mv_filt  = read_mv(GPIO_ADC_SYS - 26);
@@ -1748,6 +2352,10 @@ index 0000000..6c45762
 +uint16_t power_port_mv(void) { return port_mv_filt; }
 +bool power_fault(void)       { return pwr_state.fault; }
 +bool power_own_pc(void)      { return gpio_get(GPIO_LOCAL_PWR); }
++
++bool power_peer_running(void) {
++    return peer_seen && now_ms() - peer_last_ms < PWR_PEER_TIMEOUT_MS;
++}
 +
 +static void fill_inputs(device_t *state, power_inputs_t *in) {
 +    in->now_ms       = now_ms();
@@ -1838,6 +2446,11 @@ index 0000000..6c45762
 +    packet.data16[2] = sys_mv_filt;
 +    packet.data16[3] = port_mv_filt;
 +    queue_try_add(&global_state.uart_tx_queue, &packet);
++
++    /* jede Sekunde: Temperatur messen und mit den Zählern an die Gegenseite schicken */
++    static uint8_t turn;
++    if (turn++ % 5 == 0)
++        send_side_info(state, read_temp_c10());
 +}
 +
 +void handle_power_status_msg(uart_packet_t *packet, device_t *state) {
@@ -1996,10 +2609,10 @@ index 0000000..fabbeb8
 +    return (target == own_role) ? own_ok : peer_ok;
 +}
 diff --git a/src/protocol.c b/src/protocol.c
-index d3751d8..a6e0d63 100644
+index d3751d8..6e06520 100644
 --- a/src/protocol.c
 +++ b/src/protocol.c
-@@ -68,6 +68,39 @@ const field_map_t api_field_map[] = {
+@@ -68,6 +68,40 @@ const field_map_t api_field_map[] = {
      { 82, true,  UINT8,  1, offsetof(device_t, relative_mouse) },
      { 83, false, UINT8,  1, offsetof(device_t, config.gaming_mode_default) },
      { 84, false, UINT8,  1, offsetof(device_t, config.led_mode) },
@@ -2020,6 +2633,7 @@ index d3751d8..a6e0d63 100644
 +    { 122, true,  UINT8, 1, offsetof(device_t, link.peer_rx_bad) },
 +    { 123, true,  UINT8, 1, offsetof(device_t, link.peer_uart_err) },
 +    { 124, true,  UINT8, 1, offsetof(device_t, link.peer_fw_error) },
++    { 125, true,  UINT16, 2, offsetof(device_t, link.kbd_repaired) },
 +
 +    /* KEC: Versorgung dieser Seite (100 ff.) und der Gegenseite (110 ff.) */
 +    { 100, true,  UINT16, 2, offsetof(device_t, power_own.sys_mv) },
@@ -2104,7 +2718,7 @@ index a239c2e..86bc9bd 100644
  
      return (int32_t)bufsize;
 diff --git a/src/setup.c b/src/setup.c
-index 5b04828..95bd845 100644
+index 5b04828..82351be 100644
 --- a/src/setup.c
 +++ b/src/setup.c
 @@ -215,8 +215,7 @@ void initial_setup(device_t *state) {
@@ -2117,17 +2731,18 @@ index 5b04828..95bd845 100644
  
      /* Check if we should boot in configuration mode or not */
      state->config_mode_active = is_config_mode_active(state);
-@@ -224,6 +223,9 @@ void initial_setup(device_t *state) {
+@@ -224,6 +223,10 @@ void initial_setup(device_t *state) {
      /* Detect which board we're running on */
      state->board_role = board_autoprobe();
  
 +    /* KEC: Port- und Wandlerschalter definiert aus, ADC vorbereiten */
 +    power_init();
++    kbd_repeat_init(state);
 +
      /* Initialize and configure UART */
      serial_init();
  
-@@ -234,6 +236,9 @@ void initial_setup(device_t *state) {
+@@ -234,6 +237,9 @@ void initial_setup(device_t *state) {
      /* Initialize generic HID packet queue */
      queue_init(&state->hid_queue_out, sizeof(hid_generic_pkt_t), HID_QUEUE_LENGTH);
  
@@ -2249,10 +2864,20 @@ index e13a493..ac9d9fb 100644
  
          /* No packet found, advance to next position and decrement delta */
 diff --git a/src/uart.c b/src/uart.c
-index 9c5073a..58327fe 100644
+index 9c5073a..85de44c 100644
 --- a/src/uart.c
 +++ b/src/uart.c
-@@ -72,6 +72,7 @@ const uart_handler_t uart_handler[] = {
+@@ -61,6 +61,9 @@ void process_uart_tx_task(device_t *state) {
+ const uart_handler_t uart_handler[] = {
+     /* Core functions */
+     {.type = KEYBOARD_REPORT_MSG, .handler = handle_keyboard_uart_msg},
++    {.type = KEYBOARD_REPEAT_MSG, .handler = handle_keyboard_repeat_msg},
++    {.type = SIDE_INFO_MSG, .handler = handle_side_info_msg},
++    {.type = INFO_TEXT_MSG, .handler = handle_info_text_msg},
+     {.type = MOUSE_REPORT_MSG, .handler = handle_mouse_abs_uart_msg},
+     {.type = OUTPUT_SELECT_MSG, .handler = handle_output_select_msg},
+ 
+@@ -72,6 +75,7 @@ const uart_handler_t uart_handler[] = {
      {.type = FLASH_LED_MSG, .handler = handle_flash_led_msg},
      {.type = GAMING_MODE_MSG, .handler = handle_toggle_gaming_msg},
      {.type = CONSUMER_CONTROL_MSG, .handler = handle_consumer_control_msg},
@@ -2260,7 +2885,7 @@ index 9c5073a..58327fe 100644
      {.type = SCREENSAVER_MSG, .handler = handle_screensaver_msg},
  
      /* Config */
-@@ -88,6 +89,7 @@ const uart_handler_t uart_handler[] = {
+@@ -88,6 +92,7 @@ const uart_handler_t uart_handler[] = {
      {.type = FIRMWARE_UPGRADE_MSG, .handler = handle_fw_upgrade_msg},
  
      {.type = HEARTBEAT_MSG, .handler = handle_heartbeat_msg},
@@ -2269,10 +2894,21 @@ index 9c5073a..58327fe 100644
  };
  
 diff --git a/src/usb.c b/src/usb.c
-index 3122145..29debd5 100644
+index 3122145..474affc 100644
 --- a/src/usb.c
 +++ b/src/usb.c
-@@ -250,6 +250,8 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const *desc_re
+@@ -182,6 +182,10 @@ void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
+ 
+             /* Clear local keyboard state so unplugging doesn't leave keys stuck */
+             memset(&global_state.local_kbd_states, 0, sizeof(global_state.local_kbd_states));
++
++            /* KEC: auch der PC an der anderen Seite soll die Tasten loslassen */
++            if (global_state.active_output != global_state.board_role)
++                send_key(NULL, &global_state);
+             break;
+ 
+         case HID_ITF_PROTOCOL_MOUSE:
+@@ -250,6 +254,8 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const *desc_re
          global_state.mouse_connected = true;
      }
  
@@ -2281,7 +2917,7 @@ index 3122145..29debd5 100644
      /* Flash local led to indicate a device was connected */
      blink_led(&global_state);
  
-@@ -292,6 +294,9 @@ void tuh_hid_report_received_cb(uint8_t dev_addr, uint8_t instance, uint8_t cons
+@@ -292,6 +298,9 @@ void tuh_hid_report_received_cb(uint8_t dev_addr, uint8_t instance, uint8_t cons
      } else if (itf_protocol == HID_ITF_PROTOCOL_MOUSE) {
          /* Mouse devices */
          device_idx = 1;

@@ -9,7 +9,8 @@ Use these shortcuts on the keyboard that is plugged into KEC. The LED blinks bri
 |---|---|
 | **Left Ctrl + Caps Lock** | Switch keyboard and mouse to the other PC. Does nothing if no running PC is connected there. |
 | **Right Ctrl + K** | Lock or unlock switching (mouse and shortcuts stay on the current PC) |
-| **Right Ctrl + L** | Lock both PCs. Set the operating system of each side in the web configuration first: the defaults are macOS for A and Linux for B. |
+| **Right Ctrl + L** | Lock both PCs. The default is Windows on both sides, which also works for Linux. For a Mac, change the operating system of that side in the web configuration. |
+| **Right Ctrl + I** | Type a status table into the active window, e.g. an empty text editor: firmware, power, temperature, resets and link quality of both sides. Starts when you release the keys, takes about 10 seconds, any key stops it. |
 | **Right Ctrl + Right Alt (AltGr)** | Slow mouse for precise work on/off |
 | **Left Ctrl + Right Shift + G** | Gaming mode on/off: the mouse stays on the current PC and works like a normal (relative) mouse. Recommended for games, because movements arrive without KEC's mouse acceleration. Lasts until KEC restarts; make it permanent with "Gaming Mode Default ON" in the web configuration. |
 

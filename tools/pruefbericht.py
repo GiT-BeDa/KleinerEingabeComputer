@@ -100,7 +100,7 @@ L.append("- Rev. C3 Entflechtung: Lauf var_c3c, Variante v25 (Masseanbindung GND
 L.append("## Nicht geprüft\n")
 L.append("- Drehlagen in der CPL gegenüber der JLC-Bibliothek: korrigiert nach Erfahrungswerten (`tools/jlc_korrekturen.csv`), für SOT-583, QFN-56, USB-A, Quarz, Module ohne Beleg; Abgleich mit den EasyEDA-Footprints war nicht abrufbar. Kontrolle nach `release/fertigung/drehlagen_pruefliste.md` in der JLC-Vorschau, Bestelloption „Confirm Parts Placement“. Am 18.12.2026 in der JLC-Bestückungsansicht des Auftrags geprüft: Pin 1 und Lage aller gepolten Teile passen.")
 L.append("- Signalqualität USB/QSPI, EMV, thermisches Verhalten, Isolationsfestigkeit der gefertigten Platine.")
-L.append("- Firmware auf echter KEC-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).")
+L.append("- Firmware auf echter KEC-Hardware ist nicht Teil dieses Berichts; Stand siehe `docs/release-notizen/`.")
 L.append("- Mechanik: Passung der Buchsen J101/J102/J201/J202 an der Kontur nur über Footprint-Lage geprüft; J102/J202 ragen bewusst über die Kante.")
 open(B("docs", "pruefbericht.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L[:20]))

@@ -9,6 +9,7 @@ F = {78: ('Version hier', '<H'), 90: ('Version drüben', '<H'),
      95: ('Anmeldungen hier', '<B'), 96: ('Anmeldungen drüben', '<B'),
      93: ('Pakete gut', '<I'), 94: ('beschädigt', '<I'), 97: ('UART-Fehler hier', '<B'),
      121: ('Wiederholungen drüben', '<H'), 122: ('beschädigt drüben', '<B'), 123: ('UART-Fehler drüben', '<B'), 124: ('Update-Fehler drüben', '<B'),
+     125: ('ersetzte Tastenpakete', '<H'),
      98: ('geliefert', '<I'), 99: ('erneut angefragt', '<I'), 120: ('Adresse', '<I')}
 rd = lambda p: open(p).read().strip() if os.path.exists(p) else ''
 def dev():

@@ -6,16 +6,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REL = os.path.join(ROOT, "release")
 
 ZWECK = [
-    ("fertigung/gerber_jlc.zip", "Gerber + Bohrdaten für JLCPCB (Upload)", "aus KiCad exportiert, DRC siehe Prüfbericht"),
-    ("fertigung/gerber/", "Einzeldateien Gerber/Excellon/Bohrplan", "exportiert"),
-    ("fertigung/bom_jlc.csv", "Stückliste im JLC-Format (LCSC-Nummern)", "aus Entwurfsquelle erzeugt"),
-    ("fertigung/cpl_jlc.csv", "Bestückungsdaten (Pick&Place)", "Drehlagen am 18.12.2026 in der JLC-Bestückungsansicht geprüft"),
-    ("doku/schaltplan.pdf", "Schaltplan", "ERC geprüft"),
-    ("doku/bestueckung_oben.pdf", "Bestückungsansicht", "exportiert"),
-    ("doku/kupfer_", "Kupferlagen als PDF", "exportiert"),
-    ("doku/ansicht_", "3D-Ansichten", "gerendert"),
-    ("doku/kec.step", "3D-Modell", "exportiert"),
-    ("firmware/", "Firmware-Abbilder (UF2/BIN/ELF)", "kompiliert, läuft auf einem Erstmuster mit einem PC"),
+    ("fertigung/gerber_jlc.zip", "Gerber + drill data for JLCPCB (upload)", "exported from KiCad, DRC see test report"),
+    ("fertigung/gerber/", "single Gerber/Excellon/drill map files", "exported"),
+    ("fertigung/bom_jlc.csv", "parts list in JLC format (LCSC numbers)", "generated from the design source"),
+    ("fertigung/cpl_jlc.csv", "placement data (pick & place)", "rotations checked in the JLC placement view on 18 December 2026"),
+    ("fertigung/drehlagen_pruefliste.md", "rotation checklist (German)", "generated"),
+    ("doku/schaltplan.pdf", "schematic", "ERC checked"),
+    ("doku/bestueckung_oben.pdf", "assembly drawing", "exported"),
+    ("doku/kupfer_", "copper layers as PDF", "exported"),
+    ("doku/ansicht_", "3D views", "rendered"),
+    ("doku/kec.step", "3D model", "exported"),
+    ("firmware/", "firmware images (UF2/BIN/ELF)", "compiled, running on one prototype with one PC"),
 ]
 
 
@@ -42,16 +43,16 @@ open(os.path.join(REL, "SHA256SUMS"), "w").write("".join(f"{h}  {r}\n" for r, h,
 drc = json.load(open(os.path.join(ROOT, "build", "drc.json")))
 err = sum(1 for x in drc["violations"] if x["severity"] == "error")
 unc = len(drc["unconnected_items"]); par = len(drc["schematic_parity"])
-L = ["# KEC Rev. C3 – Paketinhalt\n",
-     f"Stand: {datetime.date.today().isoformat()}. Prüfsummen: `SHA256SUMS` (prüfen mit `sha256sum -c SHA256SUMS`).\n",
+L = ["# KEC rev. C3: package contents\n",
+     f"As of {datetime.date.today().isoformat()}. Checksums: `SHA256SUMS` (verify with `sha256sum -c SHA256SUMS`).\n",
      "## Status\n",
-     f"- Leiterplatte: DRC {err} Fehler, {unc} nicht verbundene Elemente, {par} Paritätsabweichungen (KiCad 9, Details `docs/pruefbericht.md`).",
-     "- Bestellreife: **Erstmuster-bestellfähig nur, wenn die drei Werte oben 0 sind** und die Drehlagen in der JLC-Vorschau geprüft wurden.",
-     "- Gemessen: nichts. Alle Aussagen sind berechnet, simuliert, kompiliert oder geometrisch geprüft.",
-     "- Bestellung: fünf Erstmuster Rev. C3 am 11.12.2026 bestellt; Lieferung und Messung stehen aus.\n",
-     "## Dateien\n", "| Datei | Größe | SHA256 (Anfang) | Zweck | Stand |", "|---|---|---|---|---|"]
+     f"- Board: DRC {err} errors, {unc} unconnected items, {par} parity deviations (KiCad 9, details in `docs/pruefbericht.md`, German).",
+     "- Ready to order prototypes **only if the three values above are 0** and the rotations have been checked in the JLC preview.",
+     "- Five prototypes were delivered on 28 December 2026, the first one is running with one PC.",
+     "- Voltages and currents have not been measured with instruments yet; see `docs/inbetriebnahme.md` for the test plan.\n",
+     "## Files\n", "| File | Size | SHA256 (start) | Purpose | Status |", "|---|---|---|---|---|"]
 for r, h, s in sums:
     z = next(((a, b) for k, a, b in ZWECK if r.startswith(k)), ("", ""))
-    L.append(f"| `{r}` | {s:,} B | `{h[:12]}` | {z[0]} | {z[1]} |".replace(",", "."))
+    L.append(f"| `{r}` | {s:,} B | `{h[:12]}` | {z[0]} | {z[1]} |")
 open(os.path.join(REL, "INHALT.md"), "w").write("\n".join(L) + "\n")
 print(f"{len(sums)} Dateien, DRC-Fehler {err}, nicht verbunden {unc}, Parität {par}")

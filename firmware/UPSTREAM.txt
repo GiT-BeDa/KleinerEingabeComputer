@@ -29,3 +29,10 @@ KEC firmware rev. 9 (version number 909, shown as 0.809): RP2040-E15 protection 
 KEC firmware rev. 10 (version number 910, shown as 0.810): full-speed mice are polled every millisecond (hid_host.c, hidh_open), whatever interval they report.
 - Reason: the Corsair M65 RGB Ultra reports bInterval 4 for both high speed and full speed, which means 4 ms = 250 Hz on KEC instead of 1000 Hz.
 - Keyboards, low-speed mice and interfaces without the boot mouse identifier are unchanged. Test: firmware/tests/maus_abfrage/run.sh
+KEC firmware rev. 14 (version number 914, shown as 0.814): the key state is repeated to the other side (src/kbd_repeat.c, message type 41).
+- Before, every key change was sent over the link only once; a damaged packet lost the character or left the key stuck.
+- Field 125 (tools/kec_lesen.py) counts lost key packets replaced by a repetition. The counter survives the change into configuration mode.
+- Tests: firmware/tests/eingabe/run.sh. Revisions 11 to 13 were test versions for the converter test and were not published.
+KEC firmware rev. 15 (version number 915, shown as 0.815): Right Ctrl + I types the status of both sides as text (src/info_text.c, message types 42 and 43).
+- Newly measured: chip temperature of the RP2040 (uncalibrated) and USB resets by the PC during operation, both also from the other side.
+KEC firmware rev. 16 (version number 916, shown as 0.816): default operating system is Windows on both sides (before: macOS/Linux). Saved settings are kept. Status text in English, both sides next to each other in a table.
