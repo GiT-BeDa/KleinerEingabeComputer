@@ -3,6 +3,8 @@
 Two parts: **tray** (`wanne.stl`) and **lid** (`deckel.stl`), source `kec-gehaeuse.scad` (OpenSCAD, all dimensions
 are parameters at the top of the file). Outer size 64.8 × 58.8 × 20.8 mm.
 
+> A version with a snap-fit lid instead of screws is in [`clip/`](clip/README.md). It has not been printed yet.
+
 ![Lid from above](vorschau_deckel_oben.png)
 
 ## What the case takes into account
