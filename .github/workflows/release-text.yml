@@ -1,6 +1,6 @@
-# Zieht den Text bestehender GitHub-Releases nach, wenn die zugehörige Datei in docs/release-notizen/ geändert wurde.
-# Dateien, Tags und Releases selbst bleiben unverändert.
-name: Release-Text
+# Updates the text of existing GitHub releases when the matching file in docs/release-notizen/ changes.
+# Files, tags and the releases themselves stay unchanged.
+name: Release text
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - name: Geänderte Texte übernehmen
+      - name: Apply changed texts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

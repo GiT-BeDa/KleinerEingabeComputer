@@ -1,138 +1,138 @@
-# Bestellung bei JLCPCB – KEC Rev. C3 (bestückt)
+# Ordering from JLCPCB: KEC rev. C3 (assembled)
 
-**Empfehlung: zweistufig bestellen.** Der Entwurf ist noch nie gebaut worden. Stufe 1: 5 bestückte Erstmuster
-(PCB Qty 5, PCBA Qty 5), Prüfplan `docs/inbetriebnahme.md` abarbeiten, insbesondere M8a (Modulspannung beim
-Umschalten < 6,0 V) und M10 (Spannung am Eingabegerät). Stufe 2: 20 Stück mit denselben Dateien, sofern die
-Messungen passen. Wer sofort 20 bestellt, trägt das Risiko, dass ein Fehler alle 20 betrifft.
+**Recommendation: order in two stages.** Stage 1: 5 assembled prototypes
+(PCB Qty 5, PCBA Qty 5), then work through the test plan `docs/inbetriebnahme.md`, especially M8a (module voltage during
+changeover < 6.0 V) and M10 (voltage at the input device). Stage 2: 20 pieces with the same files, provided the
+measurements are fine. Anyone who orders 20 right away takes the risk that one mistake affects all 20.
 
-Die Bestellung und Bezahlung erfolgt durch den Betreiber im eigenen JLCPCB-Konto. Alle Dateien liegen in `release/fertigung/`.
-Optionen und Preise der JLC-Seite können sich ändern; maßgeblich ist, was die Seite beim Bestellen anzeigt.
+You order and pay in your own JLCPCB account. All files are in `release/fertigung/`.
+Options and prices on the JLC site can change; what the site shows when you order is what counts.
 
-Abgleich mit der echten Seite: Bestellung der Erstmuster am 10.12.2026 (englische Seite, Preise in EUR).
+Checked against the real site: prototype order on 10 December 2026 (English site, prices in EUR).
 
-## 1. Leiterplatte
+## 1. Board
 
-1. jlcpcb.com → „Order Now“ → **`gerber_jlc.zip`** hochladen. Bei einem bestehenden Projekt: „My Account → Projects“, Projekt öffnen.
-2. Kontrolle: „Detected 2 layer board of 54×60mm“. In der Vorschau „PC A“/„PC B“ oben, „Tastatur/Maus“ unten, Trennstreifen in der Mitte, Unterseite „DeskHop-C C3“ (in der Vorschau gespiegelt, das ist richtig).
-3. Einstellungen (nur die fett gedruckten weichen von der Vorauswahl ab):
+1. jlcpcb.com → "Order Now" → upload **`gerber_jlc.zip`**. For an existing project: "My Account → Projects", open the project.
+2. Check: "Detected 2 layer board of 54×60mm". In the preview "PC A"/"PC B" at the top, "Tastatur/Maus" at the bottom, isolation gap in the middle, "DeskHop-C C3" on the bottom side (mirrored in the preview, which is correct).
+3. Settings (only those in bold differ from the defaults):
 
-| Feld | Wert | Begründung |
+| Field | Value | Reason |
 |---|---|---|
 | Base Material / Layers | FR-4 / 2 | |
-| Dimensions | 60 × 54 mm | aus der Kontur erkannt |
-| PCB Qty | 5 (Erstmuster) bzw. 20 | |
+| Dimensions | 60 × 54 mm | detected from the outline |
+| PCB Qty | 5 (prototypes) or 20 | |
 | Product Type | Industrial/Consumer electronics | |
 | Different Design / Delivery Format | 1 / Single PCB | |
 | PCB Thickness | 1.6 mm | |
-| PCB Color / Silkscreen | Green / White | Grün ist am günstigsten und schnellsten |
+| PCB Color / Silkscreen | Green / White | green is cheapest and fastest |
 | Material Type | FR4 TG135 | |
-| **Surface Finish** | **LeadFree HASL** (vorausgewählt ist OSP) | OSP lagert schlecht und ist schlecht nachzulöten; HASL ca. +1,10 € |
+| **Surface Finish** | **LeadFree HASL** (default is OSP) | OSP stores badly and is hard to rework; HASL about +€1.10 |
 | Outer Copper Weight | 1 oz | |
 | Via Covering | Tented | |
-| Min via hole size | 0.3mm/(0.4/0.45mm) | Vias 0,3 mm Bohrung, ohne Aufpreis |
-| Board Outline Tolerance | ±0.2mm | Gehäuse hat 0,4 mm Luft |
-| **Confirm Production file** | **Yes** (ca. 0,96 €) | JLC setzt Randleisten an (siehe 2.), die geänderte Datei wird zur Freigabe vorgelegt |
-| Mark on PCB | Remove Mark | ohne Aufpreis angeboten |
+| Min via hole size | 0.3mm/(0.4/0.45mm) | vias with 0.3 mm holes, no surcharge |
+| Board Outline Tolerance | ±0.2mm | the case has 0.4 mm clearance |
+| **Confirm Production file** | **Yes** (about €0.96) | JLC adds edge rails (see 2.) and submits the changed file for approval |
+| Mark on PCB | Remove Mark | offered without surcharge |
 | Electrical Test | Flying Probe Fully Test | |
-| übrige High-spec-Optionen | No | |
+| other high-spec options | No | |
 
-## 2. Bestückung (PCB Assembly)
+## 2. Assembly (PCB Assembly)
 
-Schalter **PCB Assembly** einschalten. Vorausgewählt ist „Economic“; Felder ändern sich nach dem Umstellen auf Standard.
+Turn on **PCB Assembly**. The default is "Economic"; the fields change after switching to Standard.
 
-| Feld | Wert | Begründung |
+| Field | Value | Reason |
 |---|---|---|
-| **PCBA Type** | **Standard** | Wandler PS301/PS302 sind Durchsteckteile (Handlöten) |
+| **PCBA Type** | **Standard** | converters PS301/PS302 are through-hole parts (hand soldering) |
 | Assembly Side | Top Side | |
-| PCBA Qty | 5 bzw. 20 | |
-| Edge Rails/Fiducials | Added by JLCPCB | Standard-PCBA verlangt ≥ 70 mm je Seite, JLC vergrößert auf 70 × 70 mm |
-| **Confirm Parts Placement** | **Yes** (ca. 0,41 €) | Drehlagen werden vor dem Löten zur Freigabe vorgelegt |
+| PCBA Qty | 5 or 20 | |
+| Edge Rails/Fiducials | Added by JLCPCB | Standard PCBA requires ≥ 70 mm per side, JLC enlarges to 70 × 70 mm |
+| **Confirm Parts Placement** | **Yes** (about €0.41) | part rotations are submitted for approval before soldering |
 | Stencil/Fixture Storage | No | |
-| Parts Selection | By Customer (Self-Service) | LCSC-Nummern stehen in der BOM |
-| **Depanel boards & edge rail before delivery** | **Yes** (ca. 3 €, nachberechnet) | saubere Einzelplatinen fürs Gehäuse |
-| **Assembly remark** | **Yes**, Text siehe unten (Preis „Quote after review“) | USB-Buchsen ragen über die Kante, die Randleiste darf sie nicht treffen |
-| übrige Advanced Options | No (Packaging: Antistatic bubble film, Solder Paste: High temp.) | |
+| Parts Selection | By Customer (Self-Service) | LCSC numbers are in the BOM |
+| **Depanel boards & edge rail before delivery** | **Yes** (about €3, charged later) | clean single boards for the case |
+| **Assembly remark** | **Yes**, text below (price "Quote after review") | the USB connectors overhang the edge and must not collide with the edge rail |
+| other Advanced Options | No (Packaging: Antistatic bubble film, Solder Paste: High temp.) | |
 
-Text für „Assembly remark“:
+Text for "Assembly remark":
 
 ```
 USB connectors J101/J201 (top edge) and J102/J202 (bottom edge) overhang the board edge by up to 1.5 mm. Please leave a gap/milled slot between board and edge rails at these connectors. Please remove edge rails before delivery.
 ```
 
-Stencil-Schalter aus lassen. Haken bei den Assembly-Bedingungen setzen → **NEXT**.
+Leave the stencil switch off. Tick the assembly terms → **NEXT**.
 
-## 3. Stückliste und Bestückungsdaten
+## 3. Parts list and placement data
 
-1. Reiter „Bill of Materials“: **`bom_jlc.csv`** und **`cpl_jlc.csv`** hochladen („Upload BOM/CPL“).
-2. Erwartet: „28 parts detected“. Alle LCSC-Nummern mit der BOM vergleichen.
-3. **J102/J202 USB-A (C2880618)** erscheint mit Menge 0, gelbem ⓘ und **ohne Haken**: Hinweis „The processing of this component is difficult. A special component fee of €0.0275 per piece will be charged.“ (Assembly difficulty: High). **Haken setzen** – Menge springt auf 10. Ohne Haken werden die Buchsen nicht bestückt. Das darunter angebotene Einzelteil eines Fremdverkäufers nicht kaufen.
-4. Reiter **„Component Placements“: Pflichtprüfung vor dem Bezahlen** (siehe Abschnitt 3a). Bleibt die Vorschau leer,
-   wird **nicht** weiterbestellt: Seite neu laden, anderen Browser nehmen oder später wiederkommen.
+1. Tab "Bill of Materials": upload **`bom_jlc.csv`** and **`cpl_jlc.csv`** ("Upload BOM/CPL").
+2. Expected: "28 parts detected". Compare all LCSC numbers with the BOM.
+3. **J102/J202 USB-A (C2880618)** appears with quantity 0, a yellow ⓘ and **no tick**: "The processing of this component is difficult. A special component fee of €0.0275 per piece will be charged." (Assembly difficulty: High). **Tick it**; the quantity changes to 10. Without the tick the connectors are not assembled. Do not buy the single part from a third-party seller offered below it.
+4. Tab **"Component Placements": mandatory check before paying** (see section 3a). If the preview stays empty,
+   do **not** continue ordering: reload the page, use another browser or come back later.
 
-## 3a. Prüfung der Bestückungsvorschau vor dem Bezahlen (Pflicht, seit 10.12.2026)
+## 3a. Checking the placement preview before paying (mandatory)
 
-Anlass: Rev. C2 wurde am 10.12.2026 bestellt, obwohl diese Vorschau leer geblieben war. In der später geladenen Vorschau
-überlappten sich die Wandler PS301/PS302 um 3,5 mm (eigener Footprint ohne Datenblattabgleich). Der Auftrag wurde
-storniert. Die Vorschau ist die einzige Ansicht mit JLCs eigenen Bauteilmodellen und damit die einzige unabhängige
-Gegenprüfung unserer Footprints, Drehlagen und Versätze.
+Background: rev. C2 was ordered on 10 December 2026 although this preview had stayed empty. In the preview that loaded later,
+converters PS301/PS302 overlapped by 3.5 mm (custom footprint not compared with the datasheet). The order was
+cancelled. The preview is the only view with JLC's own part models and therefore the only independent
+cross-check of our footprints, rotations and offsets.
 
-1. Gesamtansicht Oberseite in 2D und 3D als Screenshot.
-2. Je Zeile der Liste rechts anklicken und vergrößert (Lupe, mindestens 3 Schritte) einen Screenshot machen, mindestens für:
+1. Take screenshots of the whole top side in 2D and 3D.
+2. Click each row of the list on the right and take an enlarged screenshot (magnifier, at least 3 steps), at least for:
    U104/U204, U102/U202, U101/U201, U103/U203, U105/U205, U106–U109/U206–U209, U301, PS301/PS302, J101/J201, J102/J202,
    D101/D201, Y101/Y201.
-3. Prüfen (Claude mit `drehlagen_pruefliste.md` und Pad-Overlay):
-   - Pin-1-Punkt des JLC-Modells auf unserem Pad 1 (eckiges Pad bzw. Dreieck im Bestückungsdruck),
-   - Modell sitzt mittig auf den Pads (kein Versatz),
-   - **keine Überlappung von Bauteilkörpern (pinke Umrisse)**,
-   - Buchsen mit der Steckseite zur Kante, LED-Kathode laut Druck.
-4. Erst wenn jede Position abgehakt ist: „Quote & Order“. Abweichungen: `tools/jlc_korrekturen.csv` bzw. Footprint
-   korrigieren, `tools/export.sh`, neu hochladen und erneut prüfen.
+3. Check (with `drehlagen_pruefliste.md` and a pad overlay):
+   - pin 1 dot of the JLC model on our pad 1 (square pad or triangle on the silkscreen),
+   - model centred on the pads (no offset),
+   - **no overlapping component bodies (pink outlines)**,
+   - connectors with the plug side towards the edge, LED cathode as printed.
+4. Only when every item is ticked off: "Quote & Order". Deviations: correct `tools/jlc_korrekturen.csv` or the footprint,
+   run `tools/export.sh`, upload again and check again.
 
-## 4. Angebot, Warenkorb, Kasse
+## 4. Quote, cart, checkout
 
-Stand Erstmuster (5 Stück, 10.12.2026):
+Prototype order (5 pieces, 10 December 2026):
 
-| Posten | € |
+| Item | € |
 |---|---|
-| Leiterplatten (inkl. HASL, Confirm Production file) | 5,73 |
-| Rüstkosten 23,62 + Schablone 7,59 | 31,21 |
-| Bauteile (28 Positionen) | 47,57 |
-| Feeder-Gebühr (Extended-Teile) | 38,39 |
-| SMT, Handlöten, Manual Assembly, Verpackung, Confirm Placement, Sondergebühr USB-A | 9,47 |
-| **Ware** | **132,37** |
-| Versand DHL Express (2–4 Werktage) | 25,24 |
-| Zoll & Steuern (an der Kasse erhoben, an der Tür fällt nichts mehr an) | 29,95 |
-| Zahlungsgebühr (PayPal 2,82; Google Pay/Klarna 1,87; Karte ohne Angabe) | 1,87–2,82 |
-| **Gesamt** | **ca. 190 €** + nachberechnet Depanel ca. 3 € und ggf. Remark |
+| Boards (incl. HASL, Confirm Production file) | 5.73 |
+| Setup 23.62 + stencil 7.59 | 31.21 |
+| Components (28 items) | 47.57 |
+| Feeder fee (Extended parts) | 38.39 |
+| SMT, hand soldering, manual assembly, packaging, Confirm Placement, special fee USB-A | 9.47 |
+| **Goods** | **132.37** |
+| Shipping DHL Express (2–4 working days) | 25.24 |
+| Customs & taxes (charged at checkout, nothing more due on delivery) | 29.95 |
+| Payment fee (PayPal 2.82; Google Pay/Klarna 1.87; card not stated) | 1.87–2.82 |
+| **Total** | **about €190** + Depanel about €3 charged later and possibly the remark |
 
-Rund 70 € sind Fixkosten je Auftrag (Rüsten, Schablone, Feeder); 20 Stück kosten daher deutlich weniger als das Vierfache.
+About €70 are fixed costs per order (setup, stencil, feeder), so 20 pieces cost much less than four times as much.
 
-1. „Product Description“ für den Zoll wählen (z. B. Research/Education/DIY) → **SAVE TO CART**.
-2. Warenkorb: Position **anhaken**, sonst zeigt die Summe 0 € → **Secure Checkout**.
-3. Adresse → Continue → Versand DHL Express → Zahlungsart. Vorher unter „Promotional Code“ bzw. Coupons prüfen, ob ein Gutschein gilt (angeboten wurden 18,35 € und 13,76 €).
-4. „Order refunds to your JLC Balance“ leer lassen (Erstattung auf dem Zahlungsweg).
+1. Choose a "Product Description" for customs (e.g. Research/Education/DIY) → **SAVE TO CART**.
+2. Cart: **tick** the item, otherwise the total shows €0 → **Secure Checkout**.
+3. Address → Continue → shipping DHL Express → payment method. Before that, check "Promotional Code" or coupons for a valid voucher (€18.35 and €13.76 were offered).
+4. Leave "Order refunds to your JLC Balance" empty (refund through the original payment method).
 
-## 5. Freigaben nach der Zahlung (Pflicht)
+## 5. Approvals after payment (mandatory)
 
-JLC legt zwei Freigaben vor (Mail und „Order History“). Nicht ungeprüft bestätigen:
+JLC submits two approvals (by email and in "Order History"). Do not confirm them unchecked:
 
-1. **Production file:** Nutzen mit Randleisten. Prüfen: Spalt bzw. Fräsung an den überstehenden USB-Buchsen oben und unten.
-2. **Parts Placement:** Drehlagen nach **`drehlagen_pruefliste.md`**, jede Zeile abhaken. Besonders:
+1. **Production file:** panel with edge rails. Check for a gap or milled slot at the overhanging USB connectors at the top and bottom.
+2. **Parts Placement:** rotations according to **`drehlagen_pruefliste.md`** (German), tick off every row. In particular:
 
-| Bauteil | Worauf achten |
+| Part | What to look for |
 |---|---|
-| U104/U204 RP2040 | Punkt des Gehäuses auf Pin-1-Ecke (Bestückungsdruck-Dreieck); Korrektur ist übertragen, nicht belegt |
-| U102/U202 TPS2116 (SOT-583) | kein Erfahrungswert; Pin 1 = Markierung im Druck |
-| U101/U107/U201/U207, U103/U106/U108/U109 (+2xx) SOT-23 | Erfahrungswert −90°; Pin-1-Seite prüfen |
-| U105/U205 Flash, U301 ISO7721 (SOIC-8) | Erfahrungswert 270° |
-| J101/J201 USB-C | Steckseite zur Platinenkante |
-| J102/J202 USB-A | Steckseite zur Kante (ragt bewusst über) |
-| PS301/PS302 Module | Pin 1 auf dem eckigen Pad; PS302 (oben) ist gegenüber PS301 (darunter) um 180° gedreht; **die Körper zeigen voneinander weg** (PS302 nach oben, PS301 nach unten) und überlappen nicht |
-| D101/D201 LED | Kathode laut Druck |
-| Y101/Y201 Quarz | Pin 1 laut Druck (Quarz mit 4 Pads, 2 davon Masse) |
+| U104/U204 RP2040 | dot on the package at the pin 1 corner (triangle on the silkscreen) |
+| U102/U202 TPS2116 (SOT-583) | no experience value; pin 1 = mark on the silkscreen |
+| U101/U107/U201/U207, U103/U106/U108/U109 (+2xx) SOT-23 | experience value −90°; check the pin 1 side |
+| U105/U205 flash, U301 ISO7721 (SOIC-8) | experience value 270° |
+| J101/J201 USB-C | plug side towards the board edge |
+| J102/J202 USB-A | plug side towards the edge (overhangs on purpose) |
+| PS301/PS302 modules | pin 1 on the square pad; PS302 (top) is rotated by 180° relative to PS301 (below it); **the bodies face away from each other** (PS302 upwards, PS301 downwards) and do not overlap |
+| D101/D201 LED | cathode as printed |
+| Y101/Y201 crystal | pin 1 as printed (crystal with 4 pads, 2 of them ground) |
 
-Falsch liegende Teile in der Freigabe beanstanden. Dauerhaft korrigieren: `tools/jlc_korrekturen.csv` anpassen, `tools/export.sh` ausführen.
+Object to misplaced parts in the approval. Permanent fix: adjust `tools/jlc_korrekturen.csv` and run `tools/export.sh`.
 
-## 6. Nach Lieferung
+## 6. After delivery
 
-Prüfplan `docs/inbetriebnahme.md` (M1–M18) zuerst an **einem** Stück: Isolationsprüfung, Spannungen ohne Last, Flashen, dann Ein-PC-Betrieb mit Tastatur/Maus.
+Work through the test plan `docs/inbetriebnahme.md` (M1–M19) on **one** piece first: isolation check, voltages without load, flashing, then one-PC operation with keyboard/mouse.
