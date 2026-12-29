@@ -14,8 +14,8 @@ Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch
 | Parität Leiterplatte ↔ Schaltplan | dto. | 0 Abweichungen | geprüft |
 | Domänentrennung ≥ 3,5 mm (Kupfer und Bohrungen A↔B) | eigene DRC-Regel `hw/kec.kicad_dru`, Wirksamkeit mit 30-mm-Gegenprobe nachgewiesen | in DRC enthalten | geometrisch geprüft |
 | Entflechtung | eigener Router `tools/router2.py` (PathFinder) | 92 Netze, 294 Vias, Endstand laut Router: konfliktfrei | Werkzeugaussage, maßgeblich ist die DRC |
-| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 55 Prüfungen, 0 Fehler; LED: 14 Prüfungen, 0 Fehler; USB-Schutz: 648121 Prüfungen, 0 Fehler; Mausabfrage: 7 Prüfungen, 0 Fehler, Durchsatz 1001 Zeitlagen, 0 Fehler | simuliert (Logik auf dem PC) |
-| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 ff09ce35a8915a94…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
+| Firmware-Stromlogik, Hosttests | `firmware/tests/test_power_logic.c`, gcc -Wall -Wextra -Werror | 55 Prüfungen, 0 Fehler; LED: 14 Prüfungen, 0 Fehler; USB-Schutz: 648121 Prüfungen, 0 Fehler; Mausabfrage: 7 Prüfungen, 0 Fehler, Durchsatz 1001 Zeitlagen, 0 Fehler; Eingabe, Verbindung und Statustext: 39 Tests, 0 Fehler; Update: 450909 Prüfungen, 0 Fehler | simuliert (Logik auf dem PC) |
+| Firmware-Build | `firmware/build.sh` (Debian trixie, arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119) | kec.uf2 erzeugt, SHA256 10b79c1688904130…, 0 Compilerwarnungen, 0 Fehlerzeilen laut `build/firmware_build.log` | kompiliert |
 | Leistungsbilanz | `tools/leistungsbilanz.py` | siehe `docs/leistungsbilanz.md` | berechnet |
 | Teileverfügbarkeit für 20 Stück | JLC-Teilesuche (nur lesend), `tools/bom_prices.py` | alle 28 Positionen lagernd; knappster Posten USB-A C2880618: 564 Stück (Bedarf 40) | abgefragt (Momentaufnahme) |
 | BOM ↔ CPL ↔ Entwurf | Abgleich der Referenzen | 125 bestückte Teile in BOM und CPL identisch; nicht bestückt: 2 Befestigungslöcher, 10 Testpunkt-Pads | geprüft |
@@ -43,5 +43,5 @@ Evidenzstufen: **berechnet** · **simuliert** · **kompiliert** · **geometrisch
 
 - Drehlagen in der CPL gegenüber der JLC-Bibliothek: korrigiert nach Erfahrungswerten (`tools/jlc_korrekturen.csv`), für SOT-583, QFN-56, USB-A, Quarz, Module ohne Beleg; Abgleich mit den EasyEDA-Footprints war nicht abrufbar. Kontrolle nach `release/fertigung/drehlagen_pruefliste.md` in der JLC-Vorschau, Bestelloption „Confirm Parts Placement“. Am 18.12.2026 in der JLC-Bestückungsansicht des Auftrags geprüft: Pin 1 und Lage aller gepolten Teile passen.
 - Signalqualität USB/QSPI, EMV, thermisches Verhalten, Isolationsfestigkeit der gefertigten Platine.
-- Firmware auf echter KEC-Hardware (Rollenerkennung, PIO-USB, Stromsteuerung).
+- Firmware auf echter KEC-Hardware ist nicht Teil dieses Berichts; Stand siehe `docs/release-notizen/`.
 - Mechanik: Passung der Buchsen J101/J102/J201/J202 an der Kontur nur über Footprint-Lage geprüft; J102/J202 ragen bewusst über die Kante.

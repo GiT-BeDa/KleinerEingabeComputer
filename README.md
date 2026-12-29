@@ -9,7 +9,7 @@ The name is German for "little input computer".
 > **Status: rev. C3, the first prototype is running (28 December 2026).** Both sides are flashed, keyboard and mouse work
 > with one PC, and the other side fetches firmware updates by itself. First thermal images with the case open: 47.9 °C at most.
 > Switching between two PCs, voltages and currents have
-> **not been measured yet**; the figures in the documentation are calculated. Work through the test plan in [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) before building a series.
+> **not been measured with instruments yet**; the figures in the documentation are calculated. Work through the test plan in [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) before building a series.
 
 **[⬇ Download firmware (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
 [all releases](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases) ·
@@ -43,6 +43,8 @@ screensaver, gaming mode and web configuration work as in the original, because 
 | USB-A ports | not switched | switch with 0.45 A current limit, 2 × 22 µF |
 | Isolation distance | ≈ 1.6 mm | ≥ 3.5 mm copper (4 mm isolation gap) |
 | Status LED | Pico LED on GP25 | red LED on GP25 (470 Ω) per side |
+| Status text | – | Right Ctrl + I types firmware, power, voltages, chip temperature and link quality of both sides |
+| Keystrokes between the halves | sent once | repeated, so a damaged packet does not swallow a character |
 
 ### Most important shortcuts
 
@@ -51,6 +53,7 @@ screensaver, gaming mode and web configuration work as in the original, because 
 | Left Ctrl + Caps Lock | switch to the other PC |
 | Right Ctrl + K | lock/unlock switching |
 | Right Ctrl + L | lock both PCs |
+| Right Ctrl + I | type the status of both sides into an open text editor |
 | Right Ctrl + Right Alt (AltGr) | slow mouse on/off |
 | Left Ctrl + Right Shift + G | gaming mode on/off |
 | Left Ctrl + Right Shift + C + O | configuration mode (drive `KEC`) |
@@ -69,6 +72,25 @@ Full list, with notes for German keyboards: [`docs/tastenkuerzel.md`](docs/taste
 | double flash every 2 seconds | power problem |
 
 All signals, and what to do about a power problem: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md#was-die-led-anzeigt)
+
+### What the status text looks like
+
+Open an empty text editor, press Right Ctrl + I and release. Shortened example from the prototype, with only PC B connected:
+
+```
+KEC STATUS          SIDE A      SIDE B
+Firmware            0.816       0.816
+Power from          other PC    own PC
+PC connected        off         on
+Temperature         39 C        40 C
+Voltage             4.79 V      4.89 V
+Converter           off         on
+USB resets          0           0
+Bad packets         1           7
+Rescued inputs      0           0
+```
+
+The values come from the chips themselves and are not calibrated.
 
 ## Architecture
 
@@ -135,11 +157,11 @@ check them in the placement preview or choose "Confirm Parts Placement"
 ```
 firmware/get_upstream.sh   # fetches upstream 7c1e7b2 and applies the patch (run first)
 firmware/build.sh          # builds in a debian:trixie container
-firmware/test.sh           # host tests: power logic, LED, USB protection
+firmware/test.sh           # host tests: power logic, LED, USB protection, mouse polling, input and link
 ```
 
 The build is reproducible; `release/firmware/kec.uf2` has SHA256
-`ff09ce35a8915a94ade240f2a225ab15a2de57b8e28f4a8d93fa0675e33f0eeb`. Flashing: with empty flash, the drive
+`10b79c1688904130a3443b8cb100da0f2c8118f0b6df7e9e305f088def8e1c34`. Flashing: with empty flash, the drive
 `RPI-RP2` appears by itself when you plug in the cable. Copy the UF2 onto it; both sides get the same file. Only as a last resort,
 hold the BOOT test point to GND while plugging in.
 
