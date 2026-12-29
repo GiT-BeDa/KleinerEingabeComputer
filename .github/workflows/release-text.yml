@@ -1,0 +1,29 @@
+# Zieht den Text bestehender GitHub-Releases nach, wenn die zugehörige Datei in docs/release-notizen/ geändert wurde.
+# Dateien, Tags und Releases selbst bleiben unverändert.
+name: Release-Text
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/release-notizen/firmware-*.md"]
+
+permissions:
+  contents: write
+
+jobs:
+  text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Geänderte Texte übernehmen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --name-only --diff-filter=M HEAD~1 HEAD -- docs/release-notizen/ | while read -r f; do
+            t="firmware-v$(basename "$f" .md | sed 's/^firmware-//')"
+            if gh release view "$t" >/dev/null 2>&1; then
+              gh release edit "$t" --notes-file "$f"
+            fi
+          done
