@@ -1,24 +1,22 @@
-Erste Firmware unter dem Namen **KEC – KleinerEingabeComputer** und die erste, die auf echter Hardware läuft (Platine Rev. C3).
+First firmware under the name **KEC (KleinerEingabeComputer)** and the first one to run on real hardware (board rev. C3).
 
-**Download:** `kec.uf2` (unten unter „Assets“), dieselbe Datei für beide Seiten. Prüfsumme in `kec.uf2.sha256`.
+**Download:** `kec.uf2` (below under "Assets"), the same file for both sides. Checksum in `kec.uf2.sha256`.
 
-## Aufspielen
-1. Tastatur und Maus abziehen, nur „PC A“ mit einem PC verbinden. Bei leerem Flash erscheint von selbst das Laufwerk `RPI-RP2`.
-2. `kec.uf2` daraufkopieren. Das Laufwerk verschwindet, das Gerät meldet sich als „KEC“.
-3. Kabel in „PC B“ umstecken und dieselbe Datei noch einmal kopieren.
+## Installing
+1. Unplug keyboard and mouse and connect only "PC A" to a PC. With empty flash, the drive `RPI-RP2` appears by itself.
+2. Copy `kec.uf2` onto it. The drive disappears and the device reports itself as "KEC".
+3. Move the cable to "PC B" and copy the same file again.
 
-Läuft schon eine Firmware: [Tastenkürzel](https://github.com/GiT-BeDa/KleinerEingabeComputer/blob/main/docs/tastenkuerzel.md) für Konfigurationsmodus oder Bootloader benutzen.
+If firmware is already installed, use the [shortcuts](https://github.com/GiT-BeDa/KleinerEingabeComputer/blob/main/docs/tastenkuerzel.md) for configuration mode or the bootloader.
 
-**Nicht mit der Original-Firmware von hrvach/deskhop mischen:** Die schaltet die USB-A-Anschlüsse von KEC nicht ein, Tastatur und Maus bleiben stromlos. Umgekehrt ist diese Firmware nur für KEC-Platinen gedacht.
+**Do not mix with the original hrvach/deskhop firmware:** it does not switch on KEC's USB-A ports, so keyboard and mouse get no power. This firmware, in turn, is only meant for KEC boards.
 
-## Neu
-- USB-Gerät, Laufwerk und Konfigurationsseite heißen „KEC“, die Funktion ist gleich wie in 0.801.
-- Liste aller Tastenkürzel auf Deutsch.
+## New
+- USB device, drive and configuration page are named "KEC"; the function is the same as in 0.801.
+- List of all keyboard shortcuts.
 
-## Stand der Prüfung
-- Auf einem Erstmuster getestet: Aufspielen auf beide Seiten, Tastatur und Maus im Betrieb mit **einem** PC.
-- Noch nicht getestet: Umschalten zwischen zwei PCs, Update über die Verbindung zur Gegenseite, Spannungen und Ströme unter Last.
+## Test status
+- Tested on one prototype: flashing both sides, keyboard and mouse with **one** PC.
+- Not tested yet: switching between two PCs, updating through the link to the other side, voltages and currents under load.
 
-*English: First KEC firmware, for KEC boards only. Copy `kec.uf2` to the `RPI-RP2` drive on side A, then on side B. Tested so far with one PC only.*
-
-Lizenz GPL-3.0. Basis: hrvach/deskhop 0.80 (Commit 7c1e7b2) plus `firmware/kec.patch` aus diesem Repo.
+License GPL-3.0. Based on hrvach/deskhop 0.80 (commit 7c1e7b2) plus `firmware/kec.patch` from this repo.

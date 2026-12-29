@@ -1,174 +1,172 @@
-# KEC – KleinerEingabeComputer (Rev. C3)
+# KEC: KleinerEingabeComputer (rev. C3)
 
-![KEC: bestückte Platine in der unteren Gehäusehälfte, vorne die beiden USB-A-Buchsen, hinten die beiden USB-C-Buchsen](docs/bilder/gehaeuse-offen.jpg)
+![KEC: assembled board in the lower half of the case, the two USB-A ports in front, the two USB-C ports at the back](docs/bilder/gehaeuse-offen.jpg)
 
-Tastatur-/Maus-Umschalter für zwei PCs auf Basis von [hrvach/deskhop](https://github.com/hrvach/deskhop) –
-neu entworfen als eine Platine mit **USB-C**, **galvanischer Trennung** und **Betrieb mit nur einem PC**.
+A keyboard and mouse switch for two PCs, based on [hrvach/deskhop](https://github.com/hrvach/deskhop) and
+redesigned as a single board with **USB-C**, **galvanic isolation** and **operation from just one PC**.
+The name is German for "little input computer".
 
-> *English:* **KEC** (German *KleinerEingabeComputer*, "little input computer") is a redesign of the DeskHop keyboard/mouse switch as a single 2-layer board with USB-C,
-> two discrete RP2040s, galvanic isolation (3 kV) and the ability to run both sides from just one PC.
-> Firmware is upstream DeskHop 0.80 plus a small patch. Documentation is in German.
+> **Status: rev. C3, the first prototype is running (28 December 2026).** Both sides are flashed, keyboard and mouse work
+> with one PC, and the other side fetches firmware updates by itself. First thermal images with the case open: 47.9 °C at most.
+> Switching between two PCs, voltages and currents have
+> **not been measured yet**; the figures in the documentation are calculated. Work through the test plan in [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) before building a series.
 
-> **Status: Rev. C3, das erste Erstmuster läuft (28.12.2026).** Firmware auf beiden Seiten aufgespielt, Tastatur und Maus arbeiten im
-> Betrieb mit einem PC, ein Firmware-Update holt sich die andere Seite selbst. Erste Wärmebilder bei offenem Gehäuse: höchstens 47,9 °C.
-> Umschalten zwischen zwei PCs, Spannungen und Ströme sind
-> noch **nicht gemessen**; die Zahlen in der Doku sind berechnet. Vor einer Serie den Prüfplan [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) abarbeiten.
+**[⬇ Download firmware (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
+[all releases](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases) ·
+**[keyboard shortcuts](docs/tastenkuerzel.md)** ·
+**[blog post](https://www.bk99.de/en/blog/2026/kec/)** ([Deutsch](https://www.bk99.de/blog/2026/kec/), [Español](https://www.bk99.de/es/blog/2026/kec/))
 
-**[⬇ Firmware herunterladen (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
-[alle Releases](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases) ·
-**[Tastenkürzel](docs/tastenkuerzel.md)** ·
-**[Blogbeitrag](https://www.bk99.de/blog/2026/kec/)** ([English](https://www.bk99.de/en/blog/2026/kec/), [Español](https://www.bk99.de/es/blog/2026/kec/))
-
-| Im Gehäuse | Blick hinein: ein PC versorgt beide Seiten |
+| In its case | A look inside: one PC powers both sides |
 |---|---|
-| ![KEC im weißen 3D-Druck-Gehäuse mit angeschlossenem PC, Tastatur und Maus](docs/bilder/gehaeuse-zu.jpg) | ![Offenes KEC: nur PC A ist angeschlossen, Tastatur und Maus stecken auf beiden Seiten](docs/bilder/im-betrieb.jpg) |
+| ![KEC in its white 3D-printed case with PC, keyboard and mouse connected](docs/bilder/gehaeuse-zu.jpg) | ![Open KEC: only PC A is connected, keyboard and mouse are plugged into both sides](docs/bilder/im-betrieb.jpg) |
 
-![Foto und Wärmebild derselben Ansicht: Nur der Wandler von A nach B ist warm, höchstens 47,8 °C](docs/bilder/waermebild.jpg)
+![Photo and thermal image of the same view: only the converter from A to B is warm, 47.8 °C at most](docs/bilder/waermebild.jpg)
 
-*Foto und Wärmebild derselben Ansicht: Nur der Wandler, der die Seite B aus PC A versorgt, arbeitet.*
+*Photo and thermal image of the same view: only the converter that powers side B from PC A is working.*
 
-Dies ist ein eigenständiges Projekt und nicht mit dem DeskHop-Autor verbunden.
+This is an independent project and not affiliated with the author of DeskHop.
 
-Bis Dezember 2026 hieß das Projekt „DeskHop-C“; die ersten Erstmuster (Rev. C3) und ihre Fertigungsdateien tragen noch diesen Namen.
+Until December 2026 the project was called "DeskHop-C"; the first prototypes (rev. C3) and their manufacturing files still carry that name.
 
-## Funktion
+## What it does
 
-Wie beim DeskHop: Maus über den Bildschirmrand schieben wechselt den PC, die Tastatur folgt; Tastenkürzel,
-Bildschirmschoner, Spielmodus und Web-Konfiguration bleiben unverändert, weil die Original-Firmware läuft.
+Just like DeskHop: push the mouse across the screen edge to change PCs and the keyboard follows. Shortcuts,
+screensaver, gaming mode and web configuration work as in the original, because KEC runs the original firmware plus a patch.
 
-| | Original-DeskHop | KEC |
+| | Original DeskHop | KEC |
 |---|---|---|
-| Anschluss zum PC | Micro-USB (Pico) | USB-C (5,1 kΩ an CC1/CC2) |
-| Aufbau | zwei Raspberry Pi Pico auf Träger | eine Platine, zwei RP2040 + Flash |
-| Nur ein PC an | andere Seite stromlos, ihr Gerät fällt aus | isolierter Wandler versorgt die andere Seite mit |
-| Wechsel auf ausgeschalteten PC | möglich (Zeiger „verschwindet“) | gesperrt, solange der PC nicht enumeriert ist |
-| Abfrage der Maus | so oft, wie die Maus es anmeldet | jede Millisekunde (1000 Hz), auch wenn sie an KEC weniger anmeldet; Low-Speed-Mäuse unverändert |
-| USB-A-Anschlüsse | ungeschaltet | Schalter mit Strombegrenzung 0,45 A, 2 × 22 µF |
-| Trennabstand | ≈ 1,6 mm | ≥ 3,5 mm Kupfer (4-mm-Trennstreifen) |
-| Status-LED | Pico-LED an GP25 | rote LED an GP25 (470 Ω) je Seite |
+| Connection to the PC | Micro-USB (Pico) | USB-C (5.1 kΩ on CC1/CC2) |
+| Construction | two Raspberry Pi Pico on a carrier | one board, two RP2040 + flash |
+| Only one PC switched on | other side has no power, its device stops working | isolated converter powers the other side too |
+| Switching to a PC that is off | possible (pointer "disappears") | blocked until that PC has enumerated KEC |
+| Mouse polling | as often as the mouse requests | every millisecond (1000 Hz), even if the mouse requests less; low-speed mice unchanged |
+| USB-A ports | not switched | switch with 0.45 A current limit, 2 × 22 µF |
+| Isolation distance | ≈ 1.6 mm | ≥ 3.5 mm copper (4 mm isolation gap) |
+| Status LED | Pico LED on GP25 | red LED on GP25 (470 Ω) per side |
 
-### Die wichtigsten Tastenkürzel
+### Most important shortcuts
 
-| Kürzel | Wirkung |
+| Shortcut | Effect |
 |---|---|
-| Strg links + Feststelltaste | auf den anderen PC umschalten |
-| Strg rechts + K | Umschalten sperren/freigeben |
-| Strg rechts + L | beide PCs sperren |
-| Strg rechts + AltGr | langsame Maus ein/aus |
-| Strg links + Umschalt rechts + G | Spielmodus ein/aus |
-| Strg links + Umschalt rechts + C + O | Konfigurationsmodus (Laufwerk `KEC`) |
+| Left Ctrl + Caps Lock | switch to the other PC |
+| Right Ctrl + K | lock/unlock switching |
+| Right Ctrl + L | lock both PCs |
+| Right Ctrl + Right Alt (AltGr) | slow mouse on/off |
+| Left Ctrl + Right Shift + G | gaming mode on/off |
+| Left Ctrl + Right Shift + C + O | configuration mode (drive `KEC`) |
 
-Vollständige Liste mit Hinweisen für deutsche Tastaturen: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md)
+Full list, with notes for German keyboards: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md)
 
-### Was die LED anzeigt
+### What the LED shows
 
-| LED (je Hälfte eine) | Bedeutung |
+| LED (one per half) | Meaning |
 |---|---|
-| leuchtet dauerhaft | Tastatur und Maus sind auf diesem PC |
-| aus | der andere PC ist dran |
-| blinkt kurz und schnell | Kürzel angenommen |
-| wird langsam heller und dunkler | der andere PC versorgt diese Hälfte mit |
-| blinkt aufgeregt, fünfmal pro Sekunde | Update läuft, Kabel stecken lassen |
-| blitzt alle 2 Sekunden doppelt | Stromproblem |
+| steady on | keyboard and mouse are on this PC |
+| off | the other PC is active |
+| blinks briefly | shortcut accepted |
+| slowly fades in and out | the other PC powers this half too |
+| blinks rapidly, five times per second | update running, leave the cables plugged in |
+| double flash every 2 seconds | power problem |
 
-Alle Anzeigen und was bei einem Stromproblem hilft: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md#was-die-led-anzeigt)
+All signals, and what to do about a power problem: [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md#was-die-led-anzeigt)
 
-## Architektur
+## Architecture
 
-| Oberseite | Unterseite |
+| Top | Bottom |
 |---|---|
-| ![Oberseite](release/doku/ansicht_oben.png) | ![Unterseite](release/doku/ansicht_unten.png) |
+| ![Top side](release/doku/ansicht_oben.png) | ![Bottom side](release/doku/ansicht_unten.png) |
 
-- Zwei Domänen A und B auf einer Leiterplatte (60 × 54 mm, 2 Lagen). Beide PC-Anschlüsse (USB-C, „PC A“/„PC B“)
-  liegen an der Oberkante, beide USB-A für Tastatur/Maus an der Unterkante. B ist das Spiegelbild von A; nur der
-  RP2040-Block (Chip, Flash, Quarz, USB-C-Eingang) ist auf B verschoben statt gespiegelt, weil sich der Chip auf
-  derselben Lage nicht spiegeln lässt.
-- Je Domäne: USB-C zum PC, RP2040 + W25Q16JV, USB-A als PIO-USB-Host (GP14/15), LED an GP25,
-  Prüfpunkte SWD/RUN/BOOT/GND.
-- Verbindung der Domänen: Digitalisolator ISO7721, UART wie Upstream (A: GP12/13, B: GP16/17).
-- Versorgung: TPS2116 wählt den VBUS des eigenen PCs (Vorrang) oder AUX aus der anderen Domäne. AUX kommt über
-  einen isolierten 1-W-Wandler F0505S-1WR3 (3 kV DC, Grundlast 2 × 470 Ω für die Mindestlast) und einen
-  5-V-Klemmregler ME6211C50. Jeder Wandler wird nur aus dem VBUS **seiner** Domäne gespeist und per SY6280
-  zugeschaltet → keine Rückspeisung in einen PC, keine Schleife.
-- Firmware: Upstream 0.80 + [`firmware/kec.patch`](firmware/UPSTREAM.txt): Stromsteuerung (Wandler nur,
-  wenn eigener PC enumeriert und die Gegenseite keinen hat; Port-Freigabe mit Spannungsfenster), Umschaltsperre,
-  TinyUSB-Fix aus hrvach/deskhop#373.
+- Two domains, A and B, on one board (60 × 54 mm, 2 layers). Both PC ports (USB-C, "PC A"/"PC B")
+  are on the top edge, both USB-A ports for keyboard/mouse on the bottom edge. B is the mirror image of A; only the
+  RP2040 block (chip, flash, crystal, USB-C input) is shifted instead of mirrored on B, because the chip cannot be
+  mirrored on the same layer.
+- Per domain: USB-C to the PC, RP2040 + W25Q16JV, USB-A as PIO-USB host (GP14/15), LED on GP25,
+  test points SWD/RUN/BOOT/GND.
+- Link between the domains: digital isolator ISO7721, UART as upstream (A: GP12/13, B: GP16/17).
+- Power: a TPS2116 selects VBUS of the side's own PC (priority) or AUX from the other domain. AUX comes from
+  an isolated 1 W converter F0505S-1WR3 (3 kV DC, base load 2 × 470 Ω to meet its minimum load) and a
+  5 V clamping regulator ME6211C50. Each converter is fed only from VBUS of **its own** domain and switched by an
+  SY6280 → no back-feeding into a PC, no loop.
+- Firmware: upstream 0.80 + `firmware/kec.patch` ([changes](firmware/UPSTREAM.txt)): power control (converter only runs
+  if this side's PC has enumerated KEC and the other side has none; ports enabled within a voltage window), switching lock,
+  TinyUSB fix from hrvach/deskhop#373.
 
-Grenzen: Versorgt ein PC beide Seiten, reicht das Budget rechnerisch für Tastatur und Maus mit je ≤ 100 mA
-(ungünstig ≈ 4,1 V am mitversorgten Gerät). Details: [`docs/leistungsbilanz.md`](docs/leistungsbilanz.md).
+Limits: when one PC powers both sides, the calculated budget covers a keyboard and a mouse with ≤ 100 mA each
+(worst case ≈ 4.1 V at the device powered from the other side). Details (in German): [`docs/leistungsbilanz.md`](docs/leistungsbilanz.md).
 
-## Verzeichnisse
+## Directories
 
-| Pfad | Inhalt |
+| Path | Contents |
 |---|---|
-| `hw/design.py` | Entwurfsquelle: Teile (MPN, LCSC-Nummer), Netzliste |
-| `hw/placement.py` | Bauteilplatzierung |
-| `hw/kec.kicad_*` | KiCad-9-Projekt (Schaltplan, Leiterplatte, Regeln) |
-| `hw/lib/` | eigene Symbole/Footprints (SY6280, F0505S, SOIC-8 mit 4 mm Isolationsabstand) |
-| `tools/` | Generatoren: Schaltplan, Leiterplatte, Router, Export, Preise, Leistungsbilanz, Prüfbericht |
-| `firmware/` | Patch gegen Upstream, `get_upstream.sh`, `build.sh`, Hosttests |
-| `release/fertigung/` | Gerber/Bohr-ZIP, BOM und CPL im JLCPCB-Format, Drehlagen-Prüfliste |
-| `release/doku/` | Schaltplan, Kupferlagen, Bestückung (PDF), 3D-Ansichten, STEP |
-| `release/firmware/` | `kec.uf2` (zum Flashen), `.bin`, `.elf` |
-| `docs/` | Bestellanleitung, Inbetriebnahme/Prüfplan, Prüfbericht, Leistungsbilanz, Kosten, 2 vs. 4 Lagen |
+| `hw/design.py` | design source: parts (MPN, LCSC number), netlist |
+| `hw/placement.py` | component placement |
+| `hw/kec.kicad_*` | KiCad 9 project (schematic, board, rules) |
+| `hw/lib/` | custom symbols/footprints (SY6280, F0505S, SOIC-8 with 4 mm isolation distance) |
+| `tools/` | generators: schematic, board, router, export, prices, power budget, test report |
+| `firmware/` | patch against upstream, `get_upstream.sh`, `build.sh`, host tests |
+| `release/fertigung/` | manufacturing: Gerber/drill ZIP, BOM and CPL in JLCPCB format, rotation checklist |
+| `release/doku/` | schematic, copper layers, assembly drawing (PDF), 3D views, STEP |
+| `release/firmware/` | `kec.uf2` (for flashing), `.bin`, `.elf` |
+| `docs/` | ordering guide, bring-up/test plan, test report, power budget, cost, 2 vs. 4 layers |
 
-## Dokumentation
+## Documentation
 
-- [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md) – Bestellung bei JLCPCB Schritt für Schritt (bestückt)
-- [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md) – alle Tastenkürzel und LED-Anzeigen
-- [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) – Lage der Anschlüsse, Flashen, Prüfplan M1–M19
-- [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md) – 3D-druckbares Gehäuse (OpenSCAD, STL), Ports und LED-Fenster
-- [`docs/pruefbericht.md`](docs/pruefbericht.md) – ERC/DRC, Netzvergleich, Firmware-Build, Teileverfügbarkeit
-- [`docs/leistungsbilanz.md`](docs/leistungsbilanz.md) – Strom- und Spannungsbudget
-- [`docs/kosten.md`](docs/kosten.md) – Bauteilkosten je Stückzahl (Abrufstand)
-- [`docs/lagen.md`](docs/lagen.md) – Begründung 2 statt 4 Lagen
-- [`release/doku/schaltplan.pdf`](release/doku/schaltplan.pdf) – Schaltplan
+File names, code comments and the generated reports are still in German.
 
-## Bestellen
+- [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md): all keyboard shortcuts and LED signals
+- [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md): connector layout, flashing, test plan M1 to M19
+- [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md): ordering assembled boards from JLCPCB, step by step
+- [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md): 3D-printable case (OpenSCAD, STL), ports and LED window
+- [`docs/lagen.md`](docs/lagen.md): why 2 layers instead of 4
+- [`release/doku/schaltplan.pdf`](release/doku/schaltplan.pdf): schematic
+- [`docs/pruefbericht.md`](docs/pruefbericht.md) (German): ERC/DRC, net comparison, firmware build, part availability
+- [`docs/leistungsbilanz.md`](docs/leistungsbilanz.md) (German): current and voltage budget
+- [`docs/kosten.md`](docs/kosten.md) (German): component cost by quantity (snapshot)
 
-Die Dateien in `release/fertigung/` (`gerber_jlc.zip`, `bom_jlc.csv`, `cpl_jlc.csv`) sind für JLCPCB
-(2 Lagen, 1,6 mm, Standard-PCBA, alle Teile mit LCSC-Nummer). Einige Drehlagen sind nicht belegt –
-in der Bestückungsvorschau prüfen bzw. „Confirm Parts Placement“ wählen
-([`drehlagen_pruefliste.md`](release/fertigung/drehlagen_pruefliste.md)). Empfehlung: erst wenige Erstmuster.
+## Ordering
+
+The files in `release/fertigung/` (`gerber_jlc.zip`, `bom_jlc.csv`, `cpl_jlc.csv`) are made for JLCPCB
+(2 layers, 1.6 mm, Standard PCBA, all parts with LCSC numbers). Some part rotations are not backed by evidence;
+check them in the placement preview or choose "Confirm Parts Placement"
+([`drehlagen_pruefliste.md`](release/fertigung/drehlagen_pruefliste.md), German). Recommendation: order a few prototypes first.
 
 ## Firmware
 
 ```
-firmware/get_upstream.sh   # holt Upstream 7c1e7b2 und wendet den Patch an (zuerst)
-firmware/build.sh     # baut im Container debian:trixie
-firmware/test.sh      # Hosttests: Stromlogik, LED-Anzeige, USB-Schutz
+firmware/get_upstream.sh   # fetches upstream 7c1e7b2 and applies the patch (run first)
+firmware/build.sh          # builds in a debian:trixie container
+firmware/test.sh           # host tests: power logic, LED, USB protection
 ```
 
-Der Build ist reproduzierbar; `release/firmware/kec.uf2` hat SHA256
-`0a77448e1ef537a75550153ffde14d4f1a673298c87e98eed5840aaebf9fd296`. Flashen: Bei leerem Flash
-erscheint beim Einstecken von selbst das Laufwerk `RPI-RP2`; UF2 daraufkopieren – beide Seiten bekommen dieselbe Datei. Nur als Notweg
-den BOOT-Prüfpunkt beim Einstecken gegen GND halten.
+The build is reproducible; `release/firmware/kec.uf2` has SHA256
+`ff09ce35a8915a94ade240f2a225ab15a2de57b8e28f4a8d93fa0675e33f0eeb`. Flashing: with empty flash, the drive
+`RPI-RP2` appears by itself when you plug in the cable. Copy the UF2 onto it; both sides get the same file. Only as a last resort,
+hold the BOOT test point to GND while plugging in.
 
-**Nie die Original-Firmware von hrvach/deskhop aufspielen:** Sie lässt die USB-A-Anschlüsse stromlos, Tastatur und Maus
-bleiben tot. Bei eigenen Firmwareänderungen `KEC_REV` in `CMakeLists.txt` erhöhen, sonst übernimmt die
-Gegenseite das Update nicht.
+**Never flash the original hrvach/deskhop firmware:** it leaves the USB-A ports without power, so keyboard and mouse
+stay dead. If you change the firmware, increase `KEC_REV` in `CMakeLists.txt`, otherwise the
+other side will not take over the update.
 
-Neues Release: Abbild nach `release/firmware/`, Text nach `docs/release-notizen/firmware-<Version>.md`, dann Tag `firmware-v<Version>`
-pushen; `.github/workflows/release.yml` prüft die Prüfsumme und legt das Release an.
+New release: put the image into `release/firmware/`, the text into `docs/release-notizen/firmware-<version>.md`, then push the tag
+`firmware-v<version>`; `.github/workflows/release.yml` verifies the checksum and creates the release.
 
-## Hardware neu erzeugen
+## Regenerating the hardware
 
-Benötigt Docker (Container `kicad/kicad:9.0`, `debian:trixie`) und gcc für den Router-Kern.
+Requires Docker (containers `kicad/kicad:9.0`, `debian:trixie`) and gcc for the router core.
 
 ```
-tools/build_pcb.sh                                  # Schaltplan, ERC, Netzliste, Platzierung, Routing, Masse, DRC
-PF_VARIANTS=7 GND_ROUNDS=6 PF_ITERS2=60 tools/route_parallel.sh   # mehrere Routing-Varianten, beste wird übernommen
-tools/export.sh                                     # Gerber, Bohrdaten, BOM, CPL, PDFs, 3D
-firmware/build.sh > build/firmware_build.log 2>&1   # Firmware, Protokoll für den Prüfbericht
+tools/build_pcb.sh                                  # schematic, ERC, netlist, placement, routing, ground, DRC
+PF_VARIANTS=7 GND_ROUNDS=6 PF_ITERS2=60 tools/route_parallel.sh   # several routing variants, the best one is used
+tools/export.sh                                     # Gerber, drill data, BOM, CPL, PDFs, 3D
+firmware/build.sh > build/firmware_build.log 2>&1   # firmware, log for the test report
 python3 tools/pruefbericht.py && python3 tools/paket.py
 ```
 
-Die Entflechtung hängt von der Netzreihenfolge ab (`PF_SEED`); die veröffentlichte Platine ist Variante v4 des letzten Laufs
-(siehe `docs/pruefbericht.md`).
-Wer neu routet, muss die DRC wieder auf 0 Fehler / 0 offene Verbindungen bringen. Für reine Änderungen ist das
-KiCad-Projekt in `hw/` direkt editierbar.
+Routing depends on the net order (`PF_SEED`); see `docs/pruefbericht.md` for how the published board was created.
+If you reroute, bring the DRC back to 0 errors and 0 unconnected items. For simple changes, edit the
+KiCad project in `hw/` directly.
 
-## Lizenz
+## License
 
-GPL-3.0 wie das Upstream-Projekt (siehe [`LICENSE`](LICENSE)). Die Firmware ist ein Patch gegen
+GPL-3.0, like the upstream project (see [`LICENSE`](LICENSE)). The firmware is a patch against
 [hrvach/deskhop](https://github.com/hrvach/deskhop) (GPL-3.0, © Hrvoje Cavrak).

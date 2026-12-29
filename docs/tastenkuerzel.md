@@ -1,63 +1,64 @@
-# Tastenkürzel und LED-Anzeige
+# Keyboard shortcuts and LED
 
-Alle Kürzel gibst du auf der Tastatur ein, die an KEC angeschlossen ist. Nimmt KEC ein Kürzel an, blinkt die LED kurz
-(außer beim Umschalten mit Strg + Feststelltaste).
+Use these shortcuts on the keyboard that is plugged into KEC. The LED blinks briefly when KEC accepts one
+(except when switching with Ctrl + Caps Lock).
 
-## Im Alltag
+## Everyday use
 
-| Kürzel | Wirkung |
+| Shortcut | Effect |
 |---|---|
-| **Strg links + Feststelltaste** | Tastatur und Maus auf den anderen PC umschalten. Geht nicht, wenn dort kein laufender PC angeschlossen ist. |
-| **Strg rechts + K** | Umschalten sperren bzw. wieder freigeben (Maus und Kürzel bleiben auf dem aktuellen PC) |
-| **Strg rechts + L** | Beide PCs sperren. Vorher in der Web-Konfiguration das Betriebssystem je Seite einstellen: Voreingestellt sind macOS für A und Linux für B. |
-| **Strg rechts + Alt rechts (AltGr)** | Langsame Maus für genaues Arbeiten ein/aus |
-| **Strg links + Umschalt rechts + G** | Spielmodus ein/aus: Die Maus bleibt auf dem aktuellen PC und arbeitet wie eine normale (relative) Maus. Für Spiele empfohlen: Ihre Bewegungen kommen ohne die Mausbeschleunigung von KEC an. Gilt bis zum Neustart von KEC, dauerhaft über „Gaming Mode Default ON“ in der Web-Konfiguration. |
+| **Left Ctrl + Caps Lock** | Switch keyboard and mouse to the other PC. Does nothing if no running PC is connected there. |
+| **Right Ctrl + K** | Lock or unlock switching (mouse and shortcuts stay on the current PC) |
+| **Right Ctrl + L** | Lock both PCs. Set the operating system of each side in the web configuration first: the defaults are macOS for A and Linux for B. |
+| **Right Ctrl + Right Alt (AltGr)** | Slow mouse for precise work on/off |
+| **Left Ctrl + Right Shift + G** | Gaming mode on/off: the mouse stays on the current PC and works like a normal (relative) mouse. Recommended for games, because movements arrive without KEC's mouse acceleration. Lasts until KEC restarts; make it permanent with "Gaming Mode Default ON" in the web configuration. |
 
-Ohne Kürzel geht es auch: Maus über den Bildschirmrand zum anderen PC schieben, die Tastatur folgt.
+You can also switch without a shortcut: push the mouse across the screen edge towards the other PC and the keyboard follows.
 
-## PC wach halten
+## Keeping a PC awake
 
-| Kürzel | Wirkung |
+| Shortcut | Effect |
 |---|---|
-| **Strg links + Umschalt rechts + S** | „Pong“: Nach 4 Minuten ohne Eingabe wandert der Mauszeiger über den Bildschirm |
-| **Strg links + Umschalt rechts + J** | „Jitter“: wie oben, der Zeiger zittert nur leicht |
-| **Strg links + Umschalt rechts + X** | Beides ausschalten |
+| **Left Ctrl + Right Shift + S** | "Pong": after 4 minutes without input the pointer wanders across the screen |
+| **Left Ctrl + Right Shift + J** | "Jitter": same, but the pointer only moves slightly |
+| **Left Ctrl + Right Shift + X** | Turn both off |
 
-Das gilt für den gerade aktiven PC und nur bis zum nächsten Neustart. Dauerhaft und mit anderen Zeiten geht es in der Web-Konfiguration.
+This applies to the currently active PC and only until the next restart. Use the web configuration to make it permanent or change the times.
 
-## Einrichten und Firmware
+## Setup and firmware
 
-| Kürzel | Wirkung |
+| Shortcut | Effect |
 |---|---|
-| **Strg links + Umschalt rechts + C + O** | Konfigurationsmodus ein/aus. Die Seite mit der Tastatur erscheint als Laufwerk `KEC`: `config.htm` darauf in Chrome, Chromium oder Edge öffnen (WebHID) oder eine neue `kec.uf2` daraufkopieren. Endet nach 5 Minuten ohne Zugriff von selbst. |
-| **Umschalt rechts + F12 + Y** | Bildschirmhöhe angleichen: Zeiger auf dem größeren Bildschirm an die Ober- bzw. Unterkante des kleineren stellen, dann drücken. **Deutsche Tastatur: statt Y die Taste Z drücken.** |
-| **Umschalt rechts + F12 + D** | Alle Einstellungen auf beiden Seiten löschen (ohne Rückfrage) |
-| **Umschalt links + Umschalt rechts + F12 + A** | Seite **mit der Tastatur** in den USB-Bootloader (Laufwerk `RPI-RP2`) |
-| **Umschalt links + Umschalt rechts + F12 + B** | **Andere** Seite in den USB-Bootloader; das Laufwerk erscheint an deren PC |
+| **Left Ctrl + Right Shift + C + O** | Configuration mode on/off. The side with the keyboard shows up as a drive named `KEC`: open `config.htm` from it in Chrome, Chromium or Edge (WebHID), or copy a new `kec.uf2` onto it. Ends by itself after 5 minutes without access. |
+| **Right Shift + F12 + Y** | Align screen heights: on the larger screen, move the pointer level with the top or bottom edge of the smaller one, then press. **On a German keyboard press the Z key instead of Y.** |
+| **Right Shift + F12 + D** | Erase all settings on both sides (without asking) |
+| **Left Shift + Right Shift + F12 + A** | Put the side **with the keyboard** into the USB bootloader (drive `RPI-RP2`) |
+| **Left Shift + Right Shift + F12 + B** | Put the **other** side into the USB bootloader; the drive appears on that side's PC |
 
-## Was die LED anzeigt
+<a id="was-die-led-anzeigt"></a>
+## What the LED shows
 
-Jede Hälfte hat eine eigene rote LED. Sie zeigt den Zustand **dieser** Hälfte.
+Each half has its own red LED. It shows the state of **that** half.
 
-| LED | Bedeutung |
+| LED | Meaning |
 |---|---|
-| **leuchtet dauerhaft** | Tastatur und Maus sind auf diesem PC |
-| **aus** | Tastatur und Maus sind auf dem anderen PC, der eigene PC liefert Strom |
-| **wird langsam heller und dunkler** | Der eigene PC liefert keinen Strom, der andere PC versorgt diese Hälfte mit |
-| **blinkt aufgeregt**, fünfmal pro Sekunde ohne Pause | Update läuft auf dieser Hälfte. Kabel stecken lassen, bis es aufhört. |
-| **blinkt kurz** | Kürzel angenommen oder Gerät angesteckt |
-| **blinkt jede Sekunde kurz** | Konfigurationsmodus ist an |
-| **blitzt alle 2 Sekunden doppelt** | Stromproblem: Spannung zu niedrig oder zu hoch, oder der Anschluss für Tastatur/Maus ist überlastet. Anderes Kabel bzw. anderen USB-Anschluss am PC probieren und das zuletzt angesteckte Gerät abziehen. |
+| **steady on** | Keyboard and mouse are on this PC |
+| **off** | Keyboard and mouse are on the other PC, and this side's own PC supplies power |
+| **slowly fades in and out** | This side's own PC supplies no power, so the other PC powers this half too |
+| **blinks rapidly**, five times per second without a pause | This half is being updated. Leave all cables plugged in until it stops. |
+| **blinks briefly** | Shortcut accepted or device plugged in |
+| **blinks briefly every second** | Configuration mode is on |
+| **double flash every 2 seconds** | Power problem: the voltage is too low or too high, or the keyboard/mouse port is overloaded. Try another cable or another USB port on the PC, and unplug the device you connected last. |
 
-In der Web-Konfiguration lässt sich die LED unter „Onboard LED“ ändern: nach 1 Sekunde oder 2 Minuten ohne Eingabe ausgehen
-lassen, nur Statusblinken oder ganz aus.
+You can change the LED in the web configuration under "Onboard LED": turn off after 1 second or 2 minutes without input,
+status blinks only, or always off.
 
-## Hinweise
+## Notes
 
-- KEC wertet die Lage der Taste aus, nicht die Beschriftung. Auf deutschen Tastaturen sind Y und Z vertauscht, alle anderen
-  Buchstaben in dieser Liste liegen gleich.
-- Aus dem Bootloader kommst du ohne neue Firmware wieder heraus, indem du **alle** Kabel zu den PCs abziehst und neu steckst.
-- Manche Tastaturen melden beide Umschalttasten nicht gleichzeitig. Dann hilft der Konfigurationsmodus.
-- Die Kürzel stammen aus der Original-Firmware [hrvach/deskhop](https://github.com/hrvach/deskhop) und sind hier unverändert,
-  bis auf das zusätzliche F12 bei den Bootloader-Kürzeln.
-  Quelle: `src/keyboard.c`, `src/handlers.c`. Am Erstmuster ist diese Liste noch nicht Punkt für Punkt durchgetestet.
+- KEC looks at the position of a key, not its label. Y and Z are swapped on German keyboards; all other letters in this list
+  are in the same place.
+- To leave the bootloader without flashing, unplug **all** cables to the PCs and plug them in again.
+- Some keyboards cannot report both Shift keys at once. Use configuration mode instead.
+- The shortcuts come from the original firmware [hrvach/deskhop](https://github.com/hrvach/deskhop) and are unchanged,
+  except for the additional F12 in the bootloader shortcuts.
+  Source: `src/keyboard.c`, `src/handlers.c`. This list has not yet been tested item by item on the prototype.

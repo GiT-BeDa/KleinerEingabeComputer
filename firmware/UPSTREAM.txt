@@ -1,31 +1,31 @@
-Basis: https://github.com/hrvach/deskhop, Commit 7c1e7b2 (Version 0.80), ohne Verzeichnisse img/ pcb/ case/ schematics/.
-Eigene Änderungen für KEC sind in firmware/kec.patch zusammengefasst (git diff gegen diesen Stand).
-Firmwarestand 2 (Versionsnummer 902, Anzeige 0.802; bis 28.12.2026 „DeskHop-C“): USB-Namen, Laufwerk und Webkonfiguration heißen KEC. Seit Stand 1 (901): Port bleibt an, solange ein PC enumeriert ist; 4,0 V Grenze auf der
-mitversorgten Seite; D+-Pullup nur mit eigenem PC; Quarz-Anlaufzeit 64 ms. Bei Änderungen KEC_REV erhöhen.
-Zusätzlich: TinyUSB-Enumerationszähler wird nach Abbruch zurückgesetzt (hrvach/deskhop#373, im Patch enthalten).
-Firmwarestand 3 (Versionsnummer 903, Anzeige 0.803). Aus dem Original nach 0.80 übernommen, alles im Patch enthalten:
-- hrvach/deskhop#385 (623276c): Tastaturen, die ihre Tasten auf mehrere USB-Schnittstellen verteilen.
-- hrvach/deskhop#391 (d8bb44a): Prüfsumme in den Firmware-Metadaten an der richtigen Stelle.
-- hrvach/deskhop#395 (cdbc4b0, dort noch offen): leere Tastaturmeldungen wecken einen schlafenden PC nicht mehr.
-- Auszug aus hrvach/deskhop#401 (dort noch offen): Power-/Sleep-/Wake-Tasten erreichen auch die Gegenseite; Bootloader-Kürzel nur noch mit F12.
-Bewusst nicht übernommen: #389 (Quarz-Anlaufzeit 32 ms, KEC hat 64 ms), #403 (nur README: udev-Regel für 2e8a:107c; passt auch für KEC im Konfigurationsmodus, im Normalbetrieb meldet sich KEC als 1209:c000).
-KEC-Firmwarestand 4 (Versionsnummer 904, Anzeige 0.804): Firmware-Update neu aufgebaut (src/fw_update.c, Tests in firmware/tests/fw_update/).
-- Beide Wege (Laufwerk, Übernahme von der Gegenseite) laden zuerst in den Zwischenspeicher; übernommen wird nur ein vollständiges Abbild mit passender Prüfsumme.
-- Übernahme mit Wiederholung und Zeitgrenze, Kernsperre bei Flash-Zugriffen (Ansatz nach hrvach/deskhop#399, dort noch offen), nicht im Konfigurationsmodus.
-- Gegenseiten bis 0.803 bekommen keine Firmware geliefert, weil deren alter Updateweg hängen bleiben oder den Startblock löschen kann.
-- Beschädigte Pakete verschlucken das folgende nicht mehr (aus hrvach/deskhop#401). Webkonfiguration zeigt auch die Version der anderen Seite.
-KEC-Firmwarestand 5 (Versionsnummer 905, Anzeige 0.805): LED-Anzeige per PWM (src/led_logic.c, Test firmware/tests/test_led_logic.c).
-- Atmen = eigener PC liefert keinen Strom, Doppelblitz = Störung (Unter-/Überspannung, Überlast am USB-A-Anschluss; power_fault_step in power_logic.c, nur Anzeige).
-- Die Einstellung „Onboard LED“ gilt weiter: „Status blinks only“ zeigt Störungen, aber kein Atmen; „Disabled“ bleibt dunkel.
-KEC-Firmwarestand 6 (Versionsnummer 906, Anzeige 0.806): Atmen ruhiger, 6 statt 3 s, höchstens rund 30 % Tastverhältnis, weiche Umkehrpunkte; LED-PWM mit 16 Bit.
-KEC-Firmwarestand 7 (Versionsnummer 907, Anzeige 0.807): Update sichtbar und messbar.
-- LED blinkt fünfmal je Sekunde, solange Firmware geladen wird. Verlorene Antworten werden nach 5 statt 50 ms neu angefordert.
-- Auslesbar (Felder 93-99, 100-106, 110-116, 120-124; tools/kec_lesen.py): Spannungen, Störungen und Geräteanmeldungen beider Seiten, Leitungsfehler, Wiederholungen, Fortschritt. Das Lebenszeichen trägt dafür Zähler in bisher ungenutzten Bytes.
-KEC-Firmwarestand 8 (Versionsnummer 908, Anzeige 0.808): Antworten beim Update tragen eine 14-Bit-CRC in den ungenutzten oberen Adressbits.
-- Beschädigte Datenworte werden sofort erkannt und einzeln neu angefordert. Wirkt, sobald die empfangende Seite 0.808 hat; ältere bekommen das alte Format.
-KEC-Firmwarestand 9 (Versionsnummer 909, Anzeige 0.809): Schutz gegen RP2040-E15 in TinyUSB (dcd_rp2040.c, rp2040_usb.c/.h) auf Interrupt-IN erweitert.
-- TinyUSB hält nur Bulk-IN in den letzten 200 us eines USB-Takts zurück, jetzt auch Tastatur- und Mausmeldungen. Der Takt-Interrupt läuft dafür, solange solche Endpunkte offen sind.
-- Bei einem Wechsel des Pico SDK oder von TinyUSB neu prüfen: firmware/tests/usb_e15/run.sh
-KEC-Firmwarestand 10 (Versionsnummer 910, Anzeige 0.810): Full-Speed-Mäuse werden jede Millisekunde abgefragt (hid_host.c, hidh_open), egal welches Intervall sie anmelden.
-- Anlass: Corsair M65 RGB Ultra meldet für High- und Full-Speed bInterval 4, das sind an KEC 4 ms = 250 Hz statt 1000 Hz.
-- Tastaturen, Low-Speed-Mäuse und Schnittstellen ohne Boot-Maus-Kennung bleiben unverändert. Test: firmware/tests/maus_abfrage/run.sh
+Based on https://github.com/hrvach/deskhop, commit 7c1e7b2 (version 0.80), without the directories img/ pcb/ case/ schematics/.
+All KEC changes are collected in firmware/kec.patch (git diff against that commit).
+Firmware rev. 2 (version number 902, shown as 0.802; called "DeskHop-C" until 28 December 2026): USB names, drive and web configuration are named KEC. Since rev. 1 (901): port stays on while a PC has enumerated the device; 4.0 V limit on the
+side powered from the other PC; D+ pull-up only with the side's own PC; crystal start-up time 64 ms. Increase KEC_REV with every change.
+Also: the TinyUSB enumeration counter is reset after an aborted enumeration (hrvach/deskhop#373, included in the patch).
+Firmware rev. 3 (version number 903, shown as 0.803). Taken from upstream after 0.80, all included in the patch:
+- hrvach/deskhop#385 (623276c): keyboards that spread their keys over several USB interfaces.
+- hrvach/deskhop#391 (d8bb44a): checksum at the correct position in the firmware metadata.
+- hrvach/deskhop#395 (cdbc4b0, still open there): empty keyboard reports no longer wake a sleeping PC.
+- Part of hrvach/deskhop#401 (still open there): Power/Sleep/Wake keys also reach the other side; bootloader shortcuts need F12.
+Deliberately not taken: #389 (crystal start-up time 32 ms, KEC uses 64 ms), #403 (README only: udev rule for 2e8a:107c; also fits KEC in configuration mode, in normal operation KEC reports as 1209:c000).
+KEC firmware rev. 4 (version number 904, shown as 0.804): firmware update rebuilt (src/fw_update.c, tests in firmware/tests/fw_update/).
+- Both paths (drive, transfer from the other side) load into the staging area first; only a complete image with a matching checksum is installed.
+- Transfer with retries and a time limit, core lockout during flash access (approach from hrvach/deskhop#399, still open there), not in configuration mode.
+- Other sides up to 0.803 are not sent any firmware, because their old update path can hang or erase the boot block.
+- Damaged packets no longer swallow the following one (from hrvach/deskhop#401). The web configuration also shows the version of the other side.
+KEC firmware rev. 5 (version number 905, shown as 0.805): LED driven by PWM (src/led_logic.c, test firmware/tests/test_led_logic.c).
+- Fading = own PC supplies no power, double flash = fault (under/overvoltage, overload on the USB-A port; power_fault_step in power_logic.c, display only).
+- The "Onboard LED" setting still applies: "Status blinks only" shows faults but no fading; "Disabled" stays dark.
+KEC firmware rev. 6 (version number 906, shown as 0.806): calmer fading, 6 instead of 3 s, about 30 % duty cycle at most, soft turning points; 16-bit LED PWM.
+KEC firmware rev. 7 (version number 907, shown as 0.807): updates visible and measurable.
+- The LED blinks five times per second while firmware is being loaded. Lost replies are requested again after 5 instead of 50 ms.
+- Readable (fields 93-99, 100-106, 110-116, 120-124; tools/kec_lesen.py): voltages, faults and device connects of both sides, link errors, retries, progress. The heartbeat carries counters for this in previously unused bytes.
+KEC firmware rev. 8 (version number 908, shown as 0.808): update replies carry a 14-bit CRC in the unused upper address bits.
+- Damaged data words are detected immediately and requested again one by one. Takes effect once the receiving side has 0.808; older ones get the old format.
+KEC firmware rev. 9 (version number 909, shown as 0.809): RP2040-E15 protection in TinyUSB (dcd_rp2040.c, rp2040_usb.c/.h) extended to interrupt IN.
+- TinyUSB only holds back bulk IN during the last 200 us of a USB frame, now also keyboard and mouse reports. The frame interrupt runs while such endpoints are open.
+- Check again when changing the Pico SDK or TinyUSB: firmware/tests/usb_e15/run.sh
+KEC firmware rev. 10 (version number 910, shown as 0.810): full-speed mice are polled every millisecond (hid_host.c, hidh_open), whatever interval they report.
+- Reason: the Corsair M65 RGB Ultra reports bInterval 4 for both high speed and full speed, which means 4 ms = 250 Hz on KEC instead of 1000 Hz.
+- Keyboards, low-speed mice and interfaces without the boot mouse identifier are unchanged. Test: firmware/tests/maus_abfrage/run.sh

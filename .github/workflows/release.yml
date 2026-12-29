@@ -1,6 +1,6 @@
-# Legt beim Push eines Tags "firmware-v*" ein GitHub-Release an und hängt genau die im Repo
-# geprüften Abbilder aus release/firmware/ an (hier wird nichts neu gebaut).
-name: Firmware-Release
+# Creates a GitHub release when a tag "firmware-v*" is pushed and attaches exactly the images
+# from release/firmware/ that are checked in to the repo (nothing is rebuilt here).
+name: Firmware release
 
 on:
   push:
@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prüfsummen vergleichen
+      - name: Verify checksums
         run: |
           cd release
           grep "  firmware/" SHA256SUMS | sha256sum -c -
           cd firmware && sha256sum kec.uf2 > ../../kec.uf2.sha256
-      - name: Release anlegen
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

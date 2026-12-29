@@ -1,27 +1,27 @@
-Firmware für KEC-Platinen (Rev. C3).
+Firmware for KEC boards (rev. C3).
 
-**Download:** `kec.uf2` (unten unter „Assets“), dieselbe Datei für beide Seiten. Prüfsumme in `kec.uf2.sha256`.
+**Download:** `kec.uf2` (below under "Assets"), the same file for both sides. Checksum in `kec.uf2.sha256`.
 
-## Neu
-- **Mäuse mit 1000 Hz:** KEC fragt Full-Speed-Mäuse jetzt jede Millisekunde ab, egal welches Intervall sie anmelden. Manche Gaming-Mäuse melden für High- und Full-Speed denselben Wert. An KEC liefen sie deshalb nur mit 250 Hz. Beispiel: Corsair M65 RGB ULTRA, gemessen vorher 250 Hz, jetzt 1000 Hz.
-- Tastaturen, Low-Speed-Mäuse und Geräte ohne Standard-Mauskennung (Boot-Protokoll) werden abgefragt wie bisher.
+## New
+- **1000 Hz mice:** KEC now polls full-speed mice every millisecond, whatever interval they report. Some gaming mice report the same value for high speed and full speed, so they only ran at 250 Hz on KEC. Example: Corsair M65 RGB ULTRA, measured 250 Hz before and 1000 Hz now.
+- Keyboards, low-speed mice and devices without the standard mouse identifier (boot protocol) are polled as before.
 
-**Gut zu wissen:** Durch die schnellere Abfrage kann der Zeiger außerhalb des Spielmodus bei schnellen Bewegungen langsamer wirken, weil die Mausbeschleunigung von KEC je Meldung rechnet. Sie lässt sich in der Web-Konfiguration abschalten („Enable Acceleration“). Im Spielmodus (Strg links + Umschalt rechts + G) wirkt sie nicht.
+**Good to know:** with faster polling, the pointer can feel slower during quick movements outside gaming mode, because KEC's mouse acceleration is calculated per report. You can turn it off in the web configuration ("Enable Acceleration"). It has no effect in gaming mode (Left Ctrl + Right Shift + G).
 
-## Aufspielen
-**Von 0.809:** Strg links + Umschalt rechts + C + O, `kec.uf2` auf das Laufwerk `KEC` kopieren und warten, bis die andere Seite nicht mehr aufgeregt blinkt. Der Spielmodus ist nach dem Neustart wieder aus.
+## Installing
+**From 0.809:** Left Ctrl + Right Shift + C + O, copy `kec.uf2` onto the drive `KEC`, and wait until the other side stops blinking rapidly. Gaming mode is off again after the restart.
 
-**Von 0.802 jede Seite einzeln über den Bootloader bespielen:** Tastatur an die Seite stecken, die dran ist, und deren USB-C-Buchse mit dem PC verbinden. Umschalt links + Umschalt rechts + A drücken (in 0.802 noch **ohne** F12) und `kec.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach dasselbe an der anderen Seite. Was seit 0.802 dazukam, steht beim [Release 0.809](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/tag/firmware-v0.809).
+**From 0.802, flash each side separately through the bootloader:** plug the keyboard into the side you want to flash and connect that side's USB-C port to the PC. Press Left Shift + Right Shift + A (still **without** F12 in 0.802) and copy `kec.uf2` onto the drive `RPI-RP2`. Then do the same on the other side. See [release 0.809](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/tag/firmware-v0.809) for what has been added since 0.802.
 
-Bei leerem Flash erscheint das Laufwerk `RPI-RP2` von selbst.
+With empty flash, the drive `RPI-RP2` appears by itself.
 
-**Nicht mit der Original-Firmware von hrvach/deskhop mischen:** Die schaltet die USB-A-Anschlüsse von KEC nicht ein, Tastatur und Maus bleiben stromlos.
+**Do not mix with the original hrvach/deskhop firmware:** it does not switch on KEC's USB-A ports, so keyboard and mouse get no power.
 
-## Stand der Prüfung
-- Am PC simuliert, ohne Fehler: Mausabfrage mit den USB-Angaben der Corsair, 1000 Meldungen pro Sekunde zum PC, Update mit gestörter Leitung und mit Stromausfall an jeder Schreibstelle, Eingabelogik, Stromlogik, LED-Anzeige.
-- Auf einem Erstmuster mit einem PC: Update 0.809 → 0.810 per Konfigurationsmodus, automatische Übertragung zur anderen Seite (Versionen beider Seiten ausgelesen), Maus mit 1000 Hz.
-- **Offen:** Die Zieltaste der Corsair (senkt die Auflösung, solange sie gedrückt ist) wirkt im Spielmodus, im Normalmodus war davon nichts zu merken. Die Ursache ist noch nicht geklärt.
-- **Bekannt:** Hängt der PC beim Erstmuster am Anschluss „PC A“, setzt er die USB-Verbindung ab und zu kurz zurück. An „PC B“ trat das nicht auf. Die Ursache ist noch offen, möglicherweise liegt es an diesem einen Exemplar.
-- **Noch nicht getestet:** Betrieb mit zwei PCs.
+## Test status
+- Simulated on a PC without errors: mouse polling with the USB data of the Corsair, 1000 reports per second to the PC, update over a disturbed link and with power loss at every write position, input logic, power logic, LED.
+- On one prototype with one PC: update 0.809 → 0.810 through configuration mode, automatic transfer to the other side (versions of both sides read back), mouse at 1000 Hz.
+- **Open:** the Corsair's sniper button (lowers the resolution while held) works in gaming mode, but had no noticeable effect in normal mode. The cause is not known yet.
+- **Known issue:** when the PC is connected to "PC A" on the prototype, it briefly resets the USB connection now and then. This did not happen on "PC B". The cause is still open; it may be limited to this one unit.
+- **Not tested yet:** operation with two PCs.
 
-Lizenz GPL-3.0. Basis: hrvach/deskhop 0.80 (Commit 7c1e7b2) plus `firmware/kec.patch` aus diesem Repo.
+License GPL-3.0. Based on hrvach/deskhop 0.80 (commit 7c1e7b2) plus `firmware/kec.patch` from this repo.
