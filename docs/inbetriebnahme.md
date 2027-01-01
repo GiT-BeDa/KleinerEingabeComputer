@@ -51,7 +51,7 @@ Each domain has its own RP2040 with its own flash. Both get **the same** image `
 
 Later updates:
 
-- **Configuration mode:** Left Ctrl + Right Shift + C + O. The side with the keyboard (say A) shows up as a drive named `KEC`; copy `kec.uf2` onto it. A loads the image into the staging area, checks it, installs it and restarts. B then fetches it over the link through the ISO7721 (takes about a minute, longer if the link is disturbed; the LED blinks rapidly meanwhile) and restarts as well. If the transfer is interrupted, the old firmware keeps running. The web configuration shows both versions under "Running FW version" and "Other side FW version". B only takes over the image if its version number is **higher** than its own, so increase `KEC_REV` in `firmware/deskhop/CMakeLists.txt` with every firmware change. Power must not fail only during the actual installation (a few seconds before the restart); otherwise that side starts in the bootloader and has to be flashed again.
+- **Configuration mode:** Left Ctrl + Right Shift + C + O. The side with the keyboard (say A) shows up as a drive named `KEC`; copy `kec.uf2` onto it. A loads the image into the staging area, checks it, installs it and restarts. B then fetches it over the link through the ISO7721 (takes about a minute, longer if the link is disturbed; the LED blinks rapidly meanwhile; unplug the mouse from B first, with a mouse connected the transfer was disturbed several times) and restarts as well. If the transfer is interrupted, the old firmware keeps running. The web configuration shows both versions under "Running FW version" and "Other side FW version". B only takes over the image if its version number is **higher** than its own, so increase `KEC_REV` in `firmware/deskhop/CMakeLists.txt` with every firmware change. Power must not fail only during the actual installation (a few seconds before the restart); otherwise that side starts in the bootloader and has to be flashed again.
 - **Bootloader by shortcut:** Left Shift + Right Shift + F12 + A puts the side with the keyboard into the USB bootloader (drive `RPI-RP2` on its PC), Left Shift + Right Shift + F12 + B does the same for the other side (drive on that side's PC).
 - Last resort without working firmware: BOOT test point (see above).
 
@@ -79,6 +79,9 @@ Building the firmware yourself: `firmware/build.sh` (Docker, Debian trixie, arm-
 
 ## 5. Known open points
 
+- **Side A of rev. C3 needs a wire bridge**, otherwise its USB connection drops under load: [`rework-side-a.md`](rework-side-a.md).
+- Plug KEC directly into the PC if possible. Behind four USB hubs in a row the supply of side B fell to 4.18 V; the firmware then switches the
+  USB-A port off below 4.30 V and on again after 2 s, so an RGB keyboard kept restarting. Directly on the PC it stayed at 4.76 V or more.
 - The voltage at the USB-A devices of the domain powered from the other side depends on module tolerance (power budget, worst case ~4.1 V).
 - Behaviour with PCs that switch off or limit VBUS in standby: not investigated.
 - USB compliance (inrush current) not tested: only C01 is directly on VBUS; C02 (22 µF) is behind the TPS2116, whose soft start limits the inrush current (datasheet). Measure the VBUS dip when plugging in during M7 with an oscilloscope.

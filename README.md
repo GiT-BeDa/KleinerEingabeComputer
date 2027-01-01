@@ -6,9 +6,15 @@ A keyboard and mouse switch for two PCs, based on [hrvach/deskhop](https://githu
 redesigned as a single board with **USB-C**, **galvanic isolation** and **operation from just one PC**.
 The name is German for "little input computer".
 
-> **Status: rev. C3, the first prototype is running (28 December 2026).** Both sides are flashed, keyboard and mouse work
-> with one PC, and the other side fetches firmware updates by itself. First thermal images with the case open: 47.9 °C at most.
-> Switching between two PCs, voltages and currents have
+> **Status: rev. C3 prototypes, 1 January 2027.** Keyboard and mouse work, the other side fetches firmware updates by itself.
+> First thermal images with the case open: 47.9 °C at most.
+>
+> **Known hardware fault: rev. C3 needs a [wire bridge on side A](docs/rework-side-a.md).** Without it, the USB connection on "PC A" drops
+> when side B sends a lot of data. A data line crosses the crystal traces there. With the wire there were no dropouts while receiving in 50 of 50 test starts,
+> without it there were dropouts in every single one. "PC B" is not affected.
+> **Please do not order rev. C3 unless you are willing to do this rework;** the next revision will route the line differently.
+>
+> With two PCs, a load test ran for 18 minutes without errors; a longer test and everyday use are still open. Voltages and currents have
 > **not been measured with instruments yet**; the figures in the documentation are calculated. Work through the test plan in [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) before building a series.
 
 **[⬇ Download firmware (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
@@ -136,6 +142,7 @@ Limits: when one PC powers both sides, the calculated budget covers a keyboard a
 File names, code comments and the generated reports are still in German.
 
 - [`docs/tastenkuerzel.md`](docs/tastenkuerzel.md): all keyboard shortcuts and LED signals
+- [`docs/rework-side-a.md`](docs/rework-side-a.md): **wire bridge for side A of rev. C3**, cause, measurements, steps
 - [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md): connector layout, flashing, test plan M1 to M19
 - [`docs/bestellung_jlc.md`](docs/bestellung_jlc.md): ordering assembled boards from JLCPCB, step by step
 - [`gehaeuse/LIESMICH.md`](gehaeuse/LIESMICH.md): 3D-printable case (OpenSCAD, STL), ports and LED window; test version with snap-fit lid in [`gehaeuse/clip/`](gehaeuse/clip/README.md)
@@ -146,6 +153,8 @@ File names, code comments and the generated reports are still in German.
 - [`docs/kosten.md`](docs/kosten.md) (German): component cost by quantity (snapshot)
 
 ## Ordering
+
+> Rev. C3 needs the [wire bridge on side A](docs/rework-side-a.md) after delivery. If you do not want to solder, wait for the next revision.
 
 The files in `release/fertigung/` (`gerber_jlc.zip`, `bom_jlc.csv`, `cpl_jlc.csv`) are made for JLCPCB
 (2 layers, 1.6 mm, Standard PCBA, all parts with LCSC numbers). Some part rotations are not backed by evidence;
@@ -187,6 +196,19 @@ python3 tools/pruefbericht.py && python3 tools/paket.py
 Routing depends on the net order (`PF_SEED`); see `docs/pruefbericht.md` for how the published board was created.
 If you reroute, bring the DRC back to 0 errors and 0 unconnected items. For simple changes, edit the
 KiCad project in `hw/` directly.
+
+## Nanos gigantum umeris insidentes
+
+Dwarfs sitting on the shoulders of giants. KEC is the dwarf, and these are the giants:
+
+- [DeskHop](https://github.com/hrvach/deskhop) by Hrvoje Cavrak and its contributors: the idea and nearly all of the firmware
+- [TinyUSB](https://github.com/hathach/tinyusb) and [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB): USB towards the PCs and towards keyboard and mouse
+- the [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk) and the published RP2040 hardware documentation
+- [KiCad](https://www.kicad.org/) and [OpenSCAD](https://openscad.org/): board and case
+
+That is why the KEC changes stay a small patch on top of DeskHop. The next firmware moves to DeskHop 0.81 as a whole instead of picking
+single fixes; it is built and tested on a PC, tests on the hardware are still to come. The fault on side A, on the other hand, is
+KEC's own: on DeskHop the crystal and its traces sit on the ready-made Raspberry Pi Pico.
 
 ## License
 
