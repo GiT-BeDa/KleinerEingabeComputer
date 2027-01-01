@@ -35,7 +35,7 @@ a longer test and everyday use are still open.
 ## You need
 
 - thin insulated wire, about 20 mm: enameled copper wire of 0.1 to 0.25 mm or wire-wrap wire (AWG 30)
-- a sharp blade, a microscope or strong magnifier, flux, a fine soldering tip, a multimeter
+- a sharp blade (for the prototype: an ultrasonic toothbrush with a scalpel attachment), a microscope or strong magnifier, flux, a fine soldering tip, a multimeter
 - solder mask lacquer or Kapton tape to cover the cuts
 
 ## Steps
@@ -46,6 +46,7 @@ a longer test and everyday use are still open.
 
 1. Unplug everything and take the board out of its case. Turn it over with the USB-C ports at the top. Side A is now on the **right**.
 2. Scrape the solder mask off the ring of the via at solder points 1 and 2 (ring 0.6 mm, hole 0.3 mm).
+   On the prototype this was done with an ultrasonic toothbrush that carries a scalpel blade instead of the brush.
 3. Measure between the two points: there must be continuity. If not, you are at the wrong place.
 4. Cut the trace (0.2 mm wide) at cut 1 and cut 2. `A_SWCLK` runs only 0.36 mm away from cut 1, do not damage it.
 5. Measure again: no continuity between points 1 and 2 any more.
