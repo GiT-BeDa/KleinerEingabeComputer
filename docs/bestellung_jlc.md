@@ -1,8 +1,11 @@
 # Ordering from JLCPCB: KEC rev. C3 (assembled)
 
+> **Rev. C3 has a known hardware fault.** Side A needs a [wire bridge](rework-side-a.md) after delivery, otherwise the USB connection on
+> "PC A" drops. JLCPCB does not do this rework. Order only if you can solder it yourself, or wait for the next revision. Do not order 20 pieces of rev. C3.
+
 **Recommendation: order in two stages.** Stage 1: 5 assembled prototypes
 (PCB Qty 5, PCBA Qty 5), then work through the test plan `docs/inbetriebnahme.md`, especially M8a (module voltage during
-changeover < 6.0 V) and M10 (voltage at the input device). Stage 2: 20 pieces with the same files, provided the
+changeover < 6.0 V) and M10 (voltage at the input device). Stage 2: 20 pieces of a corrected revision, provided the
 measurements are fine. Anyone who orders 20 right away takes the risk that one mistake affects all 20.
 
 You order and pay in your own JLCPCB account. All files are in `release/fertigung/`.

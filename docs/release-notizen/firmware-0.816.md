@@ -20,7 +20,7 @@ With empty flash, the drive `RPI-RP2` appears by itself.
 ## Test status
 - Simulated on a PC without errors: typing with 5 % and 20 % packet loss (every character arrives exactly once), status text, update over a disturbed link and with power loss at every write position, USB protection, mouse polling, power logic, LED.
 - On one prototype with one PC: update through configuration mode, automatic transfer to the other side, status text with both versions. In an earlier test version, the new counter showed six lost key packets that had been replaced.
-- **Known issue:** when the PC is connected to "PC A" on the prototype, it briefly resets the USB connection now and then; mouse and keyboard stall for a moment and a keystroke can still get lost. Copying the update was also interrupted twice there. The old firmware simply kept running, and copying through "PC B" worked right away. In a test, the resets stopped while the converter that powers side B from PC A was switched off. Whether this affects only this one unit is still open.
+- **Known issue:** when the PC is connected to "PC A" on the prototype, it briefly resets the USB connection now and then; mouse and keyboard stall for a moment and a keystroke can still get lost. Copying the update was also interrupted twice there. The old firmware simply kept running, and copying through "PC B" worked right away. **Update, 1 January 2027:** this is a fault of board rev. C3, not of a single unit and not of the converter. It is fixed by a [wire bridge on side A](https://github.com/GiT-BeDa/KleinerEingabeComputer/blob/main/docs/rework-side-a.md).
 - **Not tested yet:** operation with two PCs.
 
 License GPL-3.0. Based on hrvach/deskhop 0.80 (commit 7c1e7b2) plus `firmware/kec.patch` from this repo.
