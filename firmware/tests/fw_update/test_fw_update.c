@@ -1,4 +1,4 @@
-/* Hosttests des Firmware-Updates (src/fw_update.c). Aufruf: test <alt.bin> <neu.bin> [<0.802.uf2>] */
+/* Hosttests des Firmware-Updates (src/fw_update.c). Aufruf: test <alt.bin> <neu.bin> [<0.802.uf2> [<Original-DeskHop.uf2> ...]] */
 #include "main.h"
 #include "fw_update.h"
 #include <setjmp.h>
@@ -11,6 +11,8 @@ static uint64_t now;
 static device_t st;
 static jmp_buf ende;
 enum { WEITER, NEUSTART, BOOTLOADER, STROMWEG };
+static const uint8_t *quelle = neu;                 /* was die Gegenseite ausliefert */
+static bool ohne_kennung;                           /* Gegenseite antwortet wie das Original, ohne CRC in der Adresse */
 static int locked, ops, cut_at, defekt, fails, checks;
 static uint64_t last_kick;
 #define CHECK(c) do { checks++; if (!(c)) { fails++; printf("FEHLER %s:%d %s\n", __func__, __LINE__, #c); } } while (0)
@@ -71,23 +73,23 @@ static int lauf(gegen_t g) {
     if (r) return r;
     while (now < bis) {
         now += 250; if (now - last_kick > 30000) last_kick = now;
-        if (now >= hb) { hb = now + 1000000; if (g.stumm_ab) fw_heartbeat(&st, ver(neu)); }
+        if (now >= hb) { hb = now + 1000000; if (g.stumm_ab) fw_heartbeat(&st, ver(quelle)); }
         firmware_upgrade_task(&st);
         uart_packet_t p;
         while (queue_try_remove(&st.uart_tx_queue, &p)) {
             CHECK(p.type == REQUEST_BYTE_MSG);
             uint32_t a; memcpy(&a, p.data, 4);
             if (a >= g.stumm_ab || rand() % 1000 < g.verlust) continue;
-            uint8_t w[4]; memcpy(w, neu + a, 4);
+            uint8_t w[4]; memcpy(w, quelle + a, 4);
             if ((int64_t)a == g.kipp && !gekippt) { w[1] ^= 0x10; gekippt = true; }
-            uint32_t m = fw_tag_address(a, w);
+            uint32_t m = ohne_kennung ? a : fw_tag_address(a, w);
             if (rand() % 1000 < g.kaputt) {                      /* zwei Fehler, die sich in der XOR-Summe aufheben */
                 uint8_t b = 1 << rand() % 8; w[rand() % 2] ^= b; w[2 + rand() % 2] ^= b;
                 if (rand() % 2) m = a;                            /* oder die CRC fehlt ganz */
             }
             fw_response(&st, m, w);
             if (rand() % 1000 < g.doppelt) fw_response(&st, m, w);
-            if (rand() % 1000 < g.doppelt && a >= 4) fw_response(&st, fw_tag_address(a - 4, neu + a - 4), neu + a - 4);
+            if (rand() % 1000 < g.doppelt && a >= 4) fw_response(&st, fw_tag_address(a - 4, quelle + a - 4), quelle + a - 4);
         }
     }
     return WEITER;
@@ -130,6 +132,31 @@ static void t_laufwerk(void) {
     CHECK(kopieren(neu, false) == NEUSTART); CHECK(laeuft(neu));
     uint8_t b[256] = {0}; frisch(); CHECK(!fw_msc_block(&st, 0, 500, b)); CHECK(!fw_msc_block(&st, 1024, 1024, b)); CHECK(!fw_busy(&st));
 }
+/* Metadaten setzen, das Abbild selbst bleibt unversehrt (die Prüfsumme deckt die Metadaten nicht ab) */
+static const uint8_t *mit(uint16_t version, uint16_t kennung) {
+    static uint8_t b[STAGING_IMAGE_SIZE]; memcpy(b, neu, sizeof b); memcpy(b + 0x3F004, &version, 2); memcpy(b + 0x3F006, &kennung, 2); return b;
+}
+static void t_herkunft(void) {
+    uint16_t k; memcpy(&k, neu + 0x3F006, 2); CHECK(k == FW_KEC_MARK);                  /* der Build trägt sie ein */
+    static const struct { uint16_t v, k; bool gut; } f[] = {{181, 0, 0}, {180, 0x859a, 0}, {900, 0, 0}, {901, 0, 1}, {916, 0, 1}, {941, 0, 1}, {942, 0, 0},
+        {1100, 0, 0}, {942, FW_KEC_MARK, 1}, {1101, FW_KEC_MARK, 1}, {181, FW_KEC_MARK, 1}};
+    for (unsigned i = 0; i < sizeof f / sizeof *f; i++) {
+        const uint8_t *b = mit(f[i].v, f[i].k); frisch(); int r = kopieren(b, false);
+        if (f[i].gut) { CHECK(r == NEUSTART); CHECK(laeuft(b)); } else { CHECK(r == -1024); CHECK(laeuft(alt)); CHECK(st.fw.last_error == FW_ERR_FOREIGN); CHECK(!fw_busy(&st)); }
+    }
+    /* Grund bleibt stehen, auch wenn der PC Blöcke wiederholt; danach geht ein gültiges Abbild */
+    frisch(); CHECK(kopieren(mit(181, 0), false) == -1024); uint8_t ram[256]; memcpy(ram, neu + 1023 * 256, 256);
+    now += 1000; last_kick = now; CHECK(fw_msc_block(&st, 1023, 1024, ram)); now += 11000000; last_kick = now; firmware_upgrade_task(&st);
+    CHECK(!fw_busy(&st)); CHECK(st.fw.last_error == FW_ERR_FOREIGN);
+    memcpy(ram, neu, 256); CHECK(fw_msc_block(&st, 0, 1024, ram)); CHECK(st.fw.last_error == FW_ERR_NONE);
+    CHECK(kopieren(neu, false) == NEUSTART); CHECK(laeuft(neu));
+    /* Gegenseite mit höherer Nummer, aber ohne Kennung: begrenzt oft versucht, nie übernommen */
+    quelle = mit(1100, 0); frisch(); gegen_t g = OK; g.max_us = 400000000; CHECK(lauf(g) == WEITER);
+    CHECK(laeuft(alt)); CHECK(st.fw.last_error == FW_ERR_FOREIGN); CHECK(st.fw.attempts == FW_MAX_ATTEMPTS);
+    /* Echtes Original antwortet ohne CRC in der Adresse: kommt gar nicht erst durch */
+    ohne_kennung = true; frisch(); ops = 0; CHECK(lauf(g) == WEITER); CHECK(laeuft(alt)); CHECK(st.fw.last_error == FW_ERR_TIMEOUT); CHECK(ops == 0);
+    ohne_kennung = false; quelle = neu;
+}
 static void t_laufwerk_abbruch(void) {
     frisch(); uint8_t ram[256];
     for (uint32_t i = 0; i < 300; i++) { memcpy(ram, neu + i * 256, 256); now += 1000; last_kick = now; CHECK(fw_msc_block(&st, i, 1024, ram)); }
@@ -161,8 +188,10 @@ int main(int c, char **v) {
     f = fopen(v[2], "rb"); if (!f || fread(neu, 1, sizeof neu, f) != sizeof neu) return 2; fclose(f);
     CHECK(fw_image_valid(alt)); CHECK(fw_image_valid(neu)); CHECK(ver(neu) > ver(alt));
 #define T(x) do { printf("%s\n", #x); t_##x(); } while (0)
-    T(sauber); T(verlust); T(beschaedigt); T(verfaelscht); T(stumm); T(kein_start); T(laufwerk); T(laufwerk_abbruch); T(laufwerk_verdraengt); T(stromausfall); T(flash_defekt);
+    T(sauber); T(verlust); T(beschaedigt); T(verfaelscht); T(stumm); T(kein_start); T(laufwerk); T(herkunft); T(laufwerk_abbruch); T(laufwerk_verdraengt); T(stromausfall); T(flash_defekt);
     if (c > 3) { static uint8_t u[1024 * 512], b[STAGING_IMAGE_SIZE]; f = fopen(v[3], "rb"); CHECK(f && fread(u, 1, sizeof u, f) == sizeof u); for (int i = 0; i < 1024; i++) memcpy(b + i * 256, u + i * 512 + 32, 256);
         printf("0.802 über Laufwerk (Prüfsumme an alter Stelle)\n"); frisch(); CHECK(ver(b) == 902); CHECK(kopieren(b, false) == NEUSTART); CHECK(laeuft(b)); }
+    for (int i = 4; i < c; i++) { static uint8_t u[1024 * 512], b[STAGING_IMAGE_SIZE]; f = fopen(v[i], "rb"); CHECK(f && fread(u, 1, sizeof u, f) == sizeof u); if (f) fclose(f); for (int j = 0; j < 1024; j++) memcpy(b + j * 256, u + j * 512 + 32, 256);
+        printf("Original-DeskHop %d über Laufwerk\n", ver(b)); CHECK(fw_image_valid(b)); frisch(); CHECK(kopieren(b, false) == -1024); CHECK(laeuft(alt)); CHECK(st.fw.last_error == FW_ERR_FOREIGN); }
     printf("%d Prüfungen, %d Fehler\n", checks, fails); return fails != 0;
 }

@@ -1,5 +1,5 @@
-Based on https://github.com/hrvach/deskhop, commit 7c1e7b2 (version 0.80), without the directories img/ pcb/ case/ schematics/.
-All KEC changes are collected in firmware/kec.patch (git diff against that commit).
+Based on https://github.com/hrvach/deskhop, commit 9d025ba (version 0.82), without the directories img/ pcb/ case/ schematics/.
+All KEC changes are collected in firmware/kec.patch (git diff against that commit). Up to KEC rev. 25 the base was commit 7c1e7b2 (version 0.80), from rev. 30 to 32 commit b3a6f20 (version 0.81).
 Firmware rev. 2 (version number 902, shown as 0.802; called "DeskHop-C" until 28 December 2026): USB names, drive and web configuration are named KEC. Since rev. 1 (901): port stays on while a PC has enumerated the device; 4.0 V limit on the
 side powered from the other PC; D+ pull-up only with the side's own PC; crystal start-up time 64 ms. Increase KEC_REV with every change.
 Also: the TinyUSB enumeration counter is reset after an aborted enumeration (hrvach/deskhop#373, included in the patch).
@@ -36,3 +36,43 @@ KEC firmware rev. 14 (version number 914, shown as 0.814): the key state is repe
 KEC firmware rev. 15 (version number 915, shown as 0.815): Right Ctrl + I types the status of both sides as text (src/info_text.c, message types 42 and 43).
 - Newly measured: chip temperature of the RP2040 (uncalibrated) and USB resets by the PC during operation, both also from the other side.
 KEC firmware rev. 16 (version number 916, shown as 0.816): default operating system is Windows on both sides (before: macOS/Linux). Saved settings are kept. Status text in English, both sides next to each other in a table.
+KEC firmware rev. 17 (version number 917, shown as 0.817): direct side selection, Android, no stuck key after a USB reset.
+- Right Ctrl + 1 selects side A, Right Ctrl + 2 side B. The digit is ignored until it is released.
+- A side set to Android always gets the relative mouse: Android ignores a mouse with absolute coordinates, so there was no pointer and no click. No switching at the screen edge from that side, because KEC does not know where the pointer is. Right Ctrl + L also locks Android.
+- After a USB reset by the PC, KEC sends the keyboard report again that the PC had not picked up yet, then compares the key state (keyboard.c). Before, a lost release left the key repeating.
+- Tests: firmware/tests/eingabe/test_0817.c
+KEC firmware rev. 18 (version number 918, shown as 0.818): a stuck USB device controller restarts itself.
+- Observed on the prototype, side A: KEC stays enumerated but delivers no reports and does not answer control requests, both cores keep running.
+- Detected when the PC does not pick up a report for 200 ms, refuses the wake-up, or does not configure KEC for 1.5 s after a reset (src/usb_heal_logic.c, test firmware/tests/test_usb_heal.c). Then the controller is reset and KEC enumerates again, at most three times without a single delivered report.
+- The status text shows "USB restarts" for both sides and the register state of the last one. Fields 126-132 (configuration mode).
+KEC firmware rev. 19 (version number 919, shown as 0.819): fixes false alarms of the restart introduced in rev. 18.
+- The 200 ms now count per report. With a mouse moving at 1000 reports per second the endpoint is always busy, rev. 18 took that for a hang and restarted.
+- After a restart the PC gets 3 s to open the input devices; a refused wake-up leads to one restart at most, after 2 s.
+- The status text is typed at 25 instead of 100 characters per second if the output is set to Android.
+KEC firmware rev. 20 (version number 920, shown as 0.820): the restart also covers a controller that is stuck before the first report after enumeration (observed with rev. 19), after 3 s. The status text shows the last restart of both sides (reason, ms since last SOF, SIE_STATUS, buffer control EP1 IN), sent as message type 44. Right Ctrl + F12 restarts both sides.
+KEC firmware rev. 21 (version number 921, shown as 0.821): the status text gives the reason of the last restart in words, the registers remain readable in configuration mode (fields 126-132).
+KEC firmware rev. 22 (version number 922, shown as 0.822): a deaf controller is detected by the missing start-of-frame (100 ms, PC not asleep), so the side not in use recovers without waiting for an input. After 10 s without trouble earlier attempts no longer count.
+KEC firmware rev. 23 (version number 923, shown as 0.823): a deaf controller is restarted every 10 s after three quick attempts instead of giving up; the other side no longer shows an outdated last restart after a power loss.
+KEC firmware rev. 25 (version number 925, shown as 0.825): a failed enumeration is retried every 10 s as long as the PC is awake. Revisions 24 and 26 to 29 were test versions for the link between the sides and were not published.
+KEC firmware rev. 30 (version number 940, shown as 0.840): new base, upstream 0.81 plus b3a6f20. The number jumps from 0.829 because the upstream version is part of it.
+- No longer part of the patch, because upstream has them now: #373, #385, #391, F12 for the bootloader shortcuts, Power/Sleep/Wake keys to the other side.
+- Kept different from upstream: crystal start-up time 64 ms (upstream 32 ms).
+- usbd.c: the counter of queued control requests, moved by upstream, is cleared in tud_init(). Otherwise KEC would stop answering control requests when usb_heal.c restarts the stack while a request is waiting. Check again with every TinyUSB change: firmware/tests/usb_setup/run.sh
+- setup.c: side A sends to side B with 2 mA and slow edges, because that line crosses the crystal input on side A. This does not replace the wire link for A_UART_RX.
+KEC firmware rev. 31 (version number 941, shown as 0.841): the web configuration shows the status of both sides, the same values as Right Ctrl + I, with plain-language hints, "Refresh status" and "Copy status".
+- New read-only fields 107-109, 117-119 and 133-139 (src/protocol.c). KEC parts of the page: webconfig/templates/kec.js and kec_status.html. Page and drive image are rebuilt with firmware/disk_image.sh.
+- "Wipe Config" asks first. The upstream "Bootloader" button never worked: the script stops with an error, and the firmware refuses that command from the page on purpose. It now explains how to update.
+- Tests: firmware/tests/eingabe/test_web.c, firmware/tests/webseite/run.sh (Chromium, page from the drive image, values from the real firmware code)
+KEC firmware rev. 32 (version number 942, shown as 0.842): only KEC firmware is accepted as an update, on the KEC drive and from the other side.
+- misc/crc32.py writes the mark 0x454B into the unused field of the firmware metadata, src/fw_update.c checks it (staged_check). KEC versions up to 0.841 have no mark and stay allowed by their number (901 to 941), so going back works.
+- Reason: the original DeskHop firmware uses the same file format, but leaves the USB-A ports of KEC without power. A refused file leaves the running firmware untouched, and the web configuration shows the reason.
+- This does not protect the RPI-RP2 drive: that boot loader is part of the chip and accepts any file.
+KEC firmware rev. 33 (version number 953, shown as 0.853): new base, upstream 0.82 (TinyUSB 0.22, Pico SDK 2.3.1). The number jumps from 0.842 because the upstream version is part of it.
+- From upstream: input no longer freezes when a device is plugged in, and KEC keeps asking a device whose report failed. Pico 2 support came along, KEC does not use it.
+- No longer part of the patch, because TinyUSB 0.22 solves it itself: the counter of queued control requests in tud_init(), and hrvach/deskhop#373.
+- Carried over to the new TinyUSB: protection against RP2040-E15 for keyboard and mouse reports (dcd_rp2040.c, upstream covers bulk endpoints only), full-speed mice polled every millisecond (hid_host.c). Check again with every TinyUSB change: firmware/tests/usb_e15/run.sh, firmware/tests/maus_abfrage/run.sh
+- Upstream removed parts of the Pico SDK that KEC needs. hardware_adc, hardware_pwm and their register headers come unchanged from Pico SDK 2.3.1 (079c6f3).
+- tud_deinit() now calls tud_umount_cb(). usb.c ignores that while usb_heal.c restarts the controller, otherwise KEC would switch to the other PC.
+- False alarm fixed in usb_heal_logic.c: while a PC starts, it picks up one report and then does not ask for several seconds. KEC took that for a hang and restarted its USB part (side B, 2 January 2027, five times). Now 200 ms only count if the PC tried to get the report. If it never asked, there is one attempt after 30 s.
+KEC firmware rev. 34 (version number 954, shown as 0.854): the web configuration links to the KEC article and the KEC repository at the bottom of the page. The credit to DeskHop moved from the page header to these two places.
+KEC firmware rev. 35 (version number 955, shown as 0.855): the status table is typed at half speed on Windows, with a longer Enter and a pause before and after it, because some line breaks were missing there.

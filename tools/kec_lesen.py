@@ -10,6 +10,8 @@ F = {78: ('Version hier', '<H'), 90: ('Version drüben', '<H'),
      93: ('Pakete gut', '<I'), 94: ('beschädigt', '<I'), 97: ('UART-Fehler hier', '<B'),
      121: ('Wiederholungen drüben', '<H'), 122: ('beschädigt drüben', '<B'), 123: ('UART-Fehler drüben', '<B'), 124: ('Update-Fehler drüben', '<B'),
      125: ('ersetzte Tastenpakete', '<H'),
+     126: ('USB-Neustarts', '<H'), 127: ('Grund', '<B'), 128: ('ms ohne SOF', '<I'), 129: ('SIE_STATUS', '<I'), 130: ('INTE', '<I'),
+     131: ('Puffer EP1', '<I'), 132: ('USB-Adresse', '<I'),
      98: ('geliefert', '<I'), 99: ('erneut angefragt', '<I'), 120: ('Adresse', '<I')}
 rd = lambda p: open(p).read().strip() if os.path.exists(p) else ''
 def dev():

@@ -5,10 +5,13 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#define PICO_RP2040 1 /* sonst lässt TinyUSB ab 0.22 den E15-Schutz weg */
 typedef unsigned int uint;
 #define __unused __attribute__((unused))
 #define __not_in_flash_func(f) f
 #define __no_inline_not_in_flash_func(f) f
+#define __not_in_flash(group)
+#define busy_wait_us(n) ((void)(n))
 #define __force_inline inline __attribute__((always_inline))
 #define _u(x) x##u
 #define static_assert_(...)

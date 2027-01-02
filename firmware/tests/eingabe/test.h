@@ -9,8 +9,8 @@
 } } while (0)
 
 extern struct host_io {
-    bool sleeping, resume_on_check, busy[CFG_TUD_HID], fail, boot, dma_busy;
-    unsigned wakes, nkeys, nmice, sends;
+    bool sleeping, resume_on_check, busy[CFG_TUD_HID], fail, boot, dma_busy, no_wakeup;
+    unsigned delivered, wake_refused, wakes, nkeys, nmice, sends;
     uint64_t now;
     hid_keyboard_report_t keys[KBD_QUEUE_LENGTH + 16];
     mouse_report_t mice[MOUSE_QUEUE_LENGTH + 16];

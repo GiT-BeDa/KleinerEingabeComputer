@@ -39,7 +39,7 @@ int main(void) {
     for (uintptr_t a = 0x50100000; a <= 0x50110000; a += 0x10000)
         if (mmap((void *)a, 0x4000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)a) { perror("mmap"); return 2; }
     if (setjmp(raus)) { printf("%u Prüfungen, %u Fehler (abgebrochen)\n", pruefungen, fehler + 1); return 1; }
-    srand(1); dcd_init(0); alias(); oeffnen();
+    srand(1); dcd_init(0, NULL); alias(); oeffnen();
     static uint8_t rep[32]; bool laeuft[3] = {0}; uint32_t seit[3] = {0}, start[3] = {0}, laengste = 0, gehalten = 0;
     for (unsigned n = 0; n < 300000; n++) {
         takt = jetzt = 5000000 + n * 1000;
@@ -47,7 +47,7 @@ int main(void) {
         if (sof_an()) interrupt(USB_INTS_DEV_SOF_BITS);
         for (int ep = 1; ep <= 2; ep++) if (laeuft[ep]) CHECK(frei(ep));  /* spätestens jetzt freigegeben, nichts bleibt liegen */
         if (n % 5000 == 4999) {                                     /* der PC setzt den Bus zurück, oft mit wartender Meldung */
-            if (rand() % 2 && !laeuft[1]) { jetzt = takt + 900; dcd_edpt_xfer(0, 0x81, rep, 8); alias(); }
+            if (rand() % 2 && !laeuft[1]) { jetzt = takt + 900; dcd_edpt_xfer(0, 0x81, rep, 8, false); alias(); }
             interrupt(USB_INTS_BUS_RESET_BITS); laeuft[1] = laeuft[2] = false;
             oeffnen(); CHECK(!frei(1) && !frei(2)); continue;
         }
@@ -56,7 +56,7 @@ int main(void) {
             jetzt = takt + us;
             for (int ep = 1; ep <= 2; ep++) if (us == t[ep - 1] && !laeuft[ep] && rand() % 3 == 0) {
                 bool sof_vorher = sof_an();
-                dcd_edpt_xfer(0, 0x80 | ep, rep, 8); alias(); laeuft[ep] = true; seit[ep] = jetzt; start[ep]++; CHECK(sof_an());
+                dcd_edpt_xfer(0, 0x80 | ep, rep, 8, false); alias(); laeuft[ep] = true; seit[ep] = jetzt; start[ep]++; CHECK(sof_an());
                 if (us >= 806 && us <= 998 && sof_vorher) { CHECK(!frei(ep)); gehalten++; }   /* geschützter Bereich */
                 if (us < 800) { CHECK(frei(ep)); zeitig++; }                                   /* sonst keine Verzögerung */
             }

@@ -1,9 +1,9 @@
 #!/bin/bash
-# Hosttests des Firmware-Updates. Aufruf: run.sh <alt.bin> <neu.bin> [<0.802.uf2>]
+# Hosttests des Firmware-Updates. Aufruf: run.sh <alt.bin> <neu.bin> [<0.802.uf2> [<Original-DeskHop.uf2> ...]]
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd); D=$H/../../deskhop; P=$D/pico-sdk; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 for h in pico.h pio_usb.h pico/stdlib.h pico/lock_core.h pico/critical_section.h pico/bootrom.h pico/multicore.h pico/unique_id.h hardware/sync.h \
-  hardware/uart.h hardware/dma.h hardware/flash.h hardware/watchdog.h hardware/structs/ioqspi.h hardware/structs/sio.h; do
+  hardware/uart.h hardware/dma.h hardware/flash.h hardware/watchdog.h hardware/structs/ioqspi.h hardware/structs/sio.h hardware/structs/bus_ctrl.h hardware/clocks.h; do
   mkdir -p "$T/$(dirname $h)"; echo '#include "shim.h"' > "$T/$h"; done
 mkdir -p "$T/pico/util"
 cat > "$T/pico/util/queue.h" <<'Q'

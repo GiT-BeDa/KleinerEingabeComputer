@@ -12,7 +12,7 @@ static void fall(const char *name, tusb_speed_t t, uint8_t sub, uint8_t proto, u
     static uint8_t adr; adr++;
     uint8_t d[] = {9, 4, 0, 0, neps, 3, sub, proto, 0,  9, 0x21, 0x11, 1, 0, 1, 0x22, 90, 0,  7, 5, 0x82, 3, 64, 0, ivl,  7, 5, 0x04, 3, 64, 0, ivl};
     uint8_t vorher[sizeof d]; memcpy(vorher, d, sizeof d); n = 0; tempo = t;
-    bool ok = hidh_open(1, adr, (void *)d, sizeof d) && n == neps && ep[0].bInterval == soll_in && ep[0].bEndpointAddress == 0x82
+    bool ok = hidh_open(1, adr, (void *)d, sizeof d) == 18 + 7 * neps && n == neps && ep[0].bInterval == soll_in && ep[0].bEndpointAddress == 0x82
         && tu_edpt_packet_size(&ep[0]) == 64 && (neps < 2 || ep[1].bInterval == soll_out) && !memcmp(d, vorher, sizeof d);
     pruefungen++; if (!ok) fehler++;
     printf("  %-44s meldet %2u, abgefragt alle %2u ms  %s\n", name, ivl, ep[0].bInterval, ok ? "ok" : "FEHLER");

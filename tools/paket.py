@@ -16,7 +16,7 @@ ZWECK = [
     ("doku/kupfer_", "copper layers as PDF", "exported"),
     ("doku/ansicht_", "3D views", "rendered"),
     ("doku/kec.step", "3D model", "exported"),
-    ("firmware/", "firmware images (UF2/BIN/ELF)", "compiled, running on one prototype with one PC"),
+    ("firmware/", "firmware images (UF2/BIN/ELF)", "compiled, tested on a PC"),
 ]
 
 
@@ -48,7 +48,7 @@ L = ["# KEC rev. C3: package contents\n",
      "## Status\n",
      f"- Board: DRC {err} errors, {unc} unconnected items, {par} parity deviations (KiCad 9, details in `docs/pruefbericht.md`, German).",
      "- Ready to order prototypes **only if the three values above are 0** and the rotations have been checked in the JLC preview.",
-     "- Five prototypes were delivered on 28 December 2026, the first one is running with one PC.",
+     "- Five prototypes were delivered on 28 December 2026, one of them has the wire bridge and was tested with two PCs.",
      "- Voltages and currents have not been measured with instruments yet; see `docs/inbetriebnahme.md` for the test plan.\n",
      "## Files\n", "| File | Size | SHA256 (start) | Purpose | Status |", "|---|---|---|---|---|"]
 for r, h, s in sums:

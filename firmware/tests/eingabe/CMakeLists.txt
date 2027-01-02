@@ -10,7 +10,7 @@ set(util ${sdk}/src/common/pico_util)
 # includes resolve to the host shim, and only in this build tree.
 foreach(header pico.h pio_usb.h pico/lock_core.h pico/critical_section.h pico/bootrom.h pico/multicore.h
         pico/stdlib.h pico/unique_id.h hardware/sync.h hardware/uart.h hardware/dma.h
-        hardware/flash.h hardware/watchdog.h hardware/structs/ioqspi.h hardware/structs/sio.h)
+        hardware/flash.h hardware/watchdog.h hardware/structs/ioqspi.h hardware/structs/sio.h hardware/structs/bus_ctrl.h hardware/clocks.h)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/shim/${header}" "#include \"hardware_mock.h\"\n")
 endforeach()
 

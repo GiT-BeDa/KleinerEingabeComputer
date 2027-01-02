@@ -1,6 +1,7 @@
 #include "test.h"
 unsigned boots;
-bool power_may_switch_to(device_t *s, uint8_t t) { return true; }
+bool switch_ok = true;
+bool power_may_switch_to(device_t *s, uint8_t t) { return switch_ok; }
 bool peer_da = true;
 bool power_peer_running(void) { return peer_da; }
 void handle_power_status_msg(uart_packet_t *p, device_t *s) {}
