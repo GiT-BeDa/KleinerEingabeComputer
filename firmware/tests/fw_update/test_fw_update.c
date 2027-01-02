@@ -97,14 +97,14 @@ static int lauf(gegen_t g) {
 #define OK ((gegen_t){0, 0, 0, -1, 0xFFFFFFFF, 60000000})
 static bool laeuft(const uint8_t *b) { return !memcmp(FL, b, STAGING_IMAGE_SIZE); }
 
-static void t_sauber(void) { frisch(); uint64_t t = now; CHECK(lauf(OK) == NEUSTART); CHECK(laeuft(neu)); CHECK(st.fw.retries == 0); printf("  Übernahme in %.1f s (simuliert, Löschen mit 400 ms)\n", (now - t) / 1e6); start(); CHECK(lauf((gegen_t){0, 0, 0, -1, 0xFFFFFFFF, 5000000}) == WEITER); CHECK(!fw_busy(&st)); }
+static void t_sauber(void) { frisch(); CHECK(!fw_taking_over(&st)); fw_heartbeat(&st, ver(neu)); CHECK(fw_taking_over(&st)); start(); uint64_t t = now; CHECK(lauf(OK) == NEUSTART); CHECK(laeuft(neu)); CHECK(st.fw.retries == 0); printf("  Übernahme in %.1f s (simuliert, Löschen mit 400 ms)\n", (now - t) / 1e6); start(); CHECK(lauf((gegen_t){0, 0, 0, -1, 0xFFFFFFFF, 5000000}) == WEITER); CHECK(!fw_busy(&st)); }
 static void t_verlust(void) { frisch(); gegen_t g = OK; g.verlust = 50; g.doppelt = 50; g.max_us = 600000000; CHECK(lauf(g) == NEUSTART); CHECK(laeuft(neu)); CHECK(st.fw.retries > 1000); }
 /* Wie am Erstmuster: 4 % der Antworten beschädigt, das Abbild muss trotzdem im ersten Durchgang stimmen */
 static void t_beschaedigt(void) { frisch(); uint64_t t = now; gegen_t g = OK; g.kaputt = 40; g.max_us = 200000000; CHECK(lauf(g) == NEUSTART); CHECK(laeuft(neu)); CHECK(st.fw.attempts == 0); CHECK(st.fw.retries > 2000); printf("  4 %% beschädigt: %.1f s, %u Wiederholungen, erster Durchgang gültig\n", (now - t) / 1e6, (unsigned)st.fw.retries); }
 static void t_verfaelscht(void) { frisch(); gegen_t g = OK; g.kipp = 0x5000; g.max_us = 50000000; int r = lauf(g); CHECK(r == WEITER); CHECK(laeuft(alt)); CHECK(st.fw.last_error == FW_ERR_CHECKSUM); CHECK(lauf(OK) == NEUSTART); CHECK(laeuft(neu)); }
 static void t_stumm(void) {
     frisch(); gegen_t g = OK; g.stumm_ab = 0x8000; g.max_us = 12000000; CHECK(lauf(g) == WEITER);
-    CHECK(laeuft(alt)); CHECK(!fw_busy(&st)); CHECK(st.fw.last_error == FW_ERR_TIMEOUT); CHECK(st.fw.attempts == 1);
+    CHECK(laeuft(alt)); CHECK(!fw_busy(&st) && !fw_taking_over(&st)); CHECK(st.fw.last_error == FW_ERR_TIMEOUT); CHECK(st.fw.attempts == 1);
     g.max_us = 300000000; CHECK(lauf(g) == WEITER); CHECK(st.fw.attempts == FW_MAX_ATTEMPTS); CHECK(laeuft(alt)); CHECK(!fw_busy(&st));
     start(); CHECK(lauf(OK) == NEUSTART); CHECK(laeuft(neu));
 }

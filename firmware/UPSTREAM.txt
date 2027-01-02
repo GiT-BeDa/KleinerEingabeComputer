@@ -76,3 +76,10 @@ KEC firmware rev. 33 (version number 953, shown as 0.853): new base, upstream 0.
 - False alarm fixed in usb_heal_logic.c: while a PC starts, it picks up one report and then does not ask for several seconds. KEC took that for a hang and restarted its USB part (side B, 2 January 2027, five times). Now 200 ms only count if the PC tried to get the report. If it never asked, there is one attempt after 30 s.
 KEC firmware rev. 34 (version number 954, shown as 0.854): the web configuration links to the KEC article and the KEC repository at the bottom of the page. The credit to DeskHop moved from the page header to these two places.
 KEC firmware rev. 35 (version number 955, shown as 0.855): the status table is typed at half speed on Windows, with a longer Enter and a pause before and after it, because some line breaks were missing there.
+KEC firmware rev. 36 (version number 956, shown as 0.856): mouse buttons, link checksum, updates with a device plugged in, device number.
+- mouse_buttons.c: on every switch each side releases the mouse buttons its PC still knows as pressed; a button held during the switch is ignored until it is released. The side with the mouse repeats the button state every 5 ms while something is pressed and 8 times after the release (message type 45), like kbd_repeat.c does for keys.
+- Link: packets carry a CRC-16 over type and data, 13 instead of 12 bytes, own start mark 0xAA 0xC3. Both formats are always understood; the new one is only sent once the heartbeat of the other side reports 956 or later. The configuration page keeps the upstream format.
+- fw_update.c, power_logic.c: the USB-A port stays off while a side fetches firmware from the other one. Every flash access stops the USB host, a connected device then drops out and enumerates again and again.
+- Erasing the settings needs Right Shift + F12 + D for 3 seconds.
+- board_info.c: device number and board revision in their own flash sector (0x1FE000, right before the settings), fields 140 to 146, message type 46.
+- Tests: firmware/tests/eingabe/test_0856.c, additions to test_power_logic.c and tests/webseite.

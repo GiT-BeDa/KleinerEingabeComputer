@@ -44,13 +44,16 @@ dma_channel_hw_t *dma_channel_hw_addr(uint channel);
 #define PICO_UNIQUE_BOARD_ID_SIZE_BYTES 8
 extern unsigned boots;
 #define reset_usb_boot(...) (boots++)
-#define flash_range_erase(...) abort()
-#define flash_range_program(...) abort()
+/* Flash: nur Einstellungen (zählen) und Gerätenummer (schreiben), alles andere ist ein Fehler */
+void flash_range_erase(uint32_t offset, uint32_t length);
+void flash_range_program(uint32_t offset, const uint8_t *data, uint32_t length);
+typedef struct { uint8_t id[PICO_UNIQUE_BOARD_ID_SIZE_BYTES]; } pico_unique_board_id_t;
+void pico_get_unique_board_id(pico_unique_board_id_t *id);
 #define pico_get_unique_board_id_string(...) abort()
 #define watchdog_update() ((void)0)
 #define critical_section_init(l) ((l)->held = false)
-#define multicore_lockout_start_blocking() abort()
-#define multicore_lockout_end_blocking() abort()
+#define multicore_lockout_start_blocking() ((void)0)
+#define multicore_lockout_end_blocking() ((void)0)
 #define tight_loop_contents() abort()
 #define sleep_us(...) abort()
 #define hw_write_masked(...) abort()

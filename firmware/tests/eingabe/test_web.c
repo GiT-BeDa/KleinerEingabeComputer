@@ -16,6 +16,7 @@ static void werte(void) {
     D->_running_fw.version = 941; D->fw.peer_version = 941; D->peer_running = true;
     D->power_own  = (power_diag_t){.sys_mv = 4930, .port_mv = 4900, .flags = 15, .sys_min_mv = 4914, .port_min_mv = 4865, .pc_resets = 3, .temp_c10 = 412, .temp_max_c10 = 478};
     D->power_peer = (power_diag_t){.sys_mv = 4561, .port_mv = 4552, .flags = 4, .sys_min_mv = 4104, .port_min_mv = 4527, .pc_resets = 65535, .temp_c10 = 380, .temp_max_c10 = 396};
+    D->board_own = (board_info_t){.number = 1, .chip = 0x0A33, .revision = BOARD_REV_C3_WIRE}; D->board_peer = (board_info_t){.chip = 0xF00D, .known = 1};
     D->link.rx_bad = 70000; D->link.peer_rx_bad = 255; D->link.hid_mounts = 2; D->link.peer_blinks = 1; D->link.kbd_repaired = 6; D->link.peer_kbd_repaired = 300;
 }
 TEST(web_felder) {
@@ -27,7 +28,7 @@ TEST(web_felder) {
     for (unsigned i = 0; i < na; i++) for (unsigned j = 0; j < i; j++) CHECK(antwort[i][3] != antwort[j][3]); /* keine Nummer doppelt */
 }
 TEST(web_nur_lesen) { /* Statusfelder lassen sich nicht beschreiben */
-    werte(); for (int nr = 90; nr < 140; nr++) { uart_packet_t p = {.type = SET_VAL_MSG, .data = {[0] = nr, [1] = 9, [2] = 9}}; device_t vorher = *D; handle_api_msgs(&p, D); D->config_mode_timer = vorher.config_mode_timer; CHECK(!memcmp(&vorher, D, sizeof(vorher))); }
+    werte(); for (int nr = 90; nr < 147; nr++) { if (nr == 140 || nr == 141) continue; uart_packet_t p = {.type = SET_VAL_MSG, .data = {[0] = nr, [1] = 9, [2] = 9}}; device_t vorher = *D; handle_api_msgs(&p, D); D->config_mode_timer = vorher.config_mode_timer; CHECK(!memcmp(&vorher, D, sizeof(vorher))); }
 }
 /* Bilder für den Browsertest */
 TEST(web_bild_gut) { werte(); D->board_role = 0; alles_lesen(); }

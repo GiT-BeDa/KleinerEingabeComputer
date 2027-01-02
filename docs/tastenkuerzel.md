@@ -11,7 +11,7 @@ Use these shortcuts on the keyboard that is plugged into KEC. The LED blinks bri
 | **Right Ctrl + 1** / **Right Ctrl + 2** | Go straight to side A / side B. Does nothing if no running PC is connected there. |
 | **Right Ctrl + K** | Lock or unlock switching (mouse and shortcuts stay on the current PC) |
 | **Right Ctrl + L** | Lock both PCs. The default is Windows on both sides, which also works for Linux. For a Mac or an Android device, change the operating system of that side in the web configuration. |
-| **Right Ctrl + I** | Type a status table into the active window, e.g. an empty text editor: firmware, power, temperature, resets and link quality of both sides. Starts when you release the keys, takes about 10 seconds (Windows 20, Android 40), any key stops it. |
+| **Right Ctrl + I** | Type a status table into the active window, e.g. an empty text editor: device, firmware, power, temperature, resets and link quality of both sides. Starts when you release the keys, takes about 10 seconds (Windows 22, Android 45), any key stops it. |
 | **Right Ctrl + Right Alt (AltGr)** | Slow mouse for precise work on/off |
 | **Left Ctrl + Right Shift + G** | Gaming mode on/off: the mouse stays on the current PC and works like a normal (relative) mouse. Recommended for games, because movements arrive without KEC's mouse acceleration. Lasts until KEC restarts; make it permanent with "Gaming Mode Default ON" in the web configuration. |
 
@@ -37,7 +37,7 @@ This applies to the currently active PC and only until the next restart. Use the
 | **Left Ctrl + Right Shift + C + O** | Configuration mode on/off. The side with the keyboard shows up as a drive named `KEC`: open `config.htm` from it in Chrome, Chromium or Edge (WebHID), or copy a new `kec.uf2` onto it. The page also shows the status of both sides. Ends by itself after 5 minutes without access. |
 | **Right Ctrl + F12** | Restart both sides |
 | **Right Shift + F12 + Y** | Align screen heights: on the larger screen, move the pointer level with the top or bottom edge of the smaller one, then press. **On a German keyboard press the Z key instead of Y.** |
-| **Right Shift + F12 + D** | Erase all settings on both sides (without asking) |
+| **Right Shift + F12 + D** | **Hold for 3 seconds:** erase all settings on both sides. The LED blinks when it is done. Device number and board revision stay. |
 | **Left Shift + Right Shift + F12 + A** | Put the side **with the keyboard** into the USB bootloader (drive `RPI-RP2`) |
 | **Left Shift + Right Shift + F12 + B** | Put the **other** side into the USB bootloader; the drive appears on that side's PC |
 

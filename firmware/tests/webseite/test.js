@@ -35,7 +35,7 @@ const ok = (name, wahr, mehr = '') => { n++; if (!wahr) { fehler++; console.log(
   const gleich = async (p, name, soll) => { const ist = await p.zeile(name); ok(name, ist === soll, `soll ${soll}, ist ${ist}`); };
 
   let p = await laden('gut');
-  for (const [name, soll] of Object.entries({ 'Firmware': '0.841|0.841', 'Power from': 'own PC|other PC', 'PC connected': 'on|off', 'PC OS': 'Windows|Windows', 'Temperature': '41 °C|38 °C',
+  for (const [name, soll] of Object.entries({ 'Device number': '1|not set', 'Board': 'C3 wire|not set', 'Chip ID': '0A33|F00D', 'Firmware': '0.841|0.841', 'Power from': 'own PC|other PC', 'PC connected': 'on|off', 'PC OS': 'Windows|Windows', 'Temperature': '41 °C|38 °C',
     'Temperature max': '48 °C|40 °C', 'Voltage': '4.93 V|4.56 V', 'Voltage min': '4.91 V|4.10 V', 'USB port': 'on|on', 'Port voltage': '4.90 V|4.55 V', 'Port voltage min': '4.87 V|4.53 V',
     'Converter': 'on|off', 'Power faults': '0|0', 'USB resets': '3|65535', 'USB restarts': '0|0', 'Device connects': '2|1', 'Bad packets': '70000|255 or more', 'Rescued inputs': '6|300' })) await gleich(p, name, soll);
   ok('keine Hinweise', (await p.hinweise()).length === 0, await p.hinweise());
@@ -56,6 +56,12 @@ const ok = (name, wahr, mehr = '') => { n++; if (!wahr) { fehler++; console.log(
   ok('Eingaben bleiben', await p.inputValue('[data-key="14"]') === '77' && await p.inputValue('[data-key="46"]') === '4');
   await p.click('#kec-copy'); const text = await p.evaluate(() => window.kopiert);
   ok('Kopie', text.includes('Bad packets         70000           255 or more\n') && text.includes('Side A: voltage too low') && text.startsWith('KEC STATUS          SIDE A          SIDE B\n'), text);
+  /* Gerätenummer: Felder zeigen den Stand, Ändern schickt beide Werte an beide Seiten */
+  ok('Gerätefelder', await p.inputValue('[data-key="140"]') === '1' && await p.inputValue('[data-key="141"]') === '2');
+  await p.evaluate(() => { window.gesendet = []; }); await p.fill('[data-key="140"]', '513'); await p.locator('[data-key="140"]').blur(); await p.waitForTimeout(100);
+  ok('Gerätenummer an beide Seiten', JSON.stringify(await p.evaluate(() => window.gesendet.map(r => r.slice(2, 7)))) === '[[23,21,140,1,2],[21,140,1,2,0]]', JSON.stringify(await p.evaluate(() => window.gesendet)));
+  await p.evaluate(() => { window.gesendet = []; }); await p.selectOption('[data-key="141"]', '1'); await p.click('#submitButton'); await p.waitForTimeout(200);
+  ok('Platinenstand und Speichern', await p.evaluate(() => window.gesendet.some(r => r[2] === 21 && r[3] === 141 && r[4] === 1) && window.gesendet.some(r => r[2] === 18) && window.gesendet.some(r => r[2] === 23 && r[3] === 18)));
   /* Rückfragen: Abbrechen sendet nichts, Zustimmen schickt an beide Seiten */
   for (const [knopf, typ] of [['Wipe Config', 10]]) {
     await p.evaluate(() => { window.gesendet = []; }); p.dialoge = []; p.antwort = false;
