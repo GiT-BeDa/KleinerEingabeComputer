@@ -51,10 +51,12 @@ screensaver, gaming mode and web configuration work as in the original, because 
 | USB-A ports | not switched | switch with 0.45 A current limit, 2 × 22 µF |
 | Isolation distance | ≈ 1.6 mm | ≥ 3.5 mm copper (4 mm isolation gap) |
 | Status LED | Pico LED on GP25 | red LED on GP25 (470 Ω) per side |
-| Status of both sides | – | firmware, power, voltages, chip temperature and link quality: Right Ctrl + I types them as text, the web configuration shows them too |
+| Status of both sides | – | device number, board revision, firmware, power, voltages, chip temperature and link quality: Right Ctrl + I types them as text, the web configuration shows them too |
 | Stuck USB connection to a PC | – | the affected side restarts its USB part by itself |
 | Wrong firmware file | – | refused on the drive `KEC`, the installed firmware keeps running |
-| Keystrokes between the halves | sent once | repeated, so a damaged packet does not swallow a character |
+| Keystrokes and mouse buttons between the halves | sent once, XOR checksum | repeated and protected by a CRC-16, so a damaged packet does not swallow a character or a click |
+| Switching with a mouse button held | – | the button is released on the old PC and ignored on the new one |
+| Erasing all settings | immediately | only after holding the shortcut for 3 seconds |
 
 ### Most important shortcuts
 
@@ -176,7 +178,7 @@ firmware/test.sh           # host tests: power logic, LED, USB restart and prote
 ```
 
 The build is reproducible; `release/firmware/kec.uf2` has SHA256
-`5193ddf0c13e182e09b9d82545c45f812b1130b4502ab1a39c65d40792c7c168`. Flashing: with empty flash, the drive
+`54cad68fbd95af9a626d51743d2d7e002947f6187522ef53f6fc8268df0eaeac`. Flashing: with empty flash, the drive
 `RPI-RP2` appears by itself when you plug in the cable. Copy the UF2 onto it; both sides get the same file. Only as a last resort,
 hold the BOOT test point to GND while plugging in.
 
@@ -185,7 +187,7 @@ stay dead. If you change the firmware, increase `KEC_REV` in `CMakeLists.txt`, o
 other side will not take over the update.
 
 New release: put the image into `release/firmware/`, the text into `docs/release-notizen/firmware-<version>.md`, then push the tag
-`firmware-v<version>`; `.github/workflows/release.yml` verifies the checksum and creates the release.
+`firmware-v<version>`; `.github/workflows/release.yml` builds the firmware again, runs all tests and creates the release only if the image is identical.
 
 ## Regenerating the hardware
 

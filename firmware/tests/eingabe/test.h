@@ -14,9 +14,12 @@ extern struct host_io {
     uint64_t now;
     hid_keyboard_report_t keys[KBD_QUEUE_LENGTH + 16];
     mouse_report_t mice[MOUSE_QUEUE_LENGTH + 16];
-    uint8_t wire[RAW_PACKET_LENGTH];
+    uint8_t wire[CRC_PACKET_LENGTH];
+    unsigned wire_len;
 } io;
 void start_device(void);
+extern uint8_t flash_board[FLASH_PAGE_SIZE]; /* Sektor der Gerätenummer */
+extern unsigned config_erased, board_written;
 void mount_hid(uint8_t addr, uint8_t instance, uint8_t protocol);
 void unplug(uint8_t addr, uint8_t instance);
 void key_input(uint8_t addr, uint8_t instance, uint8_t modifier, uint8_t key);

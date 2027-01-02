@@ -15,7 +15,7 @@ foreach(header pico.h pio_usb.h pico/lock_core.h pico/critical_section.h pico/bo
 endforeach()
 
 add_executable(host_tests runner.c mocks/devices.c ${util}/queue.c
-    ${src}/keyboard.c ${src}/kbd_repeat.c ${src}/mouse.c ${src}/usb.c ${src}/usb_descriptors.c
+    ${src}/keyboard.c ${src}/kbd_repeat.c ${src}/mouse.c ${src}/mouse_buttons.c ${src}/board_info.c ${src}/usb.c ${src}/usb_descriptors.c
     ${src}/hid_parser.c ${src}/hid_report.c ${src}/handlers.c ${src}/tasks.c
     ${src}/uart.c ${src}/utils.c ${src}/fw_update.c ${src}/led_logic.c ${src}/constants.c ${src}/defaults.c ${src}/protocol.c)
 target_include_directories(host_tests PRIVATE . mocks ${CMAKE_CURRENT_BINARY_DIR}/shim
@@ -24,7 +24,7 @@ target_compile_definitions(host_tests PRIVATE CFG_TUSB_MCU=OPT_MCU_RP2040
     CFG_TUSB_CONFIG_FILE="host_tusb_config.h")
 target_compile_options(host_tests PRIVATE -Wall -ffunction-sections -fdata-sections)
 # Only the unused flash routines cast RP2040 addresses to 32-bit integers.
-set_source_files_properties(${src}/tasks.c ${src}/utils.c ${src}/fw_update.c ${src}/led_logic.c PROPERTIES COMPILE_OPTIONS -Wno-pointer-to-int-cast)
+set_source_files_properties(${src}/tasks.c ${src}/utils.c ${src}/fw_update.c ${src}/board_info.c ${src}/led_logic.c PROPERTIES COMPILE_OPTIONS -Wno-pointer-to-int-cast)
 target_link_options(host_tests PRIVATE -Wl,--gc-sections)
 target_link_libraries(host_tests PRIVATE m)
 

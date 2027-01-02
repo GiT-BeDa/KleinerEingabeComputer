@@ -6,6 +6,19 @@ static uint8_t protocols[MAX_DEVICES + 1][MAX_INTERFACES];
 uint8_t uart_txbuf[DMA_TX_BUFFER_SIZE], uart_rxbuf[DMA_RX_BUFFER_SIZE];
 watchdog_hw_t *watchdog_hw;
 const config_t ADDR_CONFIG[1] = {0};
+uint8_t flash_board[FLASH_PAGE_SIZE] __attribute__((aligned(FLASH_SECTOR_SIZE)));
+extern const uint8_t ADDR_BOARD_INFO[] __attribute__((alias("flash_board")));
+unsigned config_erased, board_written;
+#define OFFSET(p) ((uint32_t)(uintptr_t)(p) - XIP_BASE)
+void flash_range_erase(uint32_t o, uint32_t n) {
+    CHECK(n == FLASH_SECTOR_SIZE && (o == OFFSET(ADDR_CONFIG) || o == OFFSET(flash_board)));
+    if (o == OFFSET(flash_board)) memset(flash_board, 0xff, sizeof(flash_board)); else config_erased++;
+}
+void flash_range_program(uint32_t o, const uint8_t *d, uint32_t n) {
+    CHECK(o == OFFSET(flash_board) && n == sizeof(flash_board));
+    memcpy(flash_board, d, n); board_written++;
+}
+void pico_get_unique_board_id(pico_unique_board_id_t *id) { memcpy(id->id, (uint8_t[]){0xE6, 0x61, 0, 0, 0, 0, 0x0A, 0x33}, 8); }
 const uint8_t ADDR_FW_RUNNING[STAGING_IMAGE_SIZE] = {1,2,3,4};
 const uint8_t ADDR_FW_STAGING[STAGING_IMAGE_SIZE] = {0};
 static dma_channel_hw_t rxhw = {DMA_RX_BUFFER_SIZE};
@@ -17,8 +30,9 @@ uint8_t toggle_led(void) { return 0; }
 uint64_t time_us_64(void) { return io.now; }
 bool dma_channel_is_busy(uint channel) { return io.dma_busy; }
 void dma_channel_transfer_from_buffer_now(uint channel, const void *data, uint count) {
-    CHECK(count == sizeof(io.wire));
+    CHECK(count == RAW_PACKET_LENGTH || count == CRC_PACKET_LENGTH);
     memcpy(io.wire, data, count);
+    io.wire_len = count;
     io.sends++;
 }
 

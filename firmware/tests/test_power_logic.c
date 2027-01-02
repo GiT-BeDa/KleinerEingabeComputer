@@ -190,6 +190,22 @@ int main(void) {
         a.in.sys_mv = 5900; FAULT_RUN(61000);
         CHECK(a.st.fault, "Überspannung: Störung");
     }
+    /* Firmware-Übernahme: Anschluss aus, solange sie läuft, ohne Störungsanzeige, Wandler unberührt, danach sofort wieder an */
+    for (int speist = 0; speist < 2; speist++) {
+        side_t a = {0}, b = {0};
+        a.in.own_pc = a.in.mounted = true; a.in.sys_mv = 5000; b.in.sys_mv = 4600;
+        side_t *s = speist ? &a : &b;
+        run(&a, &b, true, true, 0, 6000);
+        bool mod = a.st.mod_en;
+        CHECK(s->st.port_en && mod, "vor der Übernahme: Anschluss und Wandler an");
+        s->in.port_hold = true;
+        run(&a, &b, true, true, 6000, 6030);
+        CHECK(!s->st.port_en, "Übernahme: Anschluss aus");
+        for (uint32_t t = 6030; t < 90000; t += 10) { run(&a, &b, true, true, t, t + 10); power_fault_step(&s->st, &s->in, 0); if (s->st.port_en || s->st.fault || a.st.mod_en != mod) { CHECK(false, "Übernahme: bleibt aus, keine Störung, Wandler unverändert"); break; } }
+        s->in.port_hold = false;
+        run(&a, &b, true, true, 90000, 90030);
+        CHECK(s->st.port_en, "nach der Übernahme: Anschluss wieder an");
+    }
     printf("%d Prüfungen, %d Fehler\n", checks, fails);
     return fails ? 1 : 0;
 }

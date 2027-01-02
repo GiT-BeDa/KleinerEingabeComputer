@@ -9,10 +9,10 @@ index 61cbf5a..f10807b 100644
 -        path: build/deskhop.uf2
 +        path: build/kec.uf2
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index db978ff..0d62e49 100644
+index db978ff..add8929 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -66,6 +66,10 @@ set(COMMON_SOURCES
+@@ -66,13 +66,23 @@ set(COMMON_SOURCES
    ${SRC_DIR}/handlers.c
    ${SRC_DIR}/setup.c
    ${SRC_DIR}/keyboard.c
@@ -21,9 +21,11 @@ index db978ff..0d62e49 100644
 +  ${SRC_DIR}/usb_heal_logic.c
 +  ${SRC_DIR}/info_text.c
    ${SRC_DIR}/mouse.c
++  ${SRC_DIR}/mouse_buttons.c
++  ${SRC_DIR}/board_info.c
    ${SRC_DIR}/tasks.c
    ${SRC_DIR}/led.c
-@@ -73,6 +77,10 @@ set(COMMON_SOURCES
+   ${SRC_DIR}/uart.c
    ${SRC_DIR}/usb.c
    ${SRC_DIR}/main.c
    ${SRC_DIR}/ramdisk.c
@@ -34,7 +36,7 @@ index db978ff..0d62e49 100644
    ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c
    ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c
  )
-@@ -91,6 +99,8 @@ set(COMMON_LINK_LIBRARIES
+@@ -91,6 +101,8 @@ set(COMMON_LINK_LIBRARIES
    hardware_gpio
    hardware_pio
    hardware_dma
@@ -43,7 +45,7 @@ index db978ff..0d62e49 100644
  
    tinyusb_device 
    tinyusb_host
-@@ -98,7 +108,7 @@ set(COMMON_LINK_LIBRARIES
+@@ -98,7 +110,7 @@ set(COMMON_LINK_LIBRARIES
    pico_unique_id
    Pico-PIO-USB
  )
@@ -52,7 +54,7 @@ index db978ff..0d62e49 100644
  
  ## Disk Image Configuration
  # This assembles disk.S, then updates the elf section in post-build
-@@ -118,9 +128,8 @@ target_compile_definitions(${binary}
+@@ -118,9 +130,8 @@ target_compile_definitions(${binary}
      PIO_USB_USE_TINYUSB=${PIO_USE_TINYUSB}
      PIO_USB_DP_PIN_DEFAULT=${DP_PIN_DEFAULT}
      __disk_file_path__="${DISK_BIN}"
@@ -64,14 +66,14 @@ index db978ff..0d62e49 100644
  
      # Tell Pico 2 where the program starts, because boot2 comes first (Pico ignores this)
      PICO_CRT0_INCLUDE_PICOBIN_VECTOR_TABLE_ITEM=1
-@@ -147,7 +156,15 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
+@@ -147,7 +158,15 @@ pico_set_linker_script(${binary} ${CMAKE_SOURCE_DIR}/misc/memory_map.ld)
  pico_add_extra_outputs(${binary})
  
  # For internal firmware use, to simplify comparison: 0.72 -> 172
 -math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} + 100")
-+# KEC: eigene Stelle angehängt (0.82, KEC-Stand 35 -> 955, Webkonfiguration zeigt 0.855). Bei JEDER Firmwareänderung KEC_REV erhöhen,
++# KEC: eigene Stelle angehängt (0.82, KEC-Stand 36 -> 956, Webkonfiguration zeigt 0.856). Bei JEDER Firmwareänderung KEC_REV erhöhen,
 +# sonst übernimmt die Gegenseite das Update nicht (sie vergleicht nur auf "größer").
-+set(KEC_REV 35)
++set(KEC_REV 36)
 +math(EXPR FIRMWARE_VERSION "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 10 + ${KEC_REV} + 100")
 +# Ab Stand 10 läuft die Nummer in die nächste Zehnerstelle. Beim Wechsel auf eine neuere Originalversion (VERSION_MINOR)
 +# KEC_REV deshalb so wählen, dass FIRMWARE_VERSION größer bleibt als die zuletzt ausgelieferte.
@@ -95,292 +97,297 @@ index 25f2002..2037c20 100755
  sudo mount -o loop,x-mount.mkdir -t vfat fat.img /mnt/disk/
  sudo cp ../webconfig/config.htm /mnt/disk/config.htm
 diff --git a/disk/disk.img b/disk/disk.img
-index 2ab4fd854afdcb2724584a07aada40b332312f91..b57ac5cb482a8bcc70f628f5c83398f07436d8c5 100644
+index 2ab4fd854afdcb2724584a07aada40b332312f91..eb51301554136fce35e9c30c3ea02bf8a39975ba 100644
 GIT binary patch
 literal 65536
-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
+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
-z1fB$*1fB$*1fB$*1fB$*1fB$*1fB$*1fB$*1fB$*1fB$*1fB$*1fB$*1pYH8@WWpV
-zI&XW1_%0jj>UTf9{O`NUZ_>}djho+s^VpAm_d_3c`F;4^<ah7vgC_k!KYd0%{d^{{
-zHv0$BvUKb7clf7dY{DULn|F2>$L~M<aR8rz`~LOQZ=aiZe&^)PfKqJN`RjX>`ta%P
-za_2YwpIydi`om8@Hz)Xm|33KWe`&FA$1aRN2X76$ogJDeUO>;j+%o-o8016Pj?M7(
-zJc|3_v;S7?<yeWEua~L;^!l|YZ{7b==uiIo)63ZVKP&tC*XU2mzH+MKCLOXrfR6k!
-zO!^H1j(qr45%5*KKO^zA4ET25@b7Kpt-!ypiLeUuX!-dLUpn!7l=_J7KBDwT<RkrY
-z_mTMs&XJGgM-=@?d_=L2_(v4~h<!xC$w!p@@vX~Y8^wS4yNCN{Lj?~M!m$s(OpzgP
-zl0O7vUPZ5?`a=ME{yzE`eoQ{bAO84))BhNJO4{zd4<3;JL-GlNzyyeX@BjE2`RSLx
-z<H&cvT!NAxKl^a<w{Hc4&+*5%$~f{?JAA1fd<vk?=np@<H1*RjlkA%gCHWFZucPbV
-z`ya!%?!0v-0G$bb*n#GP4}bLECim}ymo9xh+5Pw#BR+jSqksI2lGx9u3^+xx*I~W2
-z1d4ub>SZCkG=-5A6uge`tq4l|Ng0fQK(TL&(7$d36abZ83Sl(z>$bqne|5hvMd_Eq
-zuXVn;G5J<B{C1RIPskrX<KK=0oV>ORu74dz@YCyBX_Mra+3@Z1|9N?TL;ht(y?>np
-zFRT4!76c!oZ*Za1&$oH`qU0O-m&x#k%K!D%<o7Wc*N+hN)7Nez;7PqU7kx%Pe!=^t
-z$(Me<v=@DfpwC~+2S0wp<4fy#^8T&i4}bhR+Sj^2-|gku{OQC>;{iy3_h8b1>VF-4
-z|5Yx1_uYp-1^{sSIr#oflKuYc!K+AvpdUZ|Qu_1m6{!yjgDU?N1((3@?|%2Y&*-Nv
-z9>%VD=l{u!?tm13U19IRV)*#w{($Y5;=xaImRIrn_~#z|fDs@57{9dpx1Zy$efoOv
-zwNF3%@JoeHzZ^oJ>DLa1pyo>l-%})slc0Y<-hbzR_yCH2>97Ayt?z(9{?eWBWww6R
-zBCqozieE)dzt%xpy-#0O<6Do@U-vkD>v8(E$6pVA>G3ZWKK*j|wZ}1-56PD~@hW^i
-zzc%<OYX6vg#{PK%z4!kq`r(uR#u`lZPw}_2<Wut9w{zyLhsp0g0|Ecq4jADt_xuis
-zps(ZovRq;yx&HFNUsgo_z5rtJiyUe`mLIEEwUK_zfQW29zjFHJITt{7W906`r}8gd
-z0fVUi{O`m^0?1~tj$RaJ`UA><g_M5y<D2g4f1iGpxo?-Nx2rFl>OXG_{|H9?wdR}7
-z0S)~4x&G<T7W!8u^6^V?pn_25ts@!eNcKYmm7l(7gSQ*~dO8#zf7U}EKJ_!u_1Swc
-zx5Jmu%c9iZymT=B{Ix6Dcj%8_M9H5K16uCGr{L3f-+=}4b9u1#KF2==fNc5ct;yZr
-zyvdqBtB?O(^^srIr~j_{K>vaV^OrjCwSg#3{IMGT=2yM*KfU(ur#~Z`d_%MWmew!I
-z_KSr53LMO)Zw#&1a-eMG5Ah#@stwCOL@%~i0Ypdgb>X331oK~hApVC>K*9x|Kfma)
-zpT*1<)A6U5OFz6`D87F&zkdJrqr}Y%?BJ)k>f=|jAA`A_zRvRSQ}7*VYxgOByWzJJ
-z{cRMl;th!IFJpc+CBW&2PuXAYVgeTB=bvx<-Jd<opG~dbXFq=Y*{lL5Z!<IeoPG*_
-zNTC?40<b3k(m=laEd=((pDKc{bb*j->(`GQ15@J__4_Y&Pw+8(9k~DLPet?Z=oiWS
-zjluifcfS&&^iRO#`6>Xv9=r)aF!h6%C-Tn&=<9{we?53D@#Ci#q5VY#eLZ-qi@#iZ
-zsT=+sbs_A>*N6VspFh9<pTmFpD)c}6`q}^DDE##6#y=CUYZ9omPd-?GVD-jtGvn>&
-z%gp#%=huA(a|X2bRh0sP@kOeBoo&C?B)<>`st~O67wM3^TEnmY#mnE`xPJs%=0))P
-zZ`0?C>VBOye==7RU>5^n_eJsmf%z&XkiQAvYW{nkHE8Wy!SbgyzFB+8$2V`|WB=-2
-z{Hh-IH?JM~A{5_LMe;HE{?$DJzh7$nNq2tL_@5Pi>(*Cs6MlY$`OV`4OE?4%`U~S1
-zm#k~&cQ5{(*mXdI{Pu<ByZGh!w;z7`VqX09n^*undh@w{csu(3Z2`X;MZ<cJ+vMGs
-z3w@OX7w_}u-+q0Dzx{bWeOux^(Ar<y{O~3{zRZEIrN+R2bvS=j@TXrD`so$on=kUM
-z>HjC(zbW<N%)NOm-$<Zu#SieDfI|6;HGY;ZzlfF>@9L|{d=q9E@EedXO7u;hz5E3u
-z={J%1v*dVX{rT0ieskx(Pr9~#?+<P8{-5oxXct2|hQt{T&v!96-|q)Trm5IRo4|<A
-zJ8c-c$=KyL656E@e@1z!9#5z^oTtX_VEha<F+3?-zp(@>D!Z1r=Fwo2%HCg8PtbjN
-zc3C!UhFyk2bZksCfx^k;+FQVh@ovF$Ww}vEc(HOM9*7NTi5m$|YT^;zvDx1zeLC9}
-zcG-6$0Zq`TxsD}~Jic?rv?Cb%sP~y4EY)5<%seejOP`GP_P~S_1ly*Eh|cXGUYS9^
-zOYossH&$wk^G>iEXo(7_T;Y^i4D6T|0>LYbG;Sxg+Jv@0l2wk|DU36j-y&(2b`Rr7
-zPRgRC?LaO?XDgkiVVG^ev>nHnGR#<8n$pXuz1zEhyOM^yzcq@AcN?@ioIUmDWEbOu
-z5jTS&bjxkY44NP}gJ{p2%?Pxi?Cy73gwwIeSuOYI)jl-iF51ONbll6K=$v7LNJeu#
-zX9j@_x=^JPZpgdZoMZ8UswAg+h+EYreqlH2Hd;5-JU;GD!^TIN<M%{sa;_|&njM>U
-z-U1yJzX=ma30(VnA<457Htl`Hn|+xgS}&jtku-F4!*yz5ijbc4<4rZL-WASI71GVb
-zrR3e#gq@r@L2GmHDleP2lbjso>-B1syOt&IZB-pYhMgu9p&aZehdRRTS<g~txT1O1
-zoLFla3<XAaQXL(H(AuqX$a~q{m^o)ERD(n7Gewj9=^!0Bw@i!hqS#1sgsEZS_cwDs
-z-%m<Nkh*|~1LqlP%ABfQZYE`=I*OT^T4AUcL-ZLVad!F9?{>m@cTG;kkY`;(UKDYr
-zipS;Qbv<!qZ|2GB@H^=^=aj;+^YZ9jcDy@gDv_>up@&q)OPV&&ygKY@TuhGFrKp3_
-zrkclUOC;um^D)zVH8qg>+T!uSJjkx~kRQ}Q9%RykMEZWA_O9BuZdbR*#}y!BH~3P^
-z`EB(Xb?VfHu%iG^wW&>2*{cf6euPjH#>dJumy2U<%fug*`EbjsgSuYmzOt!Xe7;|=
-z^ePk<XYZvUJ`Rk9CN{6!sS#NiyD$`zuTc4c^V3zcYALPP-pA5r^Zk46-yi<z+CLuE
-z?OG<ouGYw*CKYTJyCricb+D$JnMY|Wk>t9^H_}F!<DowJSXV(u??U08GCrh^H0vF#
-z--fx}4w*fuscvg?pjFaMHT}Mo9d|GTluoI=<6;o!)-+wC`%7wj9xC4);UeH#cZ>pm
-z?I<LGsIm_n@-#|zd<=QrlvGld)eFkGsfIunR8<6zmu+w~qPlla0vbKe2iwE17oD8X
-z_La~|DN@j7*K&vuo3hFv9A$T=ZQcSTLK!2L{9L*C*Kyd;UK@}JOop9#!Dixt_h^Fq
-zV{_~9iB$0s4QbzD3Jt~Z``Ki&yVaCAQ73BhXbwsA!0xV8Lw3YUC+os$V&ynIWLE+~
-ziBPfKV|6}?SKqi$G~z#Sf8J#$edh^5cTI=6^a&s^Q6)Uq^AR3!h{_h(Ppk=@7&p5-
-z4A;lwKtpT6fAsb)4h~UVH|L##(HKiI8sF`bjOzPaM47b==JBMbXd|EJq3!K6ZXe~Y
-zR&S8z2z=!ob~3%n_2T!~<GvZjy1IHIJlex8YFy^bUsNFSuN}<0>zP6{-b~Rno=?jC
-zCQC5xS>+<&YhvM*u~17o^=su`?lZYg1KC+pX5p-IJno@(E}ZZ__Dy~}&Ks?Z1|w=s
-zLwH?RcD8sLM(cqs?4#;6`ch~foW;w1I`uWb4Bc$N`zjl5-ZY&!cVzitqekhxGFnH-
-zn_Ci6x6k~PAl)3-;&z*gAs}W8We0b4&|aQ&1=iPeEp)xI7IegigL#`v6o_!h$r}0|
-z61D?R^SVx56tWE(AH~JI^A{{q&zC@jr-Yqge6#%1K_nP>BiwQ9Pd<LDPR`vLBopJ%
-zTV_jVv<;8fY%{~s#4$0qkwtd<2PtFfSi7}@+O}|x?vKZvb<oSXQT$We1*gqQox9>w
-zZLwmHag=Ji=EV-2n?vP4kTa@Z&iT%vVIJx&+gx&LzSb9YbA2i9W3exWR(jAWCS=z{
-zU>Lp2ALJlG`}1WBea6JIoaWAzwW2DK!Tk<plIt>Ei%e`Jc*Oi$d%&?1QC!(GzO1Od
-z7t*3{WW|*{YsL2gha^ge_FH}9WR60o&WyZ-9motq@q5as%Z4qZJR8_<*e`TGj2d=X
-zJ+6*YH`kBQT+77m){+n6Jd*?d2=h)p?Dm)svy^^Km`4yFF9ePuwDZ^w$7(%|M^aY2
-z2fQBu9M8?~op@CdTVqc^0G5kmOwA!?rW=>gVy2SQ_4Wwneb0-=Rjf;ChpTM1qeLBU
-zwfw=Hw`vF&FWPR4q0n-H-jso0tD?U6(@o)|Q9Ol=b2*BrS#1>R<?*p3JQo$bn6H*&
-zP6$^dqIu|gZ7)MDVI#}J{)NBoPTTEqyRb>-7yd|ES#F{pGUCC)4w+I?hb1ReDC71-
-z>2la91*_RSW0ce8Sa;UjD>Qg39QK6Zn5zNFSv6m-lU$zFyF!fpRw=rbFY^L1Fp{Q`
-z#Jehx57x~>gVk5#qp>H~V|Ft2QyJX2eV_{3URhGl%d7+Ic$vXbn-`;;DJs1s>L|+a
-z`_ZM&{D2duc1t^!=(8d9Vyija+^$pQ&h~9a%8+%-u&Whwq<4|*mJUVuv@5&x@wl0F
-zPCd9h6sm)ECJdO5#x_V=2Q8Dptq;kIS@T$SK)4(!=;o72Cok=-2$3F-TCL7nZ7BS0
-zFQsF!X4nHQB5M=U1j5?J3*^0wtJ|^lg}}q>%|qmsFn2~~P1L@f{ocgX1B{`P;dbUK
-z=R2$SwBoS7)VYH?H$+_g`;yACKzigoL~CGM;wJ(duu0RFdKe^sfPBGC4tk4L^`L1X
-zAGk8mFiT)Zz(gMt7t@AvZM6rD$OClt?S173!b^R!!Sws+E{`?a&KOzj#~}5f2bN8j
-zK}n8?8eN#)Lz%+6!6(~Kq+^HIHbFH}MYP(@V?1KVTzxdYv7KK+T;%!a<0c>%J`fW4
-znoc9PY^|s1NzJ*^sam?~;G_)M^8OtkoC7&==O*yys6Hm=i?F}kfw^5G(8Kb0ibt1g
-zf4_CgTI;3$NG{kK^MhgQ950=7bm*7Ens3ua^?O+%T(1#qSvJkbSs{1S$(4@lkvrN@
-zei$0YI|_*A(0uPss4v!RLtnUDneR?}Jv6*zc_(5W`JJ{=z`9iqczDJh{Fx@Y?sm`!
-z&nU0yXxlTF@V?89a&FtDKCnZi@l#5}@_FskhgVqDjmxCgUt=!r;%Zk#mteT!!t8r7
-z<*M%WG@l`EG^V*2l>O*c>{+Z0TdOWt&gVjpcgW-syG^X!N(I(bN=3PSx7`=~W}*(Z
-zxT&|U<BhW6((0sxTSya;Y?X1EPEeiAD~z%3QNM@Ms<;h&B_`RTkkbs-qCcG4L^zeD
-z6wV3ku$fsd-X*`w{fdln({FpaC_VESh+$ft-A>4yN-yiZBR%f2l!N&+Y%xxRF}GhL
-zh@050<266TfQz)i=f_aXu1~bgrHm4cg4Pof!ht5SyUCxWCNQ~8ukGm~HMeDZY~h@V
-z8oqCZ;VPLo<{oCqgc*-C?-@T1Q>{#~TPY6lT+}1M-IH6YIv3wlq|83EYyCJ#<C&N@
-zRS9~Fyg>Vde^Jeij{{?MVY`h;0nLK}*w*f)ZM}5gF~Y$=;>SmZglN$YROu-;d&*c-
-zwIn@1z=7<X)Od!yD+58+e61u3J69!rU=AKM9Gng6{R-dwigc56BLV|@FXtx3StO@y
-z8`lq^jkSB$rhB>f5<zJ|o9H<(n!&d<v*V0IzVa<rh%F+9Dtld_*`4>tBe3s0t5vp4
-z2=>fjD9_4v@_|32NUH?ya>iHroT>D=>8WEiC|-2EtcT)0yE|Y>%z_&hyyEQ+MPO6a
-zWGV=~7N=~~Z<02LyS^6)Bg28(osVlC86I8KCst>W>k%JiNI%L@M5IkUU*|dP^Ij?^
-z+hhEizuf4Dg(~vtF{8HV`Yp9>#GPe@C0&P$kVuz&cA(af&%C;3i<j3edb^1}T42`A
-zmv$QPB?<|I$-K$D2sw0^Qb8k-`~l|}|JW|RRl)mt=%bN9ul)Adcamz?3nrWod)Mvm
-zH=;W3m|2D3IKlWOK9x{0#>(M<a2|PP(p^1{<-ntdrNfTc$>ewL=^Ar(;^|8voZRRZ
-z_G7$}8X@|#YswqXG?$a!@~)qYNPQNwKqn*9*9m{eHRnxu<g;+7!$wc%LX2p)NX5v;
-zYh#Pms(EZYeY2?G*vLMUIkw7<(^<c77uGlH{<hpWbHylH*<INLRXF#ESJLR*<$0>}
-zqZD6(19Zna8A3UyjtrwQaXu)`<8?;kc);jr!e<>#Q+C-kBxOCEK?Wwvk-s36wce*-
-zJq}PW!+TCR+{DQ0c`MV`N%A}lyJXVt&^CCDhyK}JM73ffR6gJ4G0qnKvV^B@DQI-a
-zLcCZm`dqt~Lwg0fttm4{d7a#qd=+ON(^%%wDUVW)yDWt+P2Vm7BZmiqO3dNLa7E${
-zd6d<RMjxoCOU_c&*-2Wf`0NA)fmuE|)x8kjWW?Clc2;Qhg~>T%XzgjNfq!PsC5_G6
-zPHp6D2Gcmkjz#Hedccm#UK_)lKW^&Xn~S26g)7sL8aOHtB#=X7wv=n*0fSTEW@Qgn
-zQtk;WeS2WU@nR$^wv?*4pJlq;P`g3c>x}F|`kJ@r{aNj8eYKV88qG_?3F{(C_+#ZL
-zwKeDZ@sNall)HN1TWS<?LMvT8&0Vi&g_EPI5DrjyxY}+?7ty|IO`=N+0@!cz%-_4V
-zWXnx93GuWOeO?sh6lvHki|sttPZXa)@j^P3X%ds^*|cj6_X1+oWbd~Zwv;(xzNgaZ
-zTJ`Nd8&%UjDA)ZAq=e|Dk*7+8!TTJRs{7e;u(E;@P6*Bo5vE5FW^#B|t!&q;+1+u;
-z5WQsuDr6(!#HDO*X*e%?B9y8(PlgI4OfB_5pfWG3x;67Un&tXPnddU4O`)34+~yrf
-z(3o!dB0jrx<Ffa@X3yM8vP<9K2PtLaA?i5#zE2BQHE%_=u)3nL-VDM8%ON!%!hkHT
-z$zFi5#f3(8<B!CpzV%|8@VJ`gS)y2V8)7`0an{2(PkbxhWWhH{H9eO49#Sqci=K{r
-z+}6Cnm#dXZd~yiQuwmt6Kf3#CqB*|6N7(^KPDl%hEXK6~)0?91$d!<s=B&;acE@$T
-zkgld$6}LTcShHNaT8VPZDU+y_TYNawC=*p4OUri=#Wn6>RF`whspes5X<DFzeox_R
-zBLPbnL{YTkoFX@mRQUz>Su&kcB@%!V!4!*vE|8N8C(B=RHa%N#F!O`iQ#Z{#U9gA0
-z>&@iSDG-z4gcfBZz6~s^&)yMeI1q=^Hs(--^T>03kVn`}W>ku%DB<P?R?e|ZjK!qK
-zaJhyrj9>J17tD}6-O(tI>g{&dLLd^E9ksudI5Avl15VEib-YkqMG?FNMR(MTPcmVW
-z<85TAg37L;Y^M?kPJ8Zv-^y`z7iZ^q57fI5aXkcutH=W0mh}qvEee*hR<D$5B*I0D
-z1K>AN(au+oM1{9ihJqLmgV@e4t*R}Dqg^g55!ZMIvoa@sMyN{CPt7K!3w*88GVZ3n
-zpzpxcb2)P}q{eCR(b~f&QF;)TBD=5{(u0&-6ihqbVB@%8Ot6HE=v*q)2`@{)`MXXf
-z<O?$)yBmM9knIi$G(O>2dEyy%9~muIPjqPaZ~+0Kr9m)8I;bh)Jc+}#em~B_-1mED
-zf8uvBJ+U#+8tSeVAk23f1K*MK**wQ-CI}b^$I>EyUymSyNfdW4?Dlywvz#&WXG4Z&
-zG`CN&r^_Vl-ZHIQCs($Vl(yVQa4XwkgDxysi)mGe54=Ioea^zTvQ()Y*q)LgolY(-
-z>>(}hNlLOarvUG6r`q9*>W-aBa)332Y-ogj(C%4YO*<K&6OOur<8{Q+9>C6k;))X<
-zVaDN>w6u)DV}GbzTIW5Wo71X44GRHnYN4*7D5%05jww<PjGu8N@JG8qX-=4+TOohH
-zT-Lxf5;y6za(9<>d95vffi^+YMVc*#(2Dusp#+C~Q0`Z==@d_QWi~_Xjz{^2qW139
-zIy%v%l{+G#AU-ojz6dqqY?Tn>dIxb$$!Vg^ZYmZcAlOpCTr6Y7gN#J(eD(A^-$m{+
-zW%$uw5W+?k0?gw9W)==eiQ;s%4y2G0i$OV#o5@T9v<Vsr<>7dR_5ALXLR`R?>0%3z
-zgSkgugcR{s4si#a7%LMLC9k_KA9vZMZ;|U+&o<t0^K(YR=kzvdx|YJ{;L)30xI+kq
-z99yfl!pP!zR=;V=hGU%NB97u*L<t^>vvC<EsWIqsT#k-Y?)8ke2`H&Nj@$c^OX}x6
-z2tOQwi@IsTT(4q0MaTfpog9*hLBg3X_2RBrPlTN(_?3-Q58lZt;b#T4CqNjVvkIP%
-zk+46&OFwSF*idZp;O_$Q-a{w23NqOrcZP`>2tzqOWY<MOn{qDz_epEA5FH=tbU{}`
-z5HHt&H3qB!p{zJg!mxtc*ihjLl96*)lSoYnNzCZjzBvcko=^@21-}IJM+(kvBp)q=
-z&aks9n0iA6n=R)sz1Z-<C#V}9+BlTbrElDY8Cvn+j9*9f+R)Z$V~vX&p1wjPEN#5J
-zK|BqDIpE?s0KuS;FYkt?>e)n(#3kY;`GLS<ygKUY98cGjI7lr{n@~at{IP|Ko{Lw;
-zA^muX_R`jCg-uKGL3mW?j0NnD!0SWGTss-Wa$`wi>eD#nuy<~+O<^Aqhh`P-=%5^o
-zBh8{B9*E|PFtnt-u8(D+bqsXX;UKztd!?<63`D@?`Rr{Iy(2>-8c0GTp}mLq!2<h5
-zcm%P0hl1gw-#`;h+4yx;NU*igz={KwIC*M9B`G5Y-LD`l+ia-Ha2arAg}C>S+}o}U
-z`2YFsqH<ssP{JUuJIv571-%!O8Lsh7(n%LSI=haUUduhA6{hhGv^B*(@QJte0-<9}
-zrF$M)QDX=t9-gm1UoY+L;)!GIPkd7Pp&zJ&EhIaeuFgVmtslVawC@bqXRl6@fRCF$
-zqM+Y(P%(GqvUMwmT}{5)-L1gCZcMq4^AUyaLDpXL`(A_s=>d)8nB0cb@l@q?A+58~
-z&lW_E0#0)<0a*gESLurK=!R&-#7n}B@ym2?#mt?pP@=wQo$DtLzQ1(gDRlRpFgWM#
-z#7fR%2fWi$DG<^4=scx39PewO9QxtLHc;3#&}iR)89XFH?+QElgkqL`azW&xrn|X+
-zpfGx+5j-RFHQK6O)TuE{RHF=+1BhprWkgVZ=A2BsQcJj4Vnyd4Or11lET1m)oeo-K
-z>)ph<G~!B9$0@5LSMK#2<Un<6^s#fVPA!bMHFBqi@&?4Bzck2NiCV0jYBM={J5Jh9
-zQ4+w=N>6z)&^)R~trV{!WQ9fyk4|>T%3X~(D_$TKb4l~jNpjkOzz*4wX-*nklm^^G
-zPGV8IUmEP8s6C>kBe1bT%FWhu&^cEfHaJ&Yby%3yORH@!jtz+aH-|AdV0A|`#SRx?
-z@<Ky5#<-@L0q4}Q2OBrt9FZN~(O2UZj~Km!g)Zi)>#_^`>n09a8>f3`g_Lp*kGI1#
-z$rDaZ^%O9ISEzV-J)#YD5KDDHvK$h}p|*zen#r1}+4PJa5D$(Pr?8Ea>~axwX6Jo!
-zLh#iC`<y-Nd%T|AfRTz6({8Yd@fJ+Si=rvE75c;q_Wn$y6`{qs2#j=d^T)WyNc4=}
-zrqxD=&AL83C0wkBc%#L~xf**B->DXFRp$^<x@szA2F*f|=HV9F@m1!}vU8TUdaj`>
-zav`Fb*)gWRBg%>@)_kpd)hmKXYjq>CmIqo_I8FzFXmF4A1fAkdJ7O$@iHrrNadfsr
-z_W~W^=&)@wKP~S5k=H&hpD8z6`kMrzUaE&ZuIoyAz%<tugWGFRPwrtY)?^pkIw^5Q
-zZtX|hZKFNjs>CSYbY8x!xdznzi?^`f5^FcG>oN=NK!feut$^Z8Lb1G_F%Gh`IP6-F
-zVoFjMV>&#b*}l{fBiis{Xkb`k+!?2>n*r35Eo(qi!Gf^EY&cZ{7&Z=J*bNm098UJy
-zOY>fGd2{kF2^OnK3atSOww-G^8j*dZRW=PG%*hUH;`Tt++1|0rPJW7QQIUIhnIZ9P
-zLhCWv2m1`!A)SKlbBfUn+SCLd>{s6JAq~w12#WA@Fp}r2#d7l2I{`8Ez3Gmd;^gBR
-zHiZd-S5%`?fpjbRb(}m49(K#YI5IX!?kK3MYua&=EQ6+;vIcFBFrwWbrzt)=e4m(d
-zW0Ei#>=<FY_whlxh_Z~GjR5gRnLRq9YgT>6G1-*2mm-k%^o80^tk53}e3~xY%#xYC
-zi=^`qGQ4Xlv~o8Ha`K|w86EvP;0HCho$jaWqiHfmDZ}`Ni57ny`*|U&lsSsZ;cn!v
-z*|Vg}NkVQME=fkOD`7;}D}FhycrCy<E^>-u6NhbFN|YGNN4^(@&^%1%n^4|Q9t4C@
-zON6b2?Uo>6TcFQ-hPoWkNu!NoV+UL5ffM)Gwk!ZKo1THyscuX&xbqYU=_9rTX9mXC
-zFmu36uvL+JC)gBSgTpkXwM20+OTH<V*2zed27v^P!EQ)?=Z6VG?46{pkco*xVop<8
-zL<>@Dw|+cE;aP4Y2mv7@t2ZGn+RrSr52QZYMOW&2DKg~fFc4$mh8s{Ahzwv>YLR!@
-zS8^W37v(~M{cY3crrH}*W{*|!!j&1m_^=mQEpC+kdA9>wz#6%`dQhNw8dtR0B&ZyB
-zKt+h+GIF;&7E!-acX4;&u%nwtG#9+MF^1sz<FZv(@BWxvHDg^zY8$ZS%6KGaomXjG
-zvGQ<n(q;Dga(`&&9&B`i&{Zp}_fc-UmU2xbcgm(?8wEOch)5!5JboO?dOCD7Tkh%e
-zOr0cv!jPS-YU<n~+o5*h!ll!YeFZhDy1Y1sMI<^4!WtV#$5VN_5^+ZxXO_!n7liar
-z+t8mK!Yo)LIe<;|^`1ekIhro;0Z#5sudml|g@q#Hx3Ke7eBC&X3W0aQxoSD(+)c_9
-z8A{Z)r@>y$OrSTU;$=SHtBHc%%IM%^mQ%__-|=b8j;J==IC9&uP3zWo=?u+7m0!*m
-zHa2$d&8udh`F!Z0nDW7RF!<1B<FXFEp-sR>N$W>q(#`&~_Y2HKNNTzjd=$lAh}o44
-zV)X(Jj7Tdn)x#0N91u<s&qY^sslqvodM4Ow3UNfNF9$HcsPI^d5|FUP`S?iqM%5nz
-z<`dV*LHOa3VH6`3cz)gL7Pj48p&z?+!4Y^Z>Aih^c+C=-CK$d|X12UYyC6I3@vd^k
-zUb|w`aO$ztZ#TIiX!3aF!Jci&X$gt+KDU=ZxEo|K+~oauu(XP`#=U@8VrLYIQ{AK>
-zk4e1^+t?wnJMXRgj+Q)u%x?5JhsjA2k7_#4ip>jPqa1f+u3(QQ^RVifySwysuljOb
-z=W%DxecB~Cgv&Ls{{6TTR2aXa1V`1708Cr6i!@nbuA>xavqcV9okB@MiA?M$;nHPE
-zp-0@2I=)9p$3N$^G@WC-gHhdOs2w&E{%}Ccbw6Cqb2N;Fjx>QL0BZ@24Ir{i?$#v7
-zyUem!a|L+;CbOINX{dwPuUZ;nXL_eSWHqZc@LK^^`hYR|vIIWTSQoks&X#Bal|EC)
-zj43C5h_YUf)VRGPUFqzI+ga0DMweiSHG;hsItTkmahf!B#X+d#EZw($Q(wTFDv*T>
-z2Qaax4oQzFl-5oIcHhXIrw$;Kh~8;?arc1g`kb$uCL>3PsuCwk>_P*R%djia;nM+&
-zN}E3(%7z3%?+!hg)<fA_l-15h=Ny&&DuU>0I^MJU@m$o#!eb79tR4}4RjEr|hujk8
-z0}tCd*D8fw6_Jz9WR^C~-HxNjgRP}UBDR7Arm}~R*v3ml+qUO!@Xl6cImp^wXQyPq
-z&PAK%@NmdP7nzWQo<#+E+5uY^^7lI4_RQjqm1*x~NpyE;#VEUOFKegc22}BlT@(32
-zIcXOemWY%Ovs}kk+v5h!X%}3lZBOdam5;S9v97$$<Yi82v~uduoIjl!3&<3Xw}yec
-zt{WuQo)Yabo=RZa(Cs^WE?HX)+E(Tuu)i>QPM08*=$Wu~AHu@F*pd(cbGlIA4Z&&)
-zo(kp&XDGULyN4xM64Ko-VZ16)3bx8GOUr<Sr=s+|t9LTgc93b^(5Is>N{9W!^YY<J
-zJy@sIS~gSYyHMsba!`gnh7D*$Wa)|ZT?_RNp6H|wdb9=J>MnsoyH=WRS391`Q`7<N
-zxH8P)!Qv_~`CQ4uFAm6OIL^Sl-g|p{)ei<DP!uH<0!X7{a$za-nVx;ch5FWe9DrGY
-zE3hz*>~Siiwtvv`-h_-Rv@aaY*^Oa&rZ{OwV3!TvAHX`5IGLgln=_<L%FDnwx|ty#
-zDo2Ko8sGS2d7UL_YbX+eiH4eNBL#v1WfqN?m7CYsHn7yD#>Wd(x&eb|g|$;R)f!<p
-z9Syd_3`;ACQ+&c6p)YrvPbHkhT&@^%_f}IgS(6#L4FNo6>X45JI?&Ahw#66Y7F;+X
-zw(7gW!0@2*NgW67=z^pWX01xOOnb*tA(wK1B&u_e-RBYd!>vGqO4Q@V91{~Qo1RNi
-z=i6;r)%(oG$=!-rS0oNCS;y4mNpdI;>L}L_iP3$9UQC1L6ZK$0*$k^85RMgeaJZ{%
-z6wK~O*qLYMg?USe36eVWoUrLa(BV?;!uC?DXiw}P3g;iw)WQ*h+ohN|g@G8QiF^x=
-zTb|7oq4S0qB;LinP`iV2-|Og{m*%Zwk~!eDXbGE!r8$RZQgOmOBRfCnBPl|Y!c9<e
-zyTPr;Qd3H;x{ci@nJ_$&T<gP8Y#Fo_MC1lvj-f*q1@{OwR>#9whk;;`tcEqOI5IT&
-zus-(6R8FDnIV1W=FC~;Owl{6X$z6eR35+BUTPzTV^u&c)3$en@xfS%abO+xzw+75q
-zwcQXK8-QhSRurz8%akdvwcmkhFDrMX4Nd{>pXf%H!Tee7ek@lv*DIk0tW^H&@&mCV
-za?s;fL#=>0&46j5G49>y@dN`|nVYXY3hLoKuKSojpFm=sULXDOF5jZZNjft=u*L@6
-zl3RwuwbNZGhzIacBOF*bAn-k&Ek9w@UNXQIgOeHRJWa8SWH*qKh-Dok!i4RENrUq-
-z2J+&LE3+;GDWQbfhMKUE#12`UKFu}cRJcPhp4LIvY~pqTIiuLMz&oD2mWonZU_(wJ
-z7AU%jtzyRrdM8N>4O!yYRt<f?NPI399>)%3;nT%D*mk0Wm}AMvo2+|tc5Mj8M24f?
-z)a`mt!``l3UK*-}2$gdNcBCJ3d&|ZqldjZggETjFNp~LQ7NNK3+XBrSmY#RBX!1$M
-z@;hkUC%B-HmG9J-v_AOzUbvEH{&0^#mhC-eA(%U&<wahy{_LiHJm_f(%?U5;Obj`Z
-zEaB>mnUQy!@XAIytaHq}X`cW;&oN4GrQ>|B7{1u|B8U@^^wpM<^NRNut!e8#3|G30
-zf$czExI0^{?lea6xjHR@zTITAJ%W9qeJlnQrl>;Y6Axj_FCLTVwc2e0TVZOtM?|7&
-za8X;2Ik0N9t8g9MGAZs{3bq^~@3xC~jc=qj-0G;MHPYQ!G#_~ottc`<>+o>A_d+O|
-zq+r{3Cv68dwNEoG=@V__I*r%^ChPYHAwdc>U!krC7SzoI9(i_DiojJeagZ|eM8_lx
-zw(cU&6NnKfaeBYx-37(^asb==*)B-AmdmX&$HjE$D=OPBgst+%1EeQrZ7KNZhU+n#
-zCfA$+31aY+mixI`GzU`susP!>x!+O2LGJcD?g4G>er17vxsFIb8ur@QUakV=v{b>I
-z3$w0ea0zK)Tits_l6>DwrjEJKI~sTzaWCE}DO%<U)9@Wr;0D(42{&<dO8SJ~HL?LS
-zb$0<f+(W8bd*fCk8lCH&HWGpB2V%D}L~od#mhs9yE{X)+8Q~7Qg4|3=vLrkMPH3<2
-z{8WKd-2QQ&=kD~NJBq)BRQRZ_=pMO4mw|%QP_?%qHEL|b15Ch65qHRAS3VxviO2Ir
-z&M#4mwCsIZoTFqm6bLWXo_N8U)SzWg8VK!ZLhzYI5s+a{u*Bp6%h(NYPRq)1twBr?
-z(!AWBG9!Jchf}oIV6Fv`Kug^z=b^2=g9_5L+&O=gOLvCw%l&brFq{%KC(c0*oGvH_
-zm}za0!N=hy6H_F@(F;G*r{$`nk*-091vu-jW1pl43}09zN7aQ1Ghbr~It%E>D3)4u
-z@L5~C>(*i+q7R?r4ncv9u4F~rW_Ekl_Ka6R1)p)pmW4HTm{;KeF|vM4SxL`;(Mox?
-zK|ge^?V6i%2v4kgYL8sJb9E5V^3O-aWzCDoA1SmdbI;YeqUaaJyqqAf*l>XyfYl^E
-zjwSE_7~ct$-A4J;ektXP%7+@)-NQv*TxZd}7<(M_yR1Lt?4b3R#T`MEfiSgtx=?|h
-zw_pqDW?(f=(Yd3d^>ND#quQp~hg)jdRLN}(+{?)tMCqb!+4u`sBl@Cltb=epyP<v<
-zQg^?;rjINS{GD|19qo1&z}C9}<tld<J>-;o>8)9mQ&ff3&`2!EMLj@)vhO-nsT^hY
-zBfaZ=)b_`IZ{$Gbtd!&e541Neg7T!B#+@2s$7@%9MFtb)uyc`u&EqIvkXUUd2kgc3
-zSO3ac@mW$1n=L5JvMO`Sg?+)H`WW0okTMUF_`BJ*1PVr?=tAjdJ+FlHqI$-SHfz(S
-z2TzNq31mk4ATQ>Q#IhhVIxu9=xzug0_XtS}QYxT@d-XtUBEQ{s>16E|u-nWcM5c`S
-za=N+I3>tOSQ0E9z+k=ROJ=XeOd~hy&k92Z8F;%Ny+j|~vGu}BVX``0N$5bvF;gJ@H
-z8whV)V23)*rPIo6I{`I+X3bSAZxDR%`moNU69L&Mu2#$Hp0_MQN+lb_Xm2=dO9U6Z
-zCU+Jt)}+Ljm2~9W6d}xtyPqs7QLV!|s8TA*A`e5*o+%daGw$~q2+7l<9_;Y3BC#Za
-zFEP2}N(ezj3p^>DnNX0BNqEJe&E!?J+5|gXcYG*MhCi!k{Or~1MTmIXl`e)Lxu_{i
-z^75do$p9%-(j9NSNF=U3IaG<qm4Z~KXGQXqk~_qALafl+^$>xS-A5nto3Kl~nvx{C
-z;Voyqu~Ij7x0~Y1`4ORF=-jjiug_6@zEi6@0-d~<sxj2~;#O%@339i!&QC)dc*O^j
-zefa0=Y>HHUyJ+@ZNcIY9oWjPWMv#Gbo>yt(@?15JJ!{@Vq+XAcy|r`o7!Z7_kJsWT
-z9|>Geq@?5=r$~2*TwN>V(Z&dV(USA+Iu@Hp$5&q)sB^oM`4ffq@LApa+pd~Gu3tmT
-z?rK6;Z}Dn)kCQZ%04Ytu@zlU1)H3kHy5IOoJcD?oe?pwYZ5=?g^i1J8iA|4la9r+!
-zK%5_!I?DGRF@@#`skWQZeV^mYgB7~jyb{5IrgzuFQBtOUR+$Pv(S!-SLuJhH%Ql<9
-z3*lECbJ;_fRBn{+R+Y~ckKlK;qUyV>dw`f>bU}s2I-l~(O$4z!&N;;heVldNX-ikt
-z>|NRN7@q8{9gr>$l;_PTi)@n6Pf+W+?2IJkGKR~eVfM#I#{s3TgM{hrK>JsVMDKMd
-zaY)WR((>Ahp`nVQ&kjq=-x1XxGmr%c$IX3r#V!7L+OLweYwveykgn?)NV{rOI<tVc
-z%p!zM^PJhjSRLeH7>Q3sb9$lE%kkQ@YP28G-Vp8k*a{#l+wLn@axAcyk<+rK#)U3F
-zK#+2g+#Lv=qk(tqa>N>-+e9kfffGd^7%wbzAgkFs2#^`<q|psl!!(A7%a>v}lEB1V
-zouXiUH8+lQ+EK$}N3+L~1A=H~krnawVRz@E*r<7&tY8q5+tb%0o1ZAVKMDc^w&v1D
-zy3a~7zc8WIUl@6BOB%J^MPXsCLY{0Iw-FIL9nYOqJJ@L<32UuR!!<g`vet3za^lQ$
-z$mrW?-Kfyk1gu{&PT83f99}`llEP?5%#P&(Oi2(Y>u>W=W-ds?0YQ2@6(pLt8gL<<
-z6p8Mw)AVRHQDs3e00g=X>NF(&F)p$`!|ej3mk;G(I=JU3J^)ono;C=+SVI#eSh=r2
-zOo*D2kVw%>L<UO+lC(y4&2?dxWrTg)K@v-&#>8W|KlXVJolK%th?<jVj?OAo5(pV2
-z9TfPcv~{XxX6~6cA1H|<Wn3C2zymcm)hI9-e-Dj#BHdz7RX{M~gh<Q^cFL|@Ky@+=
-zO9yLoAYtc<3%EUVy3&w<91=+*7D3eN_^?U?G?y~(MAdv`#{m_n*_YG6yW=5o9^3)u
-zThve!=K<1ob+xBsU#}^5#qgU^-I5^(V)Kq5>9*5kq0T4=9^&GB7*AxPH1}MW>@c=e
-zkiLY8U|00PZBkF%BEwGWVbWtQAOu&`CPL^{2_%1E;yJOiiT4$2K)H&9!PfW9Il1u`
-zqPzZb;uw&8X0(JKk1@2|_t)N-jW`4;=4bA9>-Lm=a?X5p1@B*gK<4zIEcKikMFou3
-z3a_quTHgH9?X5c8LIpZR8XN4+E~ZaJYipPEXcqUh9zjZxixnIK8zm-ioEgq~o~|T#
-zb#2g`W9HYYxJUtfwd7%U2XPt3K$QAu9CXfQ81Akq4VgG*kP22gw3Me`1c#o-3gULQ
-zOp&Xyzu|s!T1$1h!Ady9<QO!PmhZ3wf^7Nzs0I4itAoyUSdhWu2{PH8d}$Aqgs|!u
-zHF=$y#e{`MpK~C!pH}FKr2CQ^X6KqK-Bvm=Aw7;@CxG8NJ3Ip_T`o|87S!@7gIru7
-zO#D&vFRlz3)X>G+)Qi6-$+mUq93|i}5FW_^_Z%|nl~~($oiqkoL7i@rzwi=u2L3bR
-zhkSb9m{}7+Mm-JsBYRgtq#U=Y@7j4e1tBKvpk0U9v~`q)zEOhv^)VXTMuGrB^I+QK
-zs-V<*gRA5SVH=3jbqK_VkEAge<r0CQ-$giOgk@lowqLFphy;2?o9B07BKMnS55sVJ
-zB)JN6+#N|#Y1m!o8v^1Fknqq9$Ym^91usk9OAtgT;_Cq4kEg9R@?yLfAY|T5_`S$9
-zD6j(KpxV$~s?rdorphVMsrQ2iQgieAavMEhmWhhx+*;rXa`<7Vt5M89RJmXV4g`9e
-z86?g!Rb4<$;oh(eXE?9WL45mYq;+WBrmhEmN{;HZh&7`)afO-Uhg2&-VBI8KhiZxk
-zhhRu>0%G?dM*i%Kk^mCCs&H>=URYKU4b+0;7gKn_V1GYS%7fX`0<SUt0E0}|&!7L<
-zhmY^Vcb|XvF8m&dqK*e&d|-$72>2Ap%j?(R#pN$=uzvkM)R&JEp~%a>51-z>zC!!W
-zo7=y<H2+fZ<JT5GfcLe-u?BBne&62X=KVM4bC(bC`<M3Zco~G(&xwGyl*b|Yj{fZj
-z@bd7>CnVl~=?Uo9&kcoD3qDEo;nNTBmv3PG0N!DG`6O1*M(gi>fWQ2_emv_x^G}IA
-zhyNt-B=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98g
-zB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98g
-zB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98g
-zB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gB=98gpA~`sACv5>
-A?f?J)
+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
 
-delta 10356
-zcmZv?N$&h`n;-N?Bx(?-Tah?G?=A3LwxvX&JkL{kmV)AWp31X{RPPa3vS7g#pbx+q
-zxI%IOw(L57(^<wFyQ*A2|Ll66&-8r%@|S=1m%se8{|)#Xmis88Vg6sp|NCG4?Vtbo
-z&p-dSfBxn#fBxJ5^Upv2-9Nnl_W%3m|Kk7u$AA1Uy#2rY=db<!v;8-J{`{~1?qB|!
-zfBA3zY5(UxZSVBY_-FW2{Hg!^-Jk!l{PREkss5~g`v3IVKRz2{=)5HS{ojj@_V<7O
-z`+wK{)A#?n|F8d$<a6o&=U@MW`M3Y!Z~kxn-~Zjufu{`6kah)O<@#z7bHa)|qDnSg
+delta 10353
+zcmZv?N6z%%mLB#SlF%|Bbi+Gnz(c}jE|P)(xtMb*W<Z9Rb1G(9K;0#1>Y2A-_X4yA
+zEx;3d0iJr+=2d$rPROcaef-Ee=Sk=N%U}NaU;gsX|0D1>Eca1F!~EZo|NP(l?VtbY
+z&%gNhfBxn#fBxJ5?ax2{-9Nnl_W$`8|K0!lkN@~zdHa9<|G)P4&-O3>{P|!0!@v1=
+z|K{KQ)BewY+1}}&@z3z5_*4J+yFdR!`R9N9Q~g>0^#A3ve|$E^(0NJt`@a_*?eG8m
+ztN+mb)A#?n|7U+l^11YX`nUgJ{_X$$H~)wJfBoIhfu{`6kah)O<@#z7bHa)|qDnSg
 z2@T3qUpNqmevBZ>cM3!GcP9tD!BwNR<hM$pVCubf!i9ZoXsNbU2~L6~?&UJ2EBWQI
 znfG$$`+$NVe0%v3DSI0aj9grA8CpE;C&k^R+f}Nztrb|%TkUd=w%=QM9YdldBx#~S
 z2m_O`%BAf;@3<Ed<Ks!YN~}%F)hCKB5ping7Q!xlXue8ox&^gFK4}H<Of<$l14;M>
@@ -528,8 +535,8 @@ z9QD?(&3#vDH{b~U^+~evwyWuy{Ho;WrxF1m;DF&fE)luhdFEd=dglL68No~RtWjE9
 zM->PO^!n+-&4#&DTjdE-k#xy~qx=3`_~hFOCc2-pkzZbBfj#bq=fgX*xh;tCq(n^_
 zjJZfM$=&hJpnO4hPT>}R)+_v;S^D*!o4}vKc7C;&3mmddS|utJm^6<U)GqLexQ~a|
 z{HGaV2@n?V?Y00)bV_|%u&?ECm#a^t818oyVqq){AwLyCOCU{ao*P=Jt^!$rCe=>E
-zvr5M$!K$C%@|nDe|LR+q%vTA6EgL&rPF^{w20Bdi5+OAf6z|6h>}OV?*OUhB_Rw8P
-aJ{gX;3?6uJ|B(If|3~?(<@+E0yZ;D0@`Ts`
+zvr5M$!K$C%@|nDe|N2{)%vTA6EgL&rPF^{w20Bdi5+OAf6z|6h>}OV?*OUhB_Rw8P
+ZJ{gX;4BkKdpa1KBUpx!>{^P&;{{XV%gl7N%
 
 diff --git a/misc/crc32.py b/misc/crc32.py
 index 9817213..70c26e2 100644
@@ -549,6 +556,38 @@ index 9817213..70c26e2 100644
  with open(output_filename, 'wb') as f:
 -    f.write(struct.pack('<IHHI', MAGIC_VALUE, int(version), 0, crc32_value))
 +    f.write(struct.pack('<IHHI', MAGIC_VALUE, int(version), KEC_MARK, crc32_value))
+diff --git a/misc/memory_map.ld b/misc/memory_map.ld
+index 8c67c6f..254223e 100644
+--- a/misc/memory_map.ld
++++ b/misc/memory_map.ld
+@@ -33,6 +33,7 @@ __METADATA_LEN = 4k;
+ __TOTAL_IMAGE_LENGTH = 256k;
+ 
+ __CONFIG_STORAGE_LEN = 4k;
++__BOARD_INFO_LEN = 4k;
+ 
+ MEMORY
+ {
+@@ -41,6 +42,7 @@ MEMORY
+     FW_METADATA(rw) : ORIGIN = 0x10000000 + (__TOTAL_IMAGE_LENGTH - __METADATA_LEN), LENGTH = __METADATA_LEN
+     FW_STAGING(rw) : ORIGIN = 0x10000000 + __TOTAL_IMAGE_LENGTH, LENGTH = __TOTAL_IMAGE_LENGTH
+ 
++    FLASH_BOARD_INFO(rw) : ORIGIN = 0x10000000 + (2048k - __CONFIG_STORAGE_LEN - __BOARD_INFO_LEN), LENGTH = __BOARD_INFO_LEN
+     FLASH_CONFIG(rw) : ORIGIN = 0x10000000 + (2048k - __CONFIG_STORAGE_LEN), LENGTH = __CONFIG_STORAGE_LEN
+     RAM(rwx) : ORIGIN =  0x20000000, LENGTH = 256k
+     SCRATCH_X(rwx) : ORIGIN = 0x20040000, LENGTH = 4k
+@@ -263,6 +265,11 @@ SECTIONS
+         ___ROM_AT = .;
+     } > FW_METADATA
+ 
++    /* KEC: device number and board revision (4k, right before the configuration) */
++    .section_board_info (NOLOAD) : {
++        ADDR_BOARD_INFO = .;
++    } > FLASH_BOARD_INFO
++
+     /* Configuration flash section (4k in size, end of flash) */   
+     .section_config (NOLOAD) : {
+         ADDR_CONFIG = .;
 diff --git a/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c b/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c
 index f15854f..4a7cd44 100644
 --- a/pico-sdk/lib/tinyusb/src/class/hid/hid_host.c
@@ -3814,12 +3853,94 @@ index 0000000..4e111ec
 +#endif
 +
 +#endif
+diff --git a/src/board_info.c b/src/board_info.c
+new file mode 100644
+index 0000000..7b4ca6c
+--- /dev/null
++++ b/src/board_info.c
+@@ -0,0 +1,76 @@
++/*
++ * KEC: Gerätenummer, Platinenstand und Chipkennung
++ *
++ * Nummer und Stand werden einmal in der Webkonfiguration eingetragen. Sie liegen in einem eigenen Flash-Sektor vor den
++ * Einstellungen und überstehen damit Updates, neue Fassungen der Einstellungen und deren Löschen. Jede Seite führt ihre
++ * eigene Kopie, die Webkonfiguration schreibt immer beide.
++ */
++#include "main.h"
++
++#define BOARD_INFO_MAGIC 0x4B454344u
++
++typedef struct {
++    uint32_t magic;
++    uint16_t number;
++    uint8_t  revision;
++    uint8_t  _reserved;
++    uint32_t checksum;
++} board_record_t;
++
++static uint32_t record_checksum(const board_record_t *record) {
++    return calc_crc32((const uint8_t *)record, offsetof(board_record_t, checksum));
++}
++
++static void read_record(board_record_t *record) {
++    memcpy(record, ADDR_BOARD_INFO, sizeof(*record));
++    if (record->magic != BOARD_INFO_MAGIC || record->checksum != record_checksum(record))
++        memset(record, 0, sizeof(*record));
++}
++
++void board_info_init(device_t *state) {
++    pico_unique_board_id_t id;
++    board_record_t record;
++
++    pico_get_unique_board_id(&id);
++    read_record(&record);
++    state->board_own.number   = record.number;
++    state->board_own.revision = record.revision;
++    state->board_own.chip     = id.id[PICO_UNIQUE_BOARD_ID_SIZE_BYTES - 2] << 8 | id.id[PICO_UNIQUE_BOARD_ID_SIZE_BYTES - 1];
++}
++
++/* mit jedem Speichern der Einstellungen, schreibt nur bei einer Änderung */
++void board_info_save(device_t *state) {
++    board_record_t record;
++
++    read_record(&record);
++    if (record.number == state->board_own.number && record.revision == state->board_own.revision)
++        return;
++
++    record = (board_record_t){
++        .magic    = BOARD_INFO_MAGIC,
++        .number   = state->board_own.number,
++        .revision = state->board_own.revision,
++    };
++    record.checksum = record_checksum(&record);
++
++    uint8_t page[FLASH_PAGE_SIZE] = {0};
++    memcpy(page, &record, sizeof(record));
++    write_flash_page((uint32_t)ADDR_BOARD_INFO - XIP_BASE, page);
++}
++
++/* jede Sekunde */
++void send_board_info(device_t *state) {
++    uart_packet_t packet = {.type = BOARD_INFO_MSG};
++    packet.data16[0] = state->board_own.number;
++    packet.data16[1] = state->board_own.chip;
++    packet.data[4]   = state->board_own.revision;
++    packet.data[5]   = 1; /* eine ältere Gegenseite schickt nichts, 0 heißt deshalb unbekannt */
++    queue_try_add(&state->uart_tx_queue, &packet);
++}
++
++void handle_board_info_msg(uart_packet_t *packet, device_t *state) {
++    state->board_peer.number   = packet->data16[0];
++    state->board_peer.chip     = packet->data16[1];
++    state->board_peer.revision = packet->data[4];
++    state->board_peer.known    = packet->data[5];
++}
 diff --git a/src/fw_update.c b/src/fw_update.c
 new file mode 100644
-index 0000000..3e740e0
+index 0000000..61da2a1
 --- /dev/null
 +++ b/src/fw_update.c
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,362 @@
 +/* KEC: Firmware-Update über einen geprüften Zwischenspeicher, siehe fw_update.h.
 + * Ansatz für Zeitgrenze, Wiederholung und Kernsperre nach hrvach/deskhop#399. GPLv3. */
 +#include "main.h"
@@ -4002,6 +4123,12 @@ index 0000000..3e740e0
 +    return state->fw.source != FW_IDLE;
 +}
 +
++/* Solange bleibt der USB-A-Anschluss aus. Jeder Flash-Zugriff hält den USB-Host an, ein angeschlossenes Gerät meldet sich
++   dabei immer wieder ab und neu an und bremst die Übernahme aus. Ohne Gerät stört nichts. */
++bool fw_taking_over(const device_t *state) {
++    return state->fw.source == FW_UART || state->fw.source == FW_READY;
++}
++
 +static void uart_fail(device_t *state, enum fw_error_e error) {
 +    /* Hat das Laufwerk übernommen, ist das kein Fehlschlag */
 +    if (!fw_leave(state, FW_UART, FW_IDLE))
@@ -4177,7 +4304,7 @@ index 0000000..3e740e0
 +    return fw_leave(state, FW_MSC, FW_READY);
 +}
 diff --git a/src/handlers.c b/src/handlers.c
-index 95f765b..9221f78 100644
+index 95f765b..ff36fa9 100644
 --- a/src/handlers.c
 +++ b/src/handlers.c
 @@ -21,10 +21,30 @@ void output_toggle_hotkey_handler(device_t *state, hid_keyboard_report_t *report
@@ -4211,7 +4338,15 @@ index 95f765b..9221f78 100644
  void _get_border_position(device_t *state, border_size_t *border) {
      /* To avoid having 2 different keys, if we're above half, it's the top coord */
      if (state->pointer_y > (MAX_SCREEN_COORD / 2))
-@@ -81,6 +101,7 @@ void screenlock_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
+@@ -70,6 +90,7 @@ void switchlock_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
+ /* This key combo toggles gaming mode */
+ void toggle_gaming_mode_handler(device_t *state, hid_keyboard_report_t *report) {
+     state->gaming_mode ^= 1;
++    mouse_buttons_drop(state); /* KEC: für den PC ist die Maus jetzt ein anderes Gerät */
+     send_value(state->gaming_mode, GAMING_MODE_MSG);
+ };
+ 
+@@ -81,6 +102,7 @@ void screenlock_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
          switch (state->config.output[out].os) {
              case WINDOWS:
              case LINUX:
@@ -4219,7 +4354,7 @@ index 95f765b..9221f78 100644
                  lock_report.modifier   = KEYBOARD_MODIFIER_LEFTGUI;
                  lock_report.keycode[0] = HID_KEY_L;
                  break;
-@@ -98,6 +119,7 @@ void screenlock_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
+@@ -98,15 +120,52 @@ void screenlock_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
          } else {
              queue_packet((uint8_t *)&lock_report, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
              queue_packet((uint8_t *)&release_keys, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
@@ -4227,7 +4362,53 @@ index 95f765b..9221f78 100644
          }
      }
  }
-@@ -154,6 +176,23 @@ void config_enable_hotkey_handler(device_t *state, hid_keyboard_report_t *report
+ 
+-/* When pressed, erases stored config in flash and loads defaults on both boards */
++/* KEC: Einstellungen auf beiden Seiten löschen, erst wenn das Kürzel WIPE_HOLD_US lang gehalten wird */
++static uint32_t wipe_pressed_at;
++static enum { WIPE_IDLE, WIPE_HOLDING, WIPE_DONE } wipe_state;
++
+ void wipe_config_hotkey_handler(device_t *state, hid_keyboard_report_t *report) {
++    /* manche Tastaturen melden denselben Stand mehrfach, das zählt nicht neu */
++    if (wipe_state != WIPE_IDLE)
++        return;
++
++    wipe_state      = WIPE_HOLDING;
++    wipe_pressed_at = time_us_32();
++
++    /* Der PC kennt Umschalt + F12 schon als gedrückt und würde es 3 s lang wiederholen */
++    hid_keyboard_report_t release = {0};
++    if (CURRENT_BOARD_IS_ACTIVE_OUTPUT) {
++        queue_kbd_report(&release, state);
++    } else {
++        queue_packet((uint8_t *)&release, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
++        kbd_repeat_start(&release);
++    }
++}
++
++/* 30 Hz */
++void wipe_config_task(device_t *state) {
++    if (wipe_state == WIPE_IDLE)
++        return;
++
++    /* losgelassen, Tastatur abgezogen oder umgeschaltet */
++    if (!hotkey_held(wipe_config_hotkey_handler, state)) {
++        wipe_state = WIPE_IDLE;
++        return;
++    }
++
++    if (wipe_state == WIPE_DONE || time_us_32() - wipe_pressed_at < WIPE_HOLD_US)
++        return;
++
++    wipe_state = WIPE_DONE;
+     wipe_config();
+     load_config(state);
+     send_value(ENABLE, WIPE_CONFIG_MSG);
++    blink_led(state);
+ }
+ 
+ /* When pressed, toggles the current mouse zoom mode state */
+@@ -154,6 +213,23 @@ void config_enable_hotkey_handler(device_t *state, hid_keyboard_report_t *report
      state->reboot_requested = true;
  };
  
@@ -4251,7 +4432,7 @@ index 95f765b..9221f78 100644
  
  /* ==================================================== *
   * ==========  UART Message Handling Routines  ======== *
-@@ -170,6 +209,12 @@ void handle_keyboard_uart_msg(uart_packet_t *packet, device_t *state) {
+@@ -170,6 +246,12 @@ void handle_keyboard_uart_msg(uart_packet_t *packet, device_t *state) {
      /* Create a combined report from all device states */
      combine_kbd_states(state, &combined_report);
  
@@ -4264,7 +4445,32 @@ index 95f765b..9221f78 100644
      /* Queue the combined report */
      queue_kbd_report(&combined_report, state);
      state->last_activity[BOARD_ROLE] = time_us_64();
-@@ -241,6 +286,7 @@ void handle_sync_borders_msg(uart_packet_t *packet, device_t *state) {
+@@ -178,6 +260,12 @@ void handle_keyboard_uart_msg(uart_packet_t *packet, device_t *state) {
+ /* Function handles received mouse moves from the other board */
+ void handle_mouse_abs_uart_msg(uart_packet_t *packet, device_t *state) {
+     mouse_report_t *mouse_report = (mouse_report_t *)packet->data;
++
++    /* KEC: Nach dem Umschalten kann noch eine Meldung unterwegs sein, sie soll hier keine Taste mehr drücken */
++    if (!CURRENT_BOARD_IS_ACTIVE_OUTPUT)
++        mouse_report->buttons = 0;
++    mouse_buttons_received(mouse_report);
++
+     queue_mouse_report(mouse_report, state);
+ 
+     state->pointer_x       = mouse_report->x;
+@@ -189,7 +277,11 @@ void handle_mouse_abs_uart_msg(uart_packet_t *packet, device_t *state) {
+ 
+ /* Function handles request to switch output  */
+ void handle_output_select_msg(uart_packet_t *packet, device_t *state) {
++    bool changed = state->active_output != packet->data[0];
++
+     state->active_output = packet->data[0];
++    if (changed)
++        mouse_buttons_drop(state);
+     if (state->tud_connected)
+         release_all_keys(state);
+ 
+@@ -241,6 +333,7 @@ void handle_sync_borders_msg(uart_packet_t *packet, device_t *state) {
  
  /* When this message is received, flash the locally attached LED to verify serial comms */
  void handle_flash_led_msg(uart_packet_t *packet, device_t *state) {
@@ -4272,7 +4478,7 @@ index 95f765b..9221f78 100644
      blink_led(state);
  }
  
-@@ -260,7 +306,7 @@ void handle_consumer_control_msg(uart_packet_t *packet, device_t *state) {
+@@ -260,7 +353,7 @@ void handle_consumer_control_msg(uart_packet_t *packet, device_t *state) {
      queue_cc_packet(packet->data, state);
  }
  
@@ -4281,7 +4487,12 @@ index 95f765b..9221f78 100644
  void handle_system_control_msg(uart_packet_t *packet, device_t *state) {
      queue_system_packet(packet->data, state);
  }
-@@ -272,7 +318,7 @@ void handle_save_config_msg(uart_packet_t *packet, device_t *state) {
+@@ -268,11 +361,12 @@ void handle_system_control_msg(uart_packet_t *packet, device_t *state) {
+ /* Process request to store config to flash */
+ void handle_save_config_msg(uart_packet_t *packet, device_t *state) {
+     save_config(state);
++    board_info_save(state);
+ }
  
  /* Process request to reboot the board */
  void handle_reboot_msg(uart_packet_t *packet, device_t *state) {
@@ -4290,7 +4501,16 @@ index 95f765b..9221f78 100644
  }
  
  /* Decapsulate and send to the other box */
-@@ -332,67 +378,41 @@ void handle_api_read_all_msg(uart_packet_t *packet, device_t *state) {
+@@ -286,6 +380,8 @@ void handle_proxy_msg(uart_packet_t *packet, device_t *state) {
+ 
+ /* Process relative mouse command */
+ void handle_toggle_gaming_msg(uart_packet_t *packet, device_t *state) {
++    if (state->gaming_mode != packet->data[0])
++        mouse_buttons_drop(state);
+     state->gaming_mode = packet->data[0];
+ }
+ 
+@@ -332,67 +428,41 @@ void handle_api_read_all_msg(uart_packet_t *packet, device_t *state) {
  void handle_request_byte_msg(uart_packet_t *packet, device_t *state) {
      uint32_t address = packet->data32[0];
  
@@ -4379,8 +4599,29 @@ index 95f765b..9221f78 100644
  }
  
  
+@@ -409,4 +479,5 @@ void set_active_output(device_t *state, uint8_t new_output) {
+     /* If we were holding a key down and drag the mouse to another screen, the key gets stuck.
+        Changing outputs = no more keypresses on the previous system. */
+     release_all_keys(state);
++    mouse_buttons_drop(state); /* KEC: dasselbe für Maustasten */
+ }
+diff --git a/src/include/board_info.h b/src/include/board_info.h
+new file mode 100644
+index 0000000..c928d3d
+--- /dev/null
++++ b/src/include/board_info.h
+@@ -0,0 +1,9 @@
++/* KEC: Gerätenummer und Platinenstand, siehe board_info.c */
++#pragma once
++
++#include "structs.h"
++
++void board_info_init(device_t *);
++void board_info_save(device_t *);
++void send_board_info(device_t *);
++void handle_board_info_msg(uart_packet_t *, device_t *);
 diff --git a/src/include/firmware.h b/src/include/firmware.h
-index 3aca721..4fba53e 100644
+index 3aca721..3a37a6f 100644
 --- a/src/include/firmware.h
 +++ b/src/include/firmware.h
 @@ -17,7 +17,7 @@
@@ -4397,19 +4638,20 @@ index 3aca721..4fba53e 100644
    *  Functions to handle incoming UART packets, especially for firmware updates.
    *==============================================================================*/
 - void     fetch_packet(device_t *);
-+ void     peek_packet(const device_t *, uart_packet_t *);
++ bool     peek_packet(const device_t *, uart_packet_t *, int length);
   uint32_t get_ptr_delta(uint32_t, device_t *);
-  bool     is_start_of_packet(device_t *);
+- bool     is_start_of_packet(device_t *);
 - void     request_byte(device_t *, uint32_t);
++ int      packet_length_here(const device_t *);
  
   /*==============================================================================
    *  Button Interaction
 diff --git a/src/include/fw_update.h b/src/include/fw_update.h
 new file mode 100644
-index 0000000..cce0e5e
+index 0000000..d2256f8
 --- /dev/null
 +++ b/src/include/fw_update.h
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,52 @@
 +/* KEC: Firmware-Update über einen geprüften Zwischenspeicher.
 + *
 + * Beide Wege (Laufwerk im Konfigurationsmodus, Übernahme von der Gegenseite) schreiben zuerst in den
@@ -4451,6 +4693,7 @@ index 0000000..cce0e5e
 +
 +void fw_init(device_t *);
 +bool fw_busy(const device_t *);
++bool fw_taking_over(const device_t *);
 +bool fw_image_valid(const uint8_t *image);
 +
 +/* Übernahme von der Gegenseite (Kern 1) */
@@ -4462,22 +4705,25 @@ index 0000000..cce0e5e
 +/* Laufwerk (Kern 0): false = Block abgelehnt */
 +bool fw_msc_block(device_t *, uint32_t page, uint32_t page_count, const uint8_t *data);
 diff --git a/src/include/handlers.h b/src/include/handlers.h
-index ad271ba..22d0920 100644
+index ad271ba..2de5a8c 100644
 --- a/src/include/handlers.h
 +++ b/src/include/handlers.h
-@@ -31,6 +31,9 @@ void screen_border_hotkey_handler(device_t *, hid_keyboard_report_t *);
+@@ -31,7 +31,12 @@ void screen_border_hotkey_handler(device_t *, hid_keyboard_report_t *);
  void screenlock_hotkey_handler(device_t *, hid_keyboard_report_t *);
  void switchlock_hotkey_handler(device_t *, hid_keyboard_report_t *);
  void toggle_gaming_mode_handler(device_t *, hid_keyboard_report_t *);
 +void select_output_a_hotkey_handler(device_t *, hid_keyboard_report_t *);
 +void select_output_b_hotkey_handler(device_t *, hid_keyboard_report_t *);
 +void restart_hotkey_handler(device_t *, hid_keyboard_report_t *);
++#define WIPE_HOLD_US 3000000u
  void wipe_config_hotkey_handler(device_t *, hid_keyboard_report_t *);
++void wipe_config_task(device_t *);
  
  /*==============================================================================
+  *  UART Message Handlers
 diff --git a/src/include/info_text.h b/src/include/info_text.h
 new file mode 100644
-index 0000000..69357eb
+index 0000000..c58dc2f
 --- /dev/null
 +++ b/src/include/info_text.h
 @@ -0,0 +1,16 @@
@@ -4486,7 +4732,7 @@ index 0000000..69357eb
 +
 +#include "structs.h"
 +
-+#define INFO_TEXT_MAX 1400
++#define INFO_TEXT_MAX 1600
 +
 +void info_text_hotkey_handler(device_t *, hid_keyboard_report_t *);
 +void info_text_keys(device_t *, const hid_keyboard_report_t *);
@@ -4499,10 +4745,10 @@ index 0000000..69357eb
 +void handle_info_text_msg(uart_packet_t *, device_t *);
 diff --git a/src/include/kbd_repeat.h b/src/include/kbd_repeat.h
 new file mode 100644
-index 0000000..d89d9a2
+index 0000000..70069c7
 --- /dev/null
 +++ b/src/include/kbd_repeat.h
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +/* KEC: Tastenstand zur anderen Seite wiederholen, siehe kbd_repeat.c */
 +#pragma once
 +
@@ -4511,15 +4757,24 @@ index 0000000..d89d9a2
 +#define KBD_REPEAT_RELEASES 8
 +
 +void kbd_repeat_init(device_t *);
++void link_count_repaired(device_t *);
 +void kbd_repeat_start(const hid_keyboard_report_t *);
 +void kbd_repeat_stop(void);
 +void kbd_repeat_task(device_t *);
 +void handle_keyboard_repeat_msg(uart_packet_t *, device_t *);
 diff --git a/src/include/keyboard.h b/src/include/keyboard.h
-index f36df89..b904112 100644
+index f36df89..7db816d 100644
 --- a/src/include/keyboard.h
 +++ b/src/include/keyboard.h
-@@ -45,6 +45,8 @@ void     process_keyboard_report(uint8_t *, int, uint8_t, hid_interface_t *);
+@@ -28,6 +28,7 @@ keyboard_t *get_or_add_keyboard(hid_interface_t *iface, uint8_t report_id);
+  *==============================================================================*/
+ 
+ bool check_specific_hotkey(hotkey_combo_t, const hid_keyboard_report_t *);
++bool hotkey_held(action_handler_t, device_t *);
+ 
+ /*==============================================================================
+  *  Keyboard State Management
+@@ -45,6 +46,8 @@ void     process_keyboard_report(uint8_t *, int, uint8_t, hid_interface_t *);
  void     process_system_report(uint8_t *, int, uint8_t, hid_interface_t *);
  void     queue_cc_packet(uint8_t *, device_t *);
  void     queue_kbd_report(hid_keyboard_report_t *, device_t *);
@@ -4569,10 +4824,10 @@ index 0000000..e6aab4e
 +
 +#endif
 diff --git a/src/include/main.h b/src/include/main.h
-index e33ba3d..b6867c9 100644
+index e33ba3d..523b850 100644
 --- a/src/include/main.h
 +++ b/src/include/main.h
-@@ -34,9 +34,13 @@
+@@ -34,10 +34,16 @@
  #include "dma.h"
  
  #include "firmware.h"
@@ -4584,9 +4839,12 @@ index e33ba3d..b6867c9 100644
 +#include "usb_heal.h"
 +#include "info_text.h"
  #include "mouse.h"
++#include "mouse_buttons.h"
++#include "board_info.h"
  #include "packet.h"
  #include "pinout.h"
-@@ -45,6 +49,7 @@
+ #include "screen.h"
+@@ -45,6 +51,7 @@
  #include "setup.h"
  #include "tasks.h"
  #include "watchdog.h"
@@ -4595,14 +4853,73 @@ index e33ba3d..b6867c9 100644
  
  #include <hardware/structs/bus_ctrl.h>
 diff --git a/src/include/misc.h b/src/include/misc.h
-index fc057d0..40dc49f 100644
+index fc057d0..0ad99c0 100644
 --- a/src/include/misc.h
 +++ b/src/include/misc.h
-@@ -34,3 +34,4 @@ extern device_t global_state;
+@@ -18,6 +18,7 @@
+  *==============================================================================*/
+ 
+ uint8_t  calc_checksum(const uint8_t *, int);
++uint16_t calc_crc16(const uint8_t *, int);
+ uint32_t crc32_iter(uint32_t, const uint8_t);
+ bool     verify_checksum(const uart_packet_t *);
+ 
+@@ -34,3 +35,4 @@ extern device_t global_state;
  void    blink_led(device_t *);
  void    restore_leds(device_t *);
  uint8_t toggle_led(void);
 +void    led_init(void);
+diff --git a/src/include/mouse.h b/src/include/mouse.h
+index 7e098fa..5132a37 100644
+--- a/src/include/mouse.h
++++ b/src/include/mouse.h
+@@ -23,6 +23,7 @@ void      parse_report_descriptor(hid_interface_t *, uint8_t const *, int);
+ /*==============================================================================
+  *  Mouse Report Handling
+  *==============================================================================*/
++mouse_report_t create_mouse_report(device_t *, mouse_values_t *);
+ void process_mouse_report(uint8_t *, int, uint8_t, hid_interface_t *);
+ void queue_mouse_report(mouse_report_t *, device_t *);
+ bool tud_mouse_report(uint8_t mode, uint8_t buttons, int16_t x, int16_t y, int8_t wheel, int8_t pan);
+diff --git a/src/include/mouse_buttons.h b/src/include/mouse_buttons.h
+new file mode 100644
+index 0000000..88d8219
+--- /dev/null
++++ b/src/include/mouse_buttons.h
+@@ -0,0 +1,15 @@
++/* KEC: gedrückte Maustasten nie hängen lassen, siehe mouse_buttons.c */
++#pragma once
++
++#include "structs.h"
++
++#define MOUSE_REPEAT_RELEASES 8
++
++uint8_t mouse_buttons_filter(uint8_t physical);
++void mouse_buttons_to_peer(const mouse_report_t *);
++void mouse_buttons_to_host(const mouse_report_t *);
++void mouse_buttons_drop(device_t *);
++void mouse_buttons_unplugged(device_t *);
++void mouse_buttons_received(const mouse_report_t *);
++void mouse_repeat_task(device_t *);
++void handle_mouse_repeat_msg(uart_packet_t *, device_t *);
+diff --git a/src/include/packet.h b/src/include/packet.h
+index fb7686f..d421fe5 100644
+--- a/src/include/packet.h
++++ b/src/include/packet.h
+@@ -33,6 +33,13 @@
+ #define PACKET_LENGTH          (TYPE_LENGTH + PACKET_DATA_LENGTH + CHECKSUM_LENGTH)
+ #define RAW_PACKET_LENGTH      (START_LENGTH + PACKET_LENGTH)
+ 
++/* KEC ab 0.856: Zwischen den Seiten sichert eine CRC-16 über Typ und Daten jedes Paket. Die XOR-Summe des Originals lässt
++   den Typ aus und übersieht, was sich gegenseitig aufhebt. Eine eigene Startkennung unterscheidet die beiden Formate, der
++   Empfang versteht immer beide. Gesendet wird das neue erst, wenn die Gegenseite es kennt, sonst gäbe es kein Update. */
++#define START2_CRC             0xC3
++#define CRC_PACKET_LENGTH      (RAW_PACKET_LENGTH + 1)
++#define FW_CRC_PEER_VERSION    956
++
+ #define TYPE_LENGTH             1
+ #define PACKET_DATA_LENGTH      8 // For simplicity, all packet types are the same length
+ #define CHECKSUM_LENGTH         1
 diff --git a/src/include/power.h b/src/include/power.h
 new file mode 100644
 index 0000000..d95294e
@@ -4634,10 +4951,10 @@ index 0000000..d95294e
 +#endif
 diff --git a/src/include/power_logic.h b/src/include/power_logic.h
 new file mode 100644
-index 0000000..0a2b444
+index 0000000..786860d
 --- /dev/null
 +++ b/src/include/power_logic.h
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,84 @@
 +/*
 + * KEC: Entscheidungslogik der Stromversorgung (ohne SDK-Abhängigkeiten, auf dem PC testbar).
 + *
@@ -4677,6 +4994,7 @@ index 0000000..0a2b444
 +    uint32_t peer_last_ms;  /* Zeitpunkt des letzten Statuspakets */
 +    bool     peer_own_pc;
 +    bool     peer_mounted;
++    bool     port_hold;     /* USB-A-Anschluss aus lassen (Firmware-Übernahme) */
 +} power_inputs_t;
 +
 +typedef struct {
@@ -4722,23 +5040,34 @@ index 0000000..0a2b444
 +
 +#endif
 diff --git a/src/include/protocol.h b/src/include/protocol.h
-index 2b947fd..fb51498 100644
+index 2b947fd..486e523 100644
 --- a/src/include/protocol.h
 +++ b/src/include/protocol.h
-@@ -36,6 +36,11 @@ enum packet_type_e {
+@@ -36,6 +36,13 @@ enum packet_type_e {
      PROXY_PACKET_MSG     = 23,
      REQUEST_BYTE_MSG     = 24,
      RESPONSE_BYTE_MSG    = 25,
 +    KEYBOARD_REPEAT_MSG  = 41,  /* KEC: Tastenstand, Wiederholung (kbd_repeat.c) */
 +    SIDE_INFO_MSG        = 43,  /* KEC: Temperatur, PC-Resets, ersetzte Tastenpakete (info_text.c) */
 +    HEAL_INFO_MSG        = 44,  /* KEC: letzter Neustart des USB-Geräteteils (info_text.c) */
++    MOUSE_REPEAT_MSG     = 45,  /* KEC: gedrückte Maustasten, Wiederholung (mouse_buttons.c) */
++    BOARD_INFO_MSG       = 46,  /* KEC: Gerätenummer, Platinenstand, Chipkennung (board_info.c) */
 +    INFO_TEXT_MSG        = 42,  /* KEC: Status als Text eintippen (info_text.c) */
 +    POWER_STATUS_MSG     = 40,  /* KEC: Versorgungsstatus der Gegenstelle */
  };
  
  typedef enum {
+diff --git a/src/include/serial.h b/src/include/serial.h
+index 358c7a8..bc01616 100644
+--- a/src/include/serial.h
++++ b/src/include/serial.h
+@@ -32,3 +32,4 @@ void process_packet(uart_packet_t *, device_t *);
+ void queue_packet(const uint8_t *, enum packet_type_e, int);
+ void send_value(const uint8_t, enum packet_type_e);
+ void write_raw_packet(uint8_t *, uart_packet_t *);
++int write_link_packet(uint8_t *, uart_packet_t *, const device_t *);
 diff --git a/src/include/structs.h b/src/include/structs.h
-index 3e794c8..6b2d77e 100644
+index 3e794c8..a62ff83 100644
 --- a/src/include/structs.h
 +++ b/src/include/structs.h
 @@ -28,6 +28,7 @@ typedef struct {
@@ -4749,7 +5078,7 @@ index 3e794c8..6b2d77e 100644
      bool acknowledge;                 // True if we are to notify the user about registering keypress
  } hotkey_combo_t;
  
-@@ -57,14 +58,80 @@ typedef struct {
+@@ -57,14 +58,94 @@ typedef struct {
  
  typedef enum { IDLE, READING_PACKET, PROCESSING_PACKET } receiver_state_t;
  
@@ -4802,7 +5131,7 @@ index 3e794c8..6b2d77e 100644
 +    uint8_t  peer_rx_bad;    // höchstens 255
 +    uint8_t  peer_uart_err;
 +    uint8_t  peer_fw_error;
-+    uint16_t kbd_repaired;   // verlorene Tastenpakete, die eine Wiederholung ersetzt hat
++    uint16_t kbd_repaired;   // verlorene Tasten- und Maustastenpakete, die eine Wiederholung ersetzt hat
 +    uint16_t peer_kbd_repaired;
 +} link_stats_t;
 +
@@ -4832,10 +5161,24 @@ index 3e794c8..6b2d77e 100644
 +    uint16_t pc_resets;      // USB-Resets durch den PC im laufenden Betrieb
 +} power_diag_t;
 +
++/* KEC: Gerätenummer und Platinenstand (board_info.c), 0 = nicht eingetragen */
++enum board_revision_e {
++    BOARD_REV_NONE    = 0,
++    BOARD_REV_C3      = 1,
++    BOARD_REV_C3_WIRE = 2, // mit Drahtbrücke an A_UART_RX, docs/rework-side-a.md
++};
++
++typedef struct {
++    uint16_t number;
++    uint16_t chip;      // letzte vier Stellen der Chipkennung
++    uint8_t  revision;  // enum board_revision_e
++    uint8_t  known;     // nur Gegenseite: sie hat ihre Angaben geschickt
++} board_info_t;
++
  typedef struct {
      uint32_t magic_header;
      uint32_t version;
-@@ -130,6 +197,13 @@ typedef struct {
+@@ -130,6 +211,15 @@ typedef struct {
  
      /* Firmware */
      fw_upgrade_state_t fw;           // State of the firmware upgrader
@@ -4846,10 +5189,12 @@ index 3e794c8..6b2d77e 100644
 +    heal_diag_t usb_heal;            // KEC: Neustarts des eigenen USB-Geräteteils
 +    uint8_t peer_usb_heals;          // KEC: dto. Gegenseite, höchstens 63
 +    heal_diag_t peer_heal;           // KEC: letzter Neustart der Gegenseite, nur reason, sof_age_ms, sie_status, buf_ctrl
++    board_info_t board_own;          // KEC: Gerätenummer, Platinenstand, Chip
++    board_info_t board_peer;         // KEC: dto. Gegenseite
      firmware_metadata_t _running_fw; // RAM copy of running fw metadata
      bool reboot_requested;           // If set, stop updating watchdog
      uint64_t config_mode_timer;      // Counts how long are we to remain in config mode
-@@ -144,7 +218,6 @@ typedef struct {
+@@ -144,7 +234,6 @@ typedef struct {
      /* Feature flags */
      bool mouse_zoom;         // True when "mouse zoom" is enabled
      bool switch_lock;        // True when device is prevented from switching
@@ -4857,6 +5202,14 @@ index 3e794c8..6b2d77e 100644
      bool relative_mouse;     // True when relative mouse mode is used
      bool gaming_mode;        // True when gaming mode is on (relative passthru + lock)
      bool config_mode_active; // True when config mode is active
+@@ -196,6 +285,7 @@ enum led_mode_e {
+ 
+ extern const config_t default_config;
+ extern const config_t ADDR_CONFIG[];
++extern const uint8_t ADDR_BOARD_INFO[];
+ extern const uint8_t ADDR_FW_METADATA[];
+ extern const uint8_t ADDR_FW_RUNNING[];
+ extern const uint8_t ADDR_FW_STAGING[];
 diff --git a/src/include/usb_heal.h b/src/include/usb_heal.h
 new file mode 100644
 index 0000000..d1e2d79
@@ -4941,10 +5294,10 @@ index 81ed7e8..6e09108 100644
  /**================================================== *
 diff --git a/src/info_text.c b/src/info_text.c
 new file mode 100644
-index 0000000..c51ec03
+index 0000000..b0e9390
 --- /dev/null
 +++ b/src/info_text.c
-@@ -0,0 +1,434 @@
+@@ -0,0 +1,456 @@
 +/*
 + * KEC: Status als Text eintippen (Strg rechts + I)
 + *
@@ -4992,6 +5345,7 @@ index 0000000..c51ec03
 +    queue_try_add(&state->uart_tx_queue, &packet);
 +
 +    send_heal_info(state);
++    send_board_info(state);
 +}
 +
 +void handle_side_info_msg(uart_packet_t *packet, device_t *state) {
@@ -5090,12 +5444,12 @@ index 0000000..c51ec03
 +}
 +
 +enum row_e {
-+    ROW_FIRMWARE, ROW_POWER, ROW_PC, ROW_OS, ROW_TEMP, ROW_TEMP_MAX, ROW_VOLT, ROW_VOLT_MIN, ROW_PORT, ROW_PORT_VOLT,
++    ROW_DEVICE, ROW_BOARD, ROW_CHIP, ROW_FIRMWARE, ROW_POWER, ROW_PC, ROW_OS, ROW_TEMP, ROW_TEMP_MAX, ROW_VOLT, ROW_VOLT_MIN, ROW_PORT, ROW_PORT_VOLT,
 +    ROW_PORT_MIN, ROW_CONVERTER, ROW_FAULTS, ROW_RESETS, ROW_HANGS, ROW_DEVICES, ROW_BAD, ROW_RESCUED, ROW_COUNT
 +};
 +
 +static const char *const row_names[ROW_COUNT] = {
-+    "Firmware", "Power from", "PC connected", "PC OS", "Temperature", "Temperature max", "Voltage", "Voltage min",
++    "Device number", "Board", "Chip ID", "Firmware", "Power from", "PC connected", "PC OS", "Temperature", "Temperature max", "Voltage", "Voltage min",
 +    "USB port", "Port voltage", "Port voltage min", "Converter", "Power faults", "USB resets", "USB restarts", "Device connects",
 +    "Bad packets", "Rescued inputs"
 +};
@@ -5103,6 +5457,19 @@ index 0000000..c51ec03
 +static void add_temp(uint16_t c10) {
 +    add_num((c10 + 5) / 10);
 +    add(" C");
++}
++
++static void add_board(enum row_e row, const board_info_t *b) {
++    static const char *const revisions[] = {"not set", "C3", "C3 wire"}; /* enum board_revision_e */
++
++    if (row == ROW_CHIP) {
++        for (int shift = 12; shift >= 0; shift -= 4)
++            add((char[]){"0123456789ABCDEF"[b->chip >> shift & 15], 0});
++    } else if (row == ROW_DEVICE && b->number) {
++        add_num(b->number);
++    } else {
++        add(row == ROW_BOARD && b->revision < ARRAY_SIZE(revisions) ? revisions[b->revision] : revisions[0]);
++    }
 +}
 +
 +static void add_cell(device_t *state, enum row_e row, uint8_t side) {
@@ -5117,6 +5484,14 @@ index 0000000..c51ec03
 +
 +    if (!own && !power_peer_running()) {
 +        add("no answer");
++        return;
++    }
++
++    if (row <= ROW_CHIP) {
++        if (own || state->board_peer.known)
++            add_board(row, own ? &state->board_own : &state->board_peer);
++        else
++            add("unknown");
 +        return;
 +    }
 +
@@ -5381,10 +5756,10 @@ index 0000000..c51ec03
 +}
 diff --git a/src/kbd_repeat.c b/src/kbd_repeat.c
 new file mode 100644
-index 0000000..c2deba1
+index 0000000..43c6417
 --- /dev/null
 +++ b/src/kbd_repeat.c
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,86 @@
 +/*
 + * KEC: Tastenstand zur anderen Seite wiederholen
 + *
@@ -5446,6 +5821,12 @@ index 0000000..c2deba1
 +    queue_packet((uint8_t *)&last_report, KEYBOARD_REPEAT_MSG, KBD_REPORT_LENGTH);
 +}
 +
++/* ein verlorenes Tasten- oder Maustastenpaket wurde durch die Wiederholung ersetzt */
++void link_count_repaired(device_t *state) {
++    repaired_count++;
++    state->link.kbd_repaired = repaired_count > UINT16_MAX ? UINT16_MAX : (uint16_t)repaired_count;
++}
++
 +void handle_keyboard_repeat_msg(uart_packet_t *packet, device_t *state) {
 +    if (!CURRENT_BOARD_IS_ACTIVE_OUTPUT)
 +        return;
@@ -5454,8 +5835,7 @@ index 0000000..c2deba1
 +        return;
 +
 +    /* Das ursprüngliche Paket ist nicht angekommen */
-+    repaired_count++;
-+    state->link.kbd_repaired = repaired_count > UINT16_MAX ? UINT16_MAX : (uint16_t)repaired_count;
++    link_count_repaired(state);
 +    handle_keyboard_uart_msg(packet, state);
 +}
 +
@@ -5467,7 +5847,7 @@ index 0000000..c2deba1
 +    state->link.kbd_repaired = repaired_count > UINT16_MAX ? UINT16_MAX : (uint16_t)repaired_count;
 +}
 diff --git a/src/keyboard.c b/src/keyboard.c
-index cb521bb..fd3028c 100644
+index cb521bb..62da3b7 100644
 --- a/src/keyboard.c
 +++ b/src/keyboard.c
 @@ -23,6 +23,26 @@ hotkey_combo_t hotkeys[] = {
@@ -5511,7 +5891,32 @@ index cb521bb..fd3028c 100644
      /* Toggle gaming mode */
      {.modifier       = KEYBOARD_MODIFIER_LEFTCTRL | KEYBOARD_MODIFIER_RIGHTSHIFT,
       .keys           = {HID_KEY_G},
-@@ -216,39 +243,119 @@ void combine_kbd_states(device_t *state, hid_keyboard_report_t *combined_report)
+@@ -77,7 +104,7 @@ hotkey_combo_t hotkeys[] = {
+     {.modifier       = KEYBOARD_MODIFIER_RIGHTSHIFT,
+      .keys           = {HID_KEY_F12, HID_KEY_D},
+      .key_count      = 2,
+-     .acknowledge    = true,
++     /* KEC: 3 s halten, die LED blinkt erst nach dem Löschen */
+      .action_handler = &wipe_config_hotkey_handler},
+ 
+     /* Record switch y coordinate  */
+@@ -150,6 +177,15 @@ hotkey_combo_t *check_all_hotkeys(hid_keyboard_report_t *report, device_t *state
+     return NULL;
+ }
+ 
++/* KEC: Wird das Kürzel mit diesem Handler gerade gehalten? */
++bool hotkey_held(action_handler_t handler, device_t *state) {
++    hid_keyboard_report_t combined;
++
++    combine_kbd_states(state, &combined);
++    hotkey_combo_t *hotkey = check_all_hotkeys(&combined, state);
++    return hotkey && hotkey->action_handler == handler;
++}
++
+ /* ==================================================== *
+  * Keyboard State Management
+  * ==================================================== */
+@@ -216,39 +252,119 @@ void combine_kbd_states(device_t *state, hid_keyboard_report_t *combined_report)
   * Keyboard Queue Section
   * ==================================================== */
  
@@ -5647,7 +6052,7 @@ index cb521bb..fd3028c 100644
  }
  
  void queue_kbd_report(hid_keyboard_report_t *report, device_t *state) {
-@@ -272,6 +379,7 @@ void send_key(hid_keyboard_report_t *report, device_t *state) {
+@@ -272,6 +388,7 @@ void send_key(hid_keyboard_report_t *report, device_t *state) {
      } else {
          /* Send the combined report to ensure all keys are included */
          queue_packet((uint8_t *)&combined_report, KEYBOARD_REPORT_MSG, KBD_REPORT_LENGTH);
@@ -5655,7 +6060,7 @@ index cb521bb..fd3028c 100644
      }
  }
  
-@@ -299,6 +407,20 @@ void send_system_control(uint8_t *raw_report, device_t *state) {
+@@ -299,6 +416,20 @@ void send_system_control(uint8_t *raw_report, device_t *state) {
   * Parse and interpret the keys pressed on the keyboard
   * ==================================================== */
  
@@ -5676,7 +6081,7 @@ index cb521bb..fd3028c 100644
  void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_interface_t *iface) {
      hid_keyboard_report_t new_report = {0};
      hid_keyboard_report_t combined   = {0};
-@@ -314,6 +436,11 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
+@@ -314,6 +445,11 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
  
      extract_kbd_data(raw_report, length, itf, iface, &new_report);
  
@@ -5688,7 +6093,7 @@ index cb521bb..fd3028c 100644
      /* Update the keyboard state for this device */
      update_kbd_state(state, &new_report, itf);
  
-@@ -321,12 +448,26 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
+@@ -321,12 +457,26 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
      combine_kbd_states(state, &combined);
      hotkey = check_all_hotkeys(&combined, state);
  
@@ -5715,7 +6120,7 @@ index cb521bb..fd3028c 100644
          /* Execute the corresponding handler */
          hotkey->action_handler(state, &new_report);
  
-@@ -337,6 +478,7 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
+@@ -337,6 +487,7 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
  
      /* This method will decide if the key gets queued locally or sent through UART */
      send_key(&new_report, state);
@@ -5848,7 +6253,7 @@ index 0000000..215c751
 +    return in->active_on ? LED_FULL : 0;
 +}
 diff --git a/src/main.c b/src/main.c
-index 6f682b7..bb6d70d 100644
+index 6f682b7..9a5301c 100644
 --- a/src/main.c
 +++ b/src/main.c
 @@ -30,6 +30,8 @@ int main(void) {
@@ -5868,12 +6273,14 @@ index 6f682b7..bb6d70d 100644
      multicore_launch_core1(core1_main);
  
      // Setup the watchdog so we reboot and recover from a crash
-@@ -63,9 +66,13 @@ void core1_main() {
+@@ -63,9 +66,15 @@ void core1_main() {
          [4] = {.exec = &screensaver_task,        .frequency = _HZ(120)},     // | Handle "screensaver" movements
          [5] = {.exec = &firmware_upgrade_task,   .frequency = _HZ(4000)},    // | Send firmware to the other board if needed
          [6] = {.exec = &heartbeat_output_task,   .frequency = _HZ(1)},       // | Output periodic heartbeats
 +        [7] = {.exec = &kbd_repeat_task,         .frequency = _HZ(200)},     // | KEC: Tastenstand wiederholen
 +        [8] = {.exec = &info_text_task,          .frequency = _HZ(200)},     // | KEC: Status als Text eintippen
++        [9] = {.exec = &mouse_repeat_task,       .frequency = _HZ(200)},     // | KEC: gedrückte Maustasten wiederholen
++        [10] = {.exec = &wipe_config_task,       .frequency = _HZ(30)},      // | KEC: Einstellungen löschen nach 3 s Halten
      };                                                                       // `----- then go back and repeat forever
      const int NUM_TASKS = ARRAY_SIZE(tasks_core1);
  
@@ -5883,7 +6290,7 @@ index 6f682b7..bb6d70d 100644
          // Update the timestamp, so core0 can figure out if we're dead
          device->core1_last_loop_pass = time_us_32();
 diff --git a/src/mouse.c b/src/mouse.c
-index 0b650d1..77932f8 100644
+index 0b650d1..ad79ea4 100644
 --- a/src/mouse.c
 +++ b/src/mouse.c
 @@ -119,11 +119,24 @@ float calculate_mouse_acceleration_factor(int32_t offset_x, int32_t offset_y) {
@@ -5911,7 +6318,15 @@ index 0b650d1..77932f8 100644
      /* Check if we are configured to move slowly */
      if (state->mouse_zoom)
          reduce_speed = MOUSE_ZOOM_SCALING_FACTOR;
-@@ -189,6 +202,10 @@ int16_t scale_y_coordinate(int screen_from, int screen_to, device_t *state) {
+@@ -153,6 +166,7 @@ void output_mouse_report(mouse_report_t *report, device_t *state) {
+         state->last_activity[BOARD_ROLE] = time_us_64();
+     } else {
+         queue_packet((uint8_t *)report, MOUSE_REPORT_MSG, MOUSE_REPORT_LENGTH);
++        mouse_buttons_to_peer(report);
+     }
+ }
+ 
+@@ -189,6 +203,10 @@ int16_t scale_y_coordinate(int screen_from, int screen_to, device_t *state) {
  
  void switch_to_another_pc(
      device_t *state, output_t *output, int output_to, int direction) {
@@ -5922,7 +6337,26 @@ index 0b650d1..77932f8 100644
      uint8_t *mouse_park_pos = &state->config.output[state->active_output].mouse_park_pos;
  
      int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
-@@ -342,7 +359,7 @@ mouse_report_t create_mouse_report(device_t *state, mouse_values_t *values) {
+@@ -315,7 +333,7 @@ void extract_report_values(uint8_t *raw_report, int len, device_t *state, mouse_
+         values->move_y  = mouse_report->y;
+         values->wheel   = mouse_report->wheel;
+         values->pan     = mouse_report->pan;
+-        values->buttons = mouse_report->buttons;
++        values->buttons = mouse_buttons_filter(mouse_report->buttons);
+         return;
+     }
+     mouse_t *mouse = &iface->mouse;
+@@ -328,6 +346,9 @@ void extract_report_values(uint8_t *raw_report, int len, device_t *state, mouse_
+ 
+     if (!extract_value(uses_id, &values->buttons, &mouse->buttons, raw_report, len)) {
+         values->buttons = state->mouse_buttons;
++    } else {
++        /* KEC: beim Umschalten gehaltene Tasten zählen bis zum Loslassen nicht */
++        values->buttons = mouse_buttons_filter(values->buttons);
+     }
+ }
+ 
+@@ -342,7 +363,7 @@ mouse_report_t create_mouse_report(device_t *state, mouse_values_t *values) {
      };
  
      /* Workaround for Windows multiple desktops */
@@ -5931,7 +6365,7 @@ index 0b650d1..77932f8 100644
          mouse_report.x = values->move_x;
          mouse_report.y = values->move_y;
          mouse_report.mode = RELATIVE;
-@@ -421,7 +438,7 @@ void process_mouse_queue_task(device_t *state) {
+@@ -421,7 +442,7 @@ void process_mouse_queue_task(device_t *state) {
  
      /* If we are suspended, let's wake the host up */
      if (tud_suspended())
@@ -5940,12 +6374,143 @@ index 0b650d1..77932f8 100644
  
      /* If it's not ready, we'll try on the next pass */
      if (!tud_hid_n_ready(ITF_NUM_HID))
+@@ -449,5 +470,6 @@ void queue_mouse_report(mouse_report_t *report, device_t *state) {
+     if (!state->tud_connected)
+         return;
+ 
+-    queue_try_add(&state->mouse_queue, report);
++    if (queue_try_add(&state->mouse_queue, report))
++        mouse_buttons_to_host(report);
+ }
+diff --git a/src/mouse_buttons.c b/src/mouse_buttons.c
+new file mode 100644
+index 0000000..ccedfdc
+--- /dev/null
++++ b/src/mouse_buttons.c
+@@ -0,0 +1,117 @@
++/*
++ * KEC: Maustasten beim Umschalten und auf der Verbindung zwischen den Seiten
++ *
++ * 1. Umschalten mit gedrückter Maustaste (Tastenkürzel): Das Loslassen ginge an den neuen PC, am alten bliebe die Taste
++ *    gedrückt. Deshalb lässt jede Seite beim Umschalten los, was ihr PC noch als gedrückt kennt. Die gehaltene Taste zählt
++ *    danach bis zum Loslassen nicht mehr, sonst wäre sie am neuen PC ein Klick.
++ * 2. Eine Maustaste geht nur als ein einziges Paket zur anderen Seite. Wie bei der Tastatur (kbd_repeat.c) wiederholt die
++ *    Seite mit der Maus deshalb den Stand alle 5 ms, solange etwas gedrückt ist, und danach noch einige Male. Die
++ *    Empfängerseite nimmt nur an, was vom bekannten Stand abweicht, eine Wiederholung erzeugt also nie einen zweiten Klick.
++ *
++ * Absolute und relative Maus sind für den PC zwei Geräte, der Stand wird deshalb je Gerät geführt.
++ */
++#include "main.h"
++
++static uint8_t ignored;                 /* beim Umschalten gehalten, zählt bis zum Loslassen nicht */
++static mouse_report_t host_pressed[2];  /* letzte Meldung mit gedrückter Taste an den eigenen PC */
++static mouse_report_t peer_last[2];     /* letzter Stand, der zur Gegenseite ging */
++static uint8_t releases_left[2];
++static uint8_t received[2];             /* letzter Stand, der von der Gegenseite kam */
++
++_Static_assert(ABSOLUTE == 0 && RELATIVE == 1, "Feldindex");
++
++/* Taste an derselben Stelle, ohne Bewegung und ohne Rad */
++static mouse_report_t buttons_only(const mouse_report_t *report) {
++    mouse_report_t result = {.buttons = report->buttons, .mode = report->mode};
++    if (report->mode == ABSOLUTE) {
++        result.x = report->x;
++        result.y = report->y;
++    }
++    return result;
++}
++
++/* ---------- Seite mit der Maus ---------- */
++
++/* Tasten, wie die Maus sie meldet, ohne die beim Umschalten gehaltenen */
++uint8_t mouse_buttons_filter(uint8_t physical) {
++    ignored &= physical;
++    return physical & ~ignored;
++}
++
++void mouse_buttons_to_peer(const mouse_report_t *report) {
++    if (report->mode > RELATIVE || (!report->buttons && !peer_last[report->mode].buttons))
++        return;
++
++    peer_last[report->mode] = buttons_only(report);
++    if (!report->buttons)
++        releases_left[report->mode] = MOUSE_REPEAT_RELEASES;
++}
++
++/* 200 Hz */
++void mouse_repeat_task(device_t *state) {
++    for (int mode = ABSOLUTE; mode <= RELATIVE; mode++) {
++        if (CURRENT_BOARD_IS_ACTIVE_OUTPUT) {
++            peer_last[mode].buttons = releases_left[mode] = 0;
++            continue;
++        }
++
++        if (!peer_last[mode].buttons) {
++            if (!releases_left[mode])
++                continue;
++            releases_left[mode]--;
++        }
++        queue_packet((uint8_t *)&peer_last[mode], MOUSE_REPEAT_MSG, MOUSE_REPORT_LENGTH);
++    }
++}
++
++/* Maus abgezogen: was sie gerade gedrückt hielt, lässt niemand mehr los */
++void mouse_buttons_unplugged(device_t *state) {
++    ignored = 0;
++    if (!state->mouse_buttons)
++        return;
++
++    mouse_values_t released = {0};
++    mouse_report_t report   = create_mouse_report(state, &released);
++    state->mouse_buttons    = 0;
++    output_mouse_report(&report, state);
++}
++
++/* ---------- Seite am PC ---------- */
++
++/* jede Meldung, die in die Warteschlange zum eigenen PC geht */
++void mouse_buttons_to_host(const mouse_report_t *report) {
++    if (report->mode <= RELATIVE)
++        host_pressed[report->mode] = buttons_only(report);
++}
++
++/* Auf beiden Seiten, wenn die Eingaben ab jetzt woanders hingehen */
++void mouse_buttons_drop(device_t *state) {
++    ignored |= state->mouse_buttons;
++    state->mouse_buttons = 0;
++
++    for (int mode = ABSOLUTE; mode <= RELATIVE; mode++) {
++        received[mode] = peer_last[mode].buttons = releases_left[mode] = 0;
++
++        if (!host_pressed[mode].buttons)
++            continue;
++        mouse_report_t release = host_pressed[mode];
++        release.buttons = 0;
++        queue_mouse_report(&release, state);
++    }
++}
++
++void mouse_buttons_received(const mouse_report_t *report) {
++    if (report->mode <= RELATIVE)
++        received[report->mode] = report->buttons;
++}
++
++void handle_mouse_repeat_msg(uart_packet_t *packet, device_t *state) {
++    const mouse_report_t *report = (mouse_report_t *)packet->data;
++
++    if (!CURRENT_BOARD_IS_ACTIVE_OUTPUT || report->mode > RELATIVE || report->buttons == received[report->mode])
++        return;
++
++    /* Das ursprüngliche Paket ist nicht angekommen */
++    link_count_repaired(state);
++    handle_mouse_abs_uart_msg(packet, state);
++}
 diff --git a/src/power.c b/src/power.c
 new file mode 100644
-index 0000000..6e29b2f
+index 0000000..dd88398
 --- /dev/null
 +++ b/src/power.c
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,188 @@
 +/*
 + * KEC: Stromsteuerung (Hardware-Anbindung von power_logic.c)
 + *
@@ -6026,6 +6591,7 @@ index 0000000..6e29b2f
 +    in->peer_last_ms = peer_last_ms;
 +    in->peer_own_pc  = peer_own_pc;
 +    in->peer_mounted = peer_mounted;
++    in->port_hold    = fw_taking_over(state);
 +}
 +
 +enum { DIAG_OWN_PC = 1, DIAG_MOUNTED = 2, DIAG_PORT = 4, DIAG_MOD = 8, DIAG_FAULT = 16 };
@@ -6135,7 +6701,7 @@ index 0000000..6e29b2f
 +}
 diff --git a/src/power_logic.c b/src/power_logic.c
 new file mode 100644
-index 0000000..fabbeb8
+index 0000000..14a4eca
 --- /dev/null
 +++ b/src/power_logic.c
 @@ -0,0 +1,132 @@
@@ -6235,8 +6801,8 @@ index 0000000..fabbeb8
 +    bool pc_ok = !in->own_pc || in->mounted || (peer_alive && in->peer_mounted) || !elapsed(now, st->unmounted_since_ms, PWR_UNMOUNT_PORT_MS);
 +    bool blocked = (int32_t)(now - st->port_block_until_ms) < 0;
 +
-+    st->port_wanted = pc_ok;
-+    if (!pc_ok)
++    st->port_wanted = pc_ok && !in->port_hold;
++    if (!st->port_wanted)
 +        st->port_en = false;
 +    else if (!st->port_en && !blocked && !sys_low && !sys_high)
 +        st->port_en = true;
@@ -6272,10 +6838,10 @@ index 0000000..fabbeb8
 +    return (target == own_role) ? own_ok : peer_ok;
 +}
 diff --git a/src/protocol.c b/src/protocol.c
-index d3751d8..b6ecfa7 100644
+index d3751d8..e9b4ae1 100644
 --- a/src/protocol.c
 +++ b/src/protocol.c
-@@ -68,8 +68,69 @@ const field_map_t api_field_map[] = {
+@@ -68,8 +68,78 @@ const field_map_t api_field_map[] = {
      { 82, true,  UINT8,  1, offsetof(device_t, relative_mouse) },
      { 83, false, UINT8,  1, offsetof(device_t, config.gaming_mode_default) },
      { 84, false, UINT8,  1, offsetof(device_t, config.led_mode) },
@@ -6337,6 +6903,15 @@ index d3751d8..b6ecfa7 100644
 +    { 137, true,  UINT32, 4, offsetof(device_t, peer_heal.sof_age_ms) },
 +    { 138, true,  UINT32, 4, offsetof(device_t, peer_heal.sie_status) },
 +    { 139, true,  UINT16, 2, offsetof(device_t, link.peer_kbd_repaired) },
++
++    /* KEC: Gerätenummer und Platinenstand (board_info.c). Die beiden beschreibbaren Felder gehen an beide Seiten. */
++    { 140, false, UINT16, 2, offsetof(device_t, board_own.number) },
++    { 141, false, UINT8,  1, offsetof(device_t, board_own.revision) },
++    { 142, true,  UINT16, 2, offsetof(device_t, board_own.chip) },
++    { 143, true,  UINT16, 2, offsetof(device_t, board_peer.number) },
++    { 144, true,  UINT8,  1, offsetof(device_t, board_peer.revision) },
++    { 145, true,  UINT16, 2, offsetof(device_t, board_peer.chip) },
++    { 146, true,  UINT8,  1, offsetof(device_t, board_peer.known) },
  };
  
 +/* KEC: „Alles lesen“ stellt alle Antworten auf einmal in die Warteschlange, was nicht hineinpasst, ginge verloren */
@@ -6410,7 +6985,7 @@ index a239c2e..86bc9bd 100644
  
      return (int32_t)bufsize;
 diff --git a/src/setup.c b/src/setup.c
-index fece55c..cc69ed1 100644
+index fece55c..cd9e606 100644
 --- a/src/setup.c
 +++ b/src/setup.c
 @@ -38,6 +38,13 @@ void serial_init() {
@@ -6437,19 +7012,20 @@ index fece55c..cc69ed1 100644
  
      /* Check if we should boot in configuration mode or not */
      state->config_mode_active = is_config_mode_active(state);
-@@ -236,6 +242,11 @@ void initial_setup(device_t *state) {
+@@ -236,6 +242,12 @@ void initial_setup(device_t *state) {
      /* Detect which board we're running on */
      state->board_role = board_autoprobe();
  
 +    /* KEC: Port- und Wandlerschalter definiert aus, ADC vorbereiten */
 +    power_init();
 +    kbd_repeat_init(state);
++    board_info_init(state);
 +    usb_heal_init(state);
 +
      /* Initialize and configure UART */
      serial_init();
  
-@@ -246,6 +257,9 @@ void initial_setup(device_t *state) {
+@@ -246,6 +258,9 @@ void initial_setup(device_t *state) {
      /* Initialize generic HID packet queue */
      queue_init(&state->hid_queue_out, sizeof(hid_generic_pkt_t), HID_QUEUE_LENGTH);
  
@@ -6460,7 +7036,7 @@ index fece55c..cc69ed1 100644
      queue_init(&state->uart_tx_queue, sizeof(uart_packet_t), UART_QUEUE_LENGTH);
  
 diff --git a/src/tasks.c b/src/tasks.c
-index e13a493..8e6085b 100644
+index e13a493..ed44b31 100644
 --- a/src/tasks.c
 +++ b/src/tasks.c
 @@ -46,6 +46,7 @@ void kick_watchdog_task(device_t *state) {
@@ -6556,18 +7132,24 @@ index e13a493..8e6085b 100644
  void packet_receiver_task(device_t *state) {
      uint32_t current_pointer
          = (uint32_t)DMA_RX_BUFFER_SIZE - dma_channel_hw_addr(state->dma_rx_channel)->transfer_count;
-@@ -241,9 +208,18 @@ void packet_receiver_task(device_t *state) {
+@@ -240,10 +207,23 @@ void packet_receiver_task(device_t *state) {
+ 
      /* If we don't have enough characters for a packet, skip loop and return immediately */
      while (delta >= RAW_PACKET_LENGTH) {
-         if (is_start_of_packet(state)) {
+-        if (is_start_of_packet(state)) {
 -            fetch_packet(state);
 -            process_packet(&state->in_packet, state);
 -            return;
-+            peek_packet(state, &state->in_packet);
++        uint32_t length = packet_length_here(state);
 +
-+            if (verify_checksum(&state->in_packet)) {
++        if (length) {
++            /* KEC: Das Paket mit CRC ist ein Byte länger, der Rest kommt noch */
++            if (delta < length)
++                return;
++
++            if (peek_packet(state, &state->in_packet, length)) {
 +                state->link.rx_ok++;
-+                state->dma_ptr = (state->dma_ptr + RAW_PACKET_LENGTH) & (DMA_RX_BUFFER_SIZE - 1);
++                state->dma_ptr = (state->dma_ptr + length) & (DMA_RX_BUFFER_SIZE - 1);
 +                process_packet(&state->in_packet, state);
 +                return;
 +            }
@@ -6579,21 +7161,54 @@ index e13a493..8e6085b 100644
  
          /* No packet found, advance to next position and decrement delta */
 diff --git a/src/uart.c b/src/uart.c
-index e56a4d5..d1bfa20 100644
+index e56a4d5..a79f604 100644
 --- a/src/uart.c
 +++ b/src/uart.c
-@@ -61,6 +61,10 @@ void process_uart_tx_task(device_t *state) {
+@@ -27,6 +27,19 @@ void write_raw_packet(uint8_t *dst, uart_packet_t *packet) {
+     memcpy(dst, &pkt, RAW_PACKET_LENGTH);
+ }
+ 
++/* KEC: Paket für die andere Seite, mit CRC-16, wenn sie das schon versteht. Gibt die Länge zurück. */
++int write_link_packet(uint8_t *dst, uart_packet_t *packet, const device_t *state) {
++    write_raw_packet(dst, packet);
++    if (state->fw.peer_version < FW_CRC_PEER_VERSION)
++        return RAW_PACKET_LENGTH;
++
++    uint16_t crc = calc_crc16(dst + START_LENGTH, TYPE_LENGTH + PACKET_DATA_LENGTH);
++    dst[1]  = START2_CRC;
++    dst[RAW_PACKET_LENGTH - 1] = crc >> 8;
++    dst[RAW_PACKET_LENGTH]     = crc & 0xff;
++    return CRC_PACKET_LENGTH;
++}
++
+ /* Schedule packet for sending to the other box */
+ void queue_packet(const uint8_t *data, enum packet_type_e packet_type, int length) {
+     uart_packet_t packet = {.type = packet_type};
+@@ -50,8 +63,8 @@ void process_uart_tx_task(device_t *state) {
+     if (!queue_try_remove(&state->uart_tx_queue, &packet))
+         return;
+ 
+-    write_raw_packet(uart_txbuf, &packet);
+-    dma_channel_transfer_from_buffer_now(state->dma_tx_channel, uart_txbuf, RAW_PACKET_LENGTH);
++    int length = write_link_packet(uart_txbuf, &packet, state);
++    dma_channel_transfer_from_buffer_now(state->dma_tx_channel, uart_txbuf, length);
+ }
+ 
+ /* ================================================== *
+@@ -61,6 +74,12 @@ void process_uart_tx_task(device_t *state) {
  const uart_handler_t uart_handler[] = {
      /* Core functions */
      {.type = KEYBOARD_REPORT_MSG, .handler = handle_keyboard_uart_msg},
 +    {.type = KEYBOARD_REPEAT_MSG, .handler = handle_keyboard_repeat_msg},
++    {.type = MOUSE_REPEAT_MSG, .handler = handle_mouse_repeat_msg},
++    {.type = BOARD_INFO_MSG, .handler = handle_board_info_msg},
 +    {.type = SIDE_INFO_MSG, .handler = handle_side_info_msg},
 +    {.type = HEAL_INFO_MSG, .handler = handle_heal_info_msg},
 +    {.type = INFO_TEXT_MSG, .handler = handle_info_text_msg},
      {.type = MOUSE_REPORT_MSG, .handler = handle_mouse_abs_uart_msg},
      {.type = OUTPUT_SELECT_MSG, .handler = handle_output_select_msg},
  
-@@ -89,6 +93,7 @@ const uart_handler_t uart_handler[] = {
+@@ -89,6 +108,7 @@ const uart_handler_t uart_handler[] = {
      {.type = FIRMWARE_UPGRADE_MSG, .handler = handle_fw_upgrade_msg},
  
      {.type = HEARTBEAT_MSG, .handler = handle_heartbeat_msg},
@@ -6602,7 +7217,7 @@ index e56a4d5..d1bfa20 100644
  };
  
 diff --git a/src/usb.c b/src/usb.c
-index 33ce93b..5169856 100644
+index 33ce93b..5291176 100644
 --- a/src/usb.c
 +++ b/src/usb.c
 @@ -140,11 +140,24 @@ void tud_hid_set_report_cb(uint8_t instance,
@@ -6631,7 +7246,7 @@ index 33ce93b..5169856 100644
  }
  
  #ifdef DH_DEBUG_CDC_FLASH
-@@ -184,6 +197,10 @@ void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
+@@ -184,10 +197,15 @@ void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
  
              /* Clear local keyboard state so unplugging doesn't leave keys stuck */
              memset(&global_state.local_kbd_states, 0, sizeof(global_state.local_kbd_states));
@@ -6642,7 +7257,12 @@ index 33ce93b..5169856 100644
              break;
  
          case HID_ITF_PROTOCOL_MOUSE:
-@@ -252,6 +269,8 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const *desc_re
+             global_state.mouse_connected = false;
++            mouse_buttons_unplugged(&global_state); /* KEC */
+             break;
+     }
+ 
+@@ -252,6 +270,8 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const *desc_re
          global_state.mouse_connected = true;
      }
  
@@ -6950,10 +7570,30 @@ index 0000000..b5c63d4
 +    return HEAL_DO_NOTHING;
 +}
 diff --git a/src/utils.c b/src/utils.c
-index 47838b4..ddb8ac3 100644
+index 47838b4..214b467 100644
 --- a/src/utils.c
 +++ b/src/utils.c
-@@ -47,30 +47,26 @@ uint32_t calc_crc32(const uint8_t *s, size_t n) {
+@@ -32,6 +32,19 @@ bool verify_checksum(const uart_packet_t *packet) {
+     return checksum == packet->checksum;
+ }
+ 
++/* KEC: CRC-16/CCITT-FALSE. Über Daten samt angehängter CRC (höheres Byte zuerst) ergibt sie 0. */
++uint16_t calc_crc16(const uint8_t *data, int length) {
++    uint16_t crc = 0xffff;
++
++    for (int i = 0; i < length; i++) {
++        uint8_t x = (crc >> 8) ^ data[i];
++        x ^= x >> 4;
++        crc = (crc << 8) ^ (uint16_t)(x << 12) ^ (uint16_t)(x << 5) ^ x;
++    }
++
++    return crc;
++}
++
+ uint32_t crc32_iter(uint32_t crc, const uint8_t byte) {
+     return crc32_lookup_table[(byte ^ crc) & 0xff] ^ (crc >> 8);
+ }
+@@ -47,30 +60,26 @@ uint32_t calc_crc32(const uint8_t *s, size_t n) {
      return ~crc;
  }
  
@@ -6988,7 +7628,7 @@ index 47838b4..ddb8ac3 100644
  }
  
  void load_config(device_t *state) {
-@@ -105,11 +101,11 @@ void save_config(device_t *state) {
+@@ -105,11 +114,11 @@ void save_config(device_t *state) {
      state->config.checksum = checksum;
  
      /* Copy the config to buffer and pad the rest with zeros */
@@ -7003,7 +7643,7 @@ index 47838b4..ddb8ac3 100644
  }
  
  void reset_config_timer(device_t *state) {
-@@ -147,14 +143,10 @@ bool is_bootsel_pressed(void) {
+@@ -147,22 +156,26 @@ bool is_bootsel_pressed(void) {
    return button_pressed;
  }
  
@@ -7022,30 +7662,57 @@ index 47838b4..ddb8ac3 100644
  }
  
  void reboot(void) {
-@@ -179,16 +171,12 @@ uint32_t get_ptr_delta(uint32_t current_pointer, device_t *state) {
+     *((volatile uint32_t*)(PPB_BASE + 0x0ED0C)) = 0x5FA0004;
+ }
+ 
+-bool is_start_of_packet(device_t *state) {
+-    return (uart_rxbuf[state->dma_ptr] == START1 && uart_rxbuf[NEXT_RING_IDX(state->dma_ptr)] == START2);
++/* Länge des Pakets, das hier beginnen könnte, 0 = keine Startkennung */
++int packet_length_here(const device_t *state) {
++    if (uart_rxbuf[state->dma_ptr] != START1)
++        return 0;
++
++    switch (uart_rxbuf[NEXT_RING_IDX(state->dma_ptr)]) {
++        case START2:     return RAW_PACKET_LENGTH;
++        case START2_CRC: return CRC_PACKET_LENGTH;
++        default:         return 0;
++    }
+ }
+ 
+ uint32_t get_ptr_delta(uint32_t current_pointer, device_t *state) {
+@@ -179,16 +192,22 @@ uint32_t get_ptr_delta(uint32_t current_pointer, device_t *state) {
      return delta;
  }
  
 -void fetch_packet(device_t *state) {
 -    uint8_t *dst = (uint8_t *)&state->in_packet;
--
++/* Copy the packet at the current position without consuming it, false = damaged */
++bool peek_packet(const device_t *state, uart_packet_t *packet, int length) {
++    uint8_t raw[CRC_PACKET_LENGTH - START_LENGTH];
+ 
 -    for (int i = 0; i < RAW_PACKET_LENGTH; i++) {
 -        /* Skip the header preamble */
 -        if (i >= START_LENGTH)
 -            dst[i - START_LENGTH] = uart_rxbuf[state->dma_ptr];
-+/* Copy the packet at the current position without consuming it */
-+void peek_packet(const device_t *state, uart_packet_t *packet) {
-+    uint8_t *dst = (uint8_t *)packet;
++    for (int i = START_LENGTH; i < length; i++)
++        raw[i - START_LENGTH] = uart_rxbuf[(state->dma_ptr + i) & (DMA_RX_BUFFER_SIZE - 1)];
++    memcpy(packet, raw, sizeof(*packet));
  
 -        state->dma_ptr = NEXT_RING_IDX(state->dma_ptr);
 -    }
-+    for (int i = START_LENGTH; i < RAW_PACKET_LENGTH; i++)
-+        dst[i - START_LENGTH] = uart_rxbuf[(state->dma_ptr + i) & (DMA_RX_BUFFER_SIZE - 1)];
++    if (length == RAW_PACKET_LENGTH)
++        return verify_checksum(packet);
++
++    if (calc_crc16(raw, sizeof(raw)) != 0)
++        return false;
++
++    packet->checksum = calc_checksum(packet->data, PACKET_DATA_LENGTH); /* process_packet() prüft sie noch einmal */
++    return true;
  }
  
  /* Validating any input is mandatory. Only packets of these type are allowed
 diff --git a/webconfig/config-unpacked.htm b/webconfig/config-unpacked.htm
-index bea44f7..bb30af1 100644
+index bea44f7..f55b9fc 100644
 --- a/webconfig/config-unpacked.htm
 +++ b/webconfig/config-unpacked.htm
 @@ -672,9 +672,19 @@ img {
@@ -7102,7 +7769,80 @@ index bea44f7..bb30af1 100644
        <div class="row">
          <div class="column column-20" style="background-color: #d7e5f0; margin-right: 2em;">
          </div>
-@@ -1728,6 +1755,27 @@ img {
+@@ -1688,6 +1715,72 @@ img {
+   
+ 
+             
++              
++
++
++
++
++
++
++
++
++  
++    
++<label class=""> Device</label>
++
++
++  
++
++            
++              
++
++
++
++
++
++
++
++
++  
++      
++<label class=""> Device Number (0 = not set)</label>
++
++      
++<input class="api" type="text" name="name140" data-type="uint16" data-key="140"
++  onchange="valueChangedHandler(this)"
++  />
++
++  
++
++            
++              
++
++
++
++
++
++
++
++
++  
++    
++<label class=""> Board Revision</label>
++
++    <select class="api" data-type="uint8" data-key="141" required>
++    <option disabled selected value></option>
++
++    
++    <option value="0">Not set</option>
++    
++    <option value="1">C3</option>
++    
++    <option value="2">C3 with wire bridge</option>
++    
++    </select><br />
++
++  
++
++            
+ 
+           <input type="submit" value="Save" id="submitButton">
+         </div>
+@@ -1728,6 +1821,27 @@ img {
  
    
      
@@ -7130,7 +7870,7 @@ index bea44f7..bb30af1 100644
  <label class="label-inline"> Running FW checksum:</label>
  
      
-@@ -1743,6 +1791,8 @@ img {
+@@ -1743,6 +1857,8 @@ img {
  
        </div>
      </div>
@@ -7139,7 +7879,7 @@ index bea44f7..bb30af1 100644
      </section>
    </main>
  
-@@ -1910,7 +1960,7 @@ function updateElement(key, event) {
+@@ -1910,7 +2026,7 @@ function updateElement(key, event) {
        /* u16 version = major * 1000 + minor + 100; */
        const major = Math.floor((value - 100) / 1000);
        const minor = (value - 100) % 1000;
@@ -7148,7 +7888,7 @@ index bea44f7..bb30af1 100644
      }
    }
  }
-@@ -1927,14 +1977,17 @@ async function handleInputReport(event) {
+@@ -1927,14 +2043,17 @@ async function handleInputReport(event) {
    var key = data[3];
  
    updateElement(key, event);
@@ -7167,11 +7907,11 @@ index bea44f7..bb30af1 100644
  }
  
  async function valueChangedHandler(element) {
-@@ -1974,8 +2027,185 @@ async function saveHandler() {
+@@ -1974,8 +2093,193 @@ async function saveHandler() {
  }
  
  async function wipeConfigHandler() {
-+  if (!confirm('Erase all settings on both sides?\n\nKEC then uses the default settings again. This cannot be undone.'))
++  if (!confirm('Erase all settings on both sides?\n\nKEC then uses the default settings again. Device number and board revision stay. This cannot be undone.'))
 +    return;
 +
    await sendReport(packetType.wipeConfigMsg, [], true);
@@ -7183,6 +7923,7 @@ index bea44f7..bb30af1 100644
 +  port: [101, 111, 2], portMin: [105, 115, 2], faults: [103, 113, 1],
 +  temp: [107, 117, 2], tempMax: [108, 118, 2], resets: [109, 119, 2], rescued: [125, 139, 2],
 +  heals: [126, 135, 0], healReason: [127, 136, 1], healSof: [128, 137, 4], healSie: [129, 138, 4],
++  number: [140, 143, 2], revision: [141, 144, 1], chip: [142, 145, 2], known: [146, 146, 1],
 +  devices: [95, 96, 1], bad: [94, 122, 0], update: [91, 124, 1]
 +};
 +const kecSize = { 94: 4, 122: 1, 126: 2, 135: 1, 133: 1, 134: 1 };
@@ -7204,7 +7945,14 @@ index bea44f7..bb30af1 100644
 +/* counters of the other side are sent with fewer bits */
 +const kecCount = (s, n, max) => !s.own && n >= max ? `${max} or more` : `${n}`;
 +
++/* an older other side does not send these */
++const kecBoard = show => s => s.own || s.known ? show(s) : 'unknown';
++const kecRevisions = ['not set', 'C3', 'C3 wire']; /* enum board_revision_e in src/include/structs.h */
++
 +const kecRows = [
++  ['Device number', kecBoard(s => s.number ? `${s.number}` : 'not set')],
++  ['Board', kecBoard(s => kecRevisions[s.revision] ?? 'not set')],
++  ['Chip ID', kecBoard(s => s.chip.toString(16).toUpperCase().padStart(4, '0'))],
 +  ['Firmware', s => kecVersion(s.version)],
 +  ['Power from', s => s.flags & kecOwnPc ? 'own PC' : 'other PC'],
 +  ['PC connected', s => s.flags & kecMounted ? 'on' : 'off'],
@@ -7354,16 +8102,16 @@ index bea44f7..bb30af1 100644
  </body>
  
 diff --git a/webconfig/config.htm b/webconfig/config.htm
-index d7e6560..b692647 100644
+index d7e6560..9ee2397 100644
 --- a/webconfig/config.htm
 +++ b/webconfig/config.htm
 @@ -1 +1 @@
 -<!DOCTYPE html><html lang="en"><head><script>var TINF_OK=0;var TINF_DATA_ERROR=-3;function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288)}function Data(b,a){this.source=b;this.sourceIndex=0;this.tag=0;this.bitcount=0;this.dest=a;this.destLen=0;this.ltree=new Tree();this.dtree=new Tree()}var sltree=new Tree();var sdtree=new Tree();var length_bits=new Uint8Array(30);var length_base=new Uint16Array(30);var dist_bits=new Uint8Array(30);var dist_base=new Uint16Array(30);var clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);var code_tree=new Tree();var lengths=new Uint8Array(288+32);function tinf_build_bits_base(d,c,f,e){var a,b;for(a=0;a<f;++a){d[a]=0}for(a=0;a<30-f;++a){d[a+f]=a/f|0}for(b=e,a=0;a<30;++a){c[a]=b;b+=1<<d[a]}}function tinf_build_fixed_trees(a,c){var b;for(b=0;b<7;++b){a.table[b]=0}a.table[7]=24;a.table[8]=152;a.table[9]=112;for(b=0;b<24;++b){a.trans[b]=256+b}for(b=0;b<144;++b){a.trans[24+b]=b}for(b=0;b<8;++b){a.trans[24+144+b]=280+b}for(b=0;b<112;++b){a.trans[24+144+8+b]=144+b}for(b=0;b<5;++b){c.table[b]=0}c.table[5]=32;for(b=0;b<32;++b){c.trans[b]=b}}var offs=new Uint16Array(16);function tinf_build_tree(c,f,e,a){var b,d;for(b=0;b<16;++b){c.table[b]=0}for(b=0;b<a;++b){c.table[f[e+b]]++}c.table[0]=0;for(d=0,b=0;b<16;++b){offs[b]=d;d+=c.table[b]}for(b=0;b<a;++b){if(f[e+b]){c.trans[offs[f[e+b]]++]=b}}}function tinf_getbit(b){if(!b.bitcount--){b.tag=b.source[b.sourceIndex++];b.bitcount=7}var a=b.tag&1;b.tag>>>=1;return a}function tinf_read_bits(e,a,b){if(!a){return b}while(e.bitcount<24){e.tag|=e.source[e.sourceIndex++]<<e.bitcount;e.bitcount+=8}var c=e.tag&(65535>>>(16-a));e.tag>>>=a;e.bitcount-=a;return c+b}function tinf_decode_symbol(g,c){while(g.bitcount<24){g.tag|=g.source[g.sourceIndex++]<<g.bitcount;g.bitcount+=8}var e=0,f=0,b=0;var a=g.tag;do{f=2*f+(a&1);a>>>=1;++b;e+=c.table[b];f-=c.table[b]}while(f>=0);g.tag=a;g.bitcount-=b;return c.trans[e+f]}function tinf_decode_trees(j,f,c){var n,k,l;var g,h,b;n=tinf_read_bits(j,5,257);k=tinf_read_bits(j,5,1);l=tinf_read_bits(j,4,4);for(g=0;g<19;++g){lengths[g]=0}for(g=0;g<l;++g){var m=tinf_read_bits(j,3,0);lengths[clcidx[g]]=m}tinf_build_tree(code_tree,lengths,0,19);for(h=0;h<n+k;){var a=tinf_decode_symbol(j,code_tree);switch(a){case 16:var e=lengths[h-1];for(b=tinf_read_bits(j,2,3);b;--b){lengths[h++]=e}break;case 17:for(b=tinf_read_bits(j,3,3);b;--b){lengths[h++]=0}break;case 18:for(b=tinf_read_bits(j,7,11);b;--b){lengths[h++]=0}break;default:lengths[h++]=a;break}}tinf_build_tree(f,lengths,0,n);tinf_build_tree(c,lengths,n,k)}function tinf_inflate_block_data(j,a,f){while(1){var b=tinf_decode_symbol(j,a);if(b===256){return TINF_OK}if(b<256){j.dest[j.destLen++]=b}else{var e,h,g;var c;b-=257;e=tinf_read_bits(j,length_bits[b],length_base[b]);h=tinf_decode_symbol(j,f);g=j.destLen-tinf_read_bits(j,dist_bits[h],dist_base[h]);for(c=g;c<g+e;++c){j.dest[j.destLen++]=j.dest[c]}}}}function tinf_inflate_uncompressed_block(e){var b,c;var a;while(e.bitcount>8){e.sourceIndex--;e.bitcount-=8}b=e.source[e.sourceIndex+1];b=256*b+e.source[e.sourceIndex];c=e.source[e.sourceIndex+3];c=256*c+e.source[e.sourceIndex+2];if(b!==(~c&65535)){return TINF_DATA_ERROR}e.sourceIndex+=4;for(a=b;a;--a){e.dest[e.destLen++]=e.source[e.sourceIndex++]}e.bitcount=0;return TINF_OK}function tinf_uncompress(e,b){var f=new Data(e,b);var a,g,c;do{a=tinf_getbit(f);g=tinf_read_bits(f,2,0);switch(g){case 0:c=tinf_inflate_uncompressed_block(f);break;case 1:c=tinf_inflate_block_data(f,sltree,sdtree);break;case 2:tinf_decode_trees(f,f.ltree,f.dtree);c=tinf_inflate_block_data(f,f.ltree,f.dtree);break;default:c=TINF_DATA_ERROR}if(c!==TINF_OK){throw new Error("Data error")}}while(!a);if(f.destLen<f.dest.length){if(typeof f.dest.slice==="function"){return f.dest.slice(0,f.destLen)}else{return f.dest.subarray(0,f.destLen)}}return f.dest}tinf_build_fixed_trees(sltree,sdtree);tinf_build_bits_base(length_bits,length_base,4,3);tinf_build_bits_base(dist_bits,dist_base,2,1);length_bits[28]=0;length_base[28]=258;var compressedData = Uint8Array.from(atob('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'), c => c.charCodeAt(0));var decData = new Uint8Array(100000); tinf_uncompress(compressedData, decData);document.open();document.write(new TextDecoder("utf-8").decode(decData));document.close();</script></head><body></body></html>
 \ No newline at end of file
-+<!DOCTYPE html><html lang="en"><head><script>var TINF_OK=0;var TINF_DATA_ERROR=-3;function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288)}function Data(b,a){this.source=b;this.sourceIndex=0;this.tag=0;this.bitcount=0;this.dest=a;this.destLen=0;this.ltree=new Tree();this.dtree=new Tree()}var sltree=new Tree();var sdtree=new Tree();var length_bits=new Uint8Array(30);var length_base=new Uint16Array(30);var dist_bits=new Uint8Array(30);var dist_base=new Uint16Array(30);var clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);var code_tree=new Tree();var lengths=new Uint8Array(288+32);function tinf_build_bits_base(d,c,f,e){var a,b;for(a=0;a<f;++a){d[a]=0}for(a=0;a<30-f;++a){d[a+f]=a/f|0}for(b=e,a=0;a<30;++a){c[a]=b;b+=1<<d[a]}}function tinf_build_fixed_trees(a,c){var b;for(b=0;b<7;++b){a.table[b]=0}a.table[7]=24;a.table[8]=152;a.table[9]=112;for(b=0;b<24;++b){a.trans[b]=256+b}for(b=0;b<144;++b){a.trans[24+b]=b}for(b=0;b<8;++b){a.trans[24+144+b]=280+b}for(b=0;b<112;++b){a.trans[24+144+8+b]=144+b}for(b=0;b<5;++b){c.table[b]=0}c.table[5]=32;for(b=0;b<32;++b){c.trans[b]=b}}var offs=new Uint16Array(16);function tinf_build_tree(c,f,e,a){var b,d;for(b=0;b<16;++b){c.table[b]=0}for(b=0;b<a;++b){c.table[f[e+b]]++}c.table[0]=0;for(d=0,b=0;b<16;++b){offs[b]=d;d+=c.table[b]}for(b=0;b<a;++b){if(f[e+b]){c.trans[offs[f[e+b]]++]=b}}}function tinf_getbit(b){if(!b.bitcount--){b.tag=b.source[b.sourceIndex++];b.bitcount=7}var a=b.tag&1;b.tag>>>=1;return a}function tinf_read_bits(e,a,b){if(!a){return b}while(e.bitcount<24){e.tag|=e.source[e.sourceIndex++]<<e.bitcount;e.bitcount+=8}var c=e.tag&(65535>>>(16-a));e.tag>>>=a;e.bitcount-=a;return c+b}function tinf_decode_symbol(g,c){while(g.bitcount<24){g.tag|=g.source[g.sourceIndex++]<<g.bitcount;g.bitcount+=8}var e=0,f=0,b=0;var a=g.tag;do{f=2*f+(a&1);a>>>=1;++b;e+=c.table[b];f-=c.table[b]}while(f>=0);g.tag=a;g.bitcount-=b;return c.trans[e+f]}function tinf_decode_trees(j,f,c){var n,k,l;var g,h,b;n=tinf_read_bits(j,5,257);k=tinf_read_bits(j,5,1);l=tinf_read_bits(j,4,4);for(g=0;g<19;++g){lengths[g]=0}for(g=0;g<l;++g){var m=tinf_read_bits(j,3,0);lengths[clcidx[g]]=m}tinf_build_tree(code_tree,lengths,0,19);for(h=0;h<n+k;){var a=tinf_decode_symbol(j,code_tree);switch(a){case 16:var e=lengths[h-1];for(b=tinf_read_bits(j,2,3);b;--b){lengths[h++]=e}break;case 17:for(b=tinf_read_bits(j,3,3);b;--b){lengths[h++]=0}break;case 18:for(b=tinf_read_bits(j,7,11);b;--b){lengths[h++]=0}break;default:lengths[h++]=a;break}}tinf_build_tree(f,lengths,0,n);tinf_build_tree(c,lengths,n,k)}function tinf_inflate_block_data(j,a,f){while(1){var b=tinf_decode_symbol(j,a);if(b===256){return TINF_OK}if(b<256){j.dest[j.destLen++]=b}else{var e,h,g;var c;b-=257;e=tinf_read_bits(j,length_bits[b],length_base[b]);h=tinf_decode_symbol(j,f);g=j.destLen-tinf_read_bits(j,dist_bits[h],dist_base[h]);for(c=g;c<g+e;++c){j.dest[j.destLen++]=j.dest[c]}}}}function tinf_inflate_uncompressed_block(e){var b,c;var a;while(e.bitcount>8){e.sourceIndex--;e.bitcount-=8}b=e.source[e.sourceIndex+1];b=256*b+e.source[e.sourceIndex];c=e.source[e.sourceIndex+3];c=256*c+e.source[e.sourceIndex+2];if(b!==(~c&65535)){return TINF_DATA_ERROR}e.sourceIndex+=4;for(a=b;a;--a){e.dest[e.destLen++]=e.source[e.sourceIndex++]}e.bitcount=0;return TINF_OK}function tinf_uncompress(e,b){var f=new Data(e,b);var a,g,c;do{a=tinf_getbit(f);g=tinf_read_bits(f,2,0);switch(g){case 0:c=tinf_inflate_uncompressed_block(f);break;case 1:c=tinf_inflate_block_data(f,sltree,sdtree);break;case 2:tinf_decode_trees(f,f.ltree,f.dtree);c=tinf_inflate_block_data(f,f.ltree,f.dtree);break;default:c=TINF_DATA_ERROR}if(c!==TINF_OK){throw new Error("Data error")}}while(!a);if(f.destLen<f.dest.length){if(typeof f.dest.slice==="function"){return f.dest.slice(0,f.destLen)}else{return f.dest.subarray(0,f.destLen)}}return f.dest}tinf_build_fixed_trees(sltree,sdtree);tinf_build_bits_base(length_bits,length_base,4,3);tinf_build_bits_base(dist_bits,dist_base,2,1);length_bits[28]=0;length_base[28]=258;var compressedData = Uint8Array.from(atob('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'), c => c.charCodeAt(0));var decData = new Uint8Array(100000); tinf_uncompress(compressedData, decData);document.open();document.write(new TextDecoder("utf-8").decode(decData));document.close();</script></head><body></body></html>
++<!DOCTYPE html><html lang="en"><head><script>var TINF_OK=0;var TINF_DATA_ERROR=-3;function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288)}function Data(b,a){this.source=b;this.sourceIndex=0;this.tag=0;this.bitcount=0;this.dest=a;this.destLen=0;this.ltree=new Tree();this.dtree=new Tree()}var sltree=new Tree();var sdtree=new Tree();var length_bits=new Uint8Array(30);var length_base=new Uint16Array(30);var dist_bits=new Uint8Array(30);var dist_base=new Uint16Array(30);var clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);var code_tree=new Tree();var lengths=new Uint8Array(288+32);function tinf_build_bits_base(d,c,f,e){var a,b;for(a=0;a<f;++a){d[a]=0}for(a=0;a<30-f;++a){d[a+f]=a/f|0}for(b=e,a=0;a<30;++a){c[a]=b;b+=1<<d[a]}}function tinf_build_fixed_trees(a,c){var b;for(b=0;b<7;++b){a.table[b]=0}a.table[7]=24;a.table[8]=152;a.table[9]=112;for(b=0;b<24;++b){a.trans[b]=256+b}for(b=0;b<144;++b){a.trans[24+b]=b}for(b=0;b<8;++b){a.trans[24+144+b]=280+b}for(b=0;b<112;++b){a.trans[24+144+8+b]=144+b}for(b=0;b<5;++b){c.table[b]=0}c.table[5]=32;for(b=0;b<32;++b){c.trans[b]=b}}var offs=new Uint16Array(16);function tinf_build_tree(c,f,e,a){var b,d;for(b=0;b<16;++b){c.table[b]=0}for(b=0;b<a;++b){c.table[f[e+b]]++}c.table[0]=0;for(d=0,b=0;b<16;++b){offs[b]=d;d+=c.table[b]}for(b=0;b<a;++b){if(f[e+b]){c.trans[offs[f[e+b]]++]=b}}}function tinf_getbit(b){if(!b.bitcount--){b.tag=b.source[b.sourceIndex++];b.bitcount=7}var a=b.tag&1;b.tag>>>=1;return a}function tinf_read_bits(e,a,b){if(!a){return b}while(e.bitcount<24){e.tag|=e.source[e.sourceIndex++]<<e.bitcount;e.bitcount+=8}var c=e.tag&(65535>>>(16-a));e.tag>>>=a;e.bitcount-=a;return c+b}function tinf_decode_symbol(g,c){while(g.bitcount<24){g.tag|=g.source[g.sourceIndex++]<<g.bitcount;g.bitcount+=8}var e=0,f=0,b=0;var a=g.tag;do{f=2*f+(a&1);a>>>=1;++b;e+=c.table[b];f-=c.table[b]}while(f>=0);g.tag=a;g.bitcount-=b;return c.trans[e+f]}function tinf_decode_trees(j,f,c){var n,k,l;var g,h,b;n=tinf_read_bits(j,5,257);k=tinf_read_bits(j,5,1);l=tinf_read_bits(j,4,4);for(g=0;g<19;++g){lengths[g]=0}for(g=0;g<l;++g){var m=tinf_read_bits(j,3,0);lengths[clcidx[g]]=m}tinf_build_tree(code_tree,lengths,0,19);for(h=0;h<n+k;){var a=tinf_decode_symbol(j,code_tree);switch(a){case 16:var e=lengths[h-1];for(b=tinf_read_bits(j,2,3);b;--b){lengths[h++]=e}break;case 17:for(b=tinf_read_bits(j,3,3);b;--b){lengths[h++]=0}break;case 18:for(b=tinf_read_bits(j,7,11);b;--b){lengths[h++]=0}break;default:lengths[h++]=a;break}}tinf_build_tree(f,lengths,0,n);tinf_build_tree(c,lengths,n,k)}function tinf_inflate_block_data(j,a,f){while(1){var b=tinf_decode_symbol(j,a);if(b===256){return TINF_OK}if(b<256){j.dest[j.destLen++]=b}else{var e,h,g;var c;b-=257;e=tinf_read_bits(j,length_bits[b],length_base[b]);h=tinf_decode_symbol(j,f);g=j.destLen-tinf_read_bits(j,dist_bits[h],dist_base[h]);for(c=g;c<g+e;++c){j.dest[j.destLen++]=j.dest[c]}}}}function tinf_inflate_uncompressed_block(e){var b,c;var a;while(e.bitcount>8){e.sourceIndex--;e.bitcount-=8}b=e.source[e.sourceIndex+1];b=256*b+e.source[e.sourceIndex];c=e.source[e.sourceIndex+3];c=256*c+e.source[e.sourceIndex+2];if(b!==(~c&65535)){return TINF_DATA_ERROR}e.sourceIndex+=4;for(a=b;a;--a){e.dest[e.destLen++]=e.source[e.sourceIndex++]}e.bitcount=0;return TINF_OK}function tinf_uncompress(e,b){var f=new Data(e,b);var a,g,c;do{a=tinf_getbit(f);g=tinf_read_bits(f,2,0);switch(g){case 0:c=tinf_inflate_uncompressed_block(f);break;case 1:c=tinf_inflate_block_data(f,sltree,sdtree);break;case 2:tinf_decode_trees(f,f.ltree,f.dtree);c=tinf_inflate_block_data(f,f.ltree,f.dtree);break;default:c=TINF_DATA_ERROR}if(c!==TINF_OK){throw new Error("Data error")}}while(!a);if(f.destLen<f.dest.length){if(typeof f.dest.slice==="function"){return f.dest.slice(0,f.destLen)}else{return f.dest.subarray(0,f.destLen)}}return f.dest}tinf_build_fixed_trees(sltree,sdtree);tinf_build_bits_base(length_bits,length_base,4,3);tinf_build_bits_base(dist_bits,dist_base,2,1);length_bits[28]=0;length_base[28]=258;var compressedData = Uint8Array.from(atob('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'), c => c.charCodeAt(0));var decData = new Uint8Array(100000); tinf_uncompress(compressedData, decData);document.open();document.write(new TextDecoder("utf-8").decode(decData));document.close();</script></head><body></body></html>
 \ No newline at end of file
 diff --git a/webconfig/form.py b/webconfig/form.py
-index 9a7143c..e4a8337 100755
+index 9a7143c..192e2c4 100755
 --- a/webconfig/form.py
 +++ b/webconfig/form.py
 @@ -26,6 +26,7 @@ SHORTCUTS = {
@@ -7374,12 +8122,23 @@ index 9a7143c..e4a8337 100755
      FormField(79, "Running FW checksum", None, {}, "uint32", elem="hex_info"),
  ]
  
+@@ -48,6 +49,10 @@ CONFIG_ = [
+         3: "Status blinks only",
+         4: "Disabled",
+     }, "uint8"),
++
++    FormField(1004, "Device", elem="label"),
++    FormField(140, "Device Number (0 = not set)", None, {}, "uint16"),
++    FormField(141, "Board Revision", 0, {0: "Not set", 1: "C3", 2: "C3 with wire bridge"}, "uint8"),
+ ]
+ 
+ OUTPUT_ = [
 diff --git a/webconfig/templates/kec.js b/webconfig/templates/kec.js
 new file mode 100644
-index 0000000..b9485ef
+index 0000000..32e4c1a
 --- /dev/null
 +++ b/webconfig/templates/kec.js
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,182 @@
 +/* KEC: status of both sides, the same values as Right Ctrl + I types (src/info_text.c).
 +   [own side, other side] is the field number in src/protocol.c. Everything here only reads. */
 +const kecFields = {
@@ -7387,6 +8146,7 @@ index 0000000..b9485ef
 +  port: [101, 111, 2], portMin: [105, 115, 2], faults: [103, 113, 1],
 +  temp: [107, 117, 2], tempMax: [108, 118, 2], resets: [109, 119, 2], rescued: [125, 139, 2],
 +  heals: [126, 135, 0], healReason: [127, 136, 1], healSof: [128, 137, 4], healSie: [129, 138, 4],
++  number: [140, 143, 2], revision: [141, 144, 1], chip: [142, 145, 2], known: [146, 146, 1],
 +  devices: [95, 96, 1], bad: [94, 122, 0], update: [91, 124, 1]
 +};
 +const kecSize = { 94: 4, 122: 1, 126: 2, 135: 1, 133: 1, 134: 1 };
@@ -7408,7 +8168,14 @@ index 0000000..b9485ef
 +/* counters of the other side are sent with fewer bits */
 +const kecCount = (s, n, max) => !s.own && n >= max ? `${max} or more` : `${n}`;
 +
++/* an older other side does not send these */
++const kecBoard = show => s => s.own || s.known ? show(s) : 'unknown';
++const kecRevisions = ['not set', 'C3', 'C3 wire']; /* enum board_revision_e in src/include/structs.h */
++
 +const kecRows = [
++  ['Device number', kecBoard(s => s.number ? `${s.number}` : 'not set')],
++  ['Board', kecBoard(s => kecRevisions[s.revision] ?? 'not set')],
++  ['Chip ID', kecBoard(s => s.chip.toString(16).toUpperCase().padStart(4, '0'))],
 +  ['Firmware', s => kecVersion(s.version)],
 +  ['Power from', s => s.flags & kecOwnPc ? 'own PC' : 'other PC'],
 +  ['PC connected', s => s.flags & kecMounted ? 'on' : 'off'],
@@ -7623,7 +8390,7 @@ index c1e70f7..0cf06a9 100644
  </body>
  
 diff --git a/webconfig/templates/script.js b/webconfig/templates/script.js
-index babc04e..1fa07bd 100644
+index babc04e..69a17df 100644
 --- a/webconfig/templates/script.js
 +++ b/webconfig/templates/script.js
 @@ -161,7 +161,7 @@ function updateElement(key, event) {
@@ -7658,7 +8425,7 @@ index babc04e..1fa07bd 100644
  }
  
  async function wipeConfigHandler() {
-+  if (!confirm('Erase all settings on both sides?\n\nKEC then uses the default settings again. This cannot be undone.'))
++  if (!confirm('Erase all settings on both sides?\n\nKEC then uses the default settings again. Device number and board revision stay. This cannot be undone.'))
 +    return;
 +
    await sendReport(packetType.wipeConfigMsg, [], true);

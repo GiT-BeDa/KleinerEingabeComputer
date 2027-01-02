@@ -24,6 +24,7 @@ static void werte(void) {
     D->_running_fw.version = 915; D->fw.peer_version = 1003;
     D->power_own  = (power_diag_t){.sys_mv = 4930, .port_mv = 4900, .flags = 15, .sys_min_mv = 4914, .port_min_mv = 4865, .pc_resets = 65535, .temp_c10 = 412, .temp_max_c10 = 478};
     D->power_peer = (power_diag_t){.sys_mv = 4761, .port_mv = 4762, .flags = 4, .faults = 255, .sys_min_mv = 4004, .port_min_mv = 4727, .temp_c10 = 380, .temp_max_c10 = 396};
+    D->board_own = (board_info_t){.number = 1, .chip = 0x0A33, .revision = BOARD_REV_C3_WIRE}; D->board_peer = (board_info_t){.chip = 0xF00D, .known = 1};
     D->link.rx_ok = D->link.rx_bad = 4294967295u; D->link.kbd_repaired = 6; D->link.peer_kbd_repaired = 65535;
 }
 TEST(info_text_vollstaendig) {
@@ -35,6 +36,8 @@ TEST(info_text_vollstaendig) {
     for (char *z = strtok(aus, "\n"); z; z = strtok(NULL, "\n")) { CHECK(*z != ' ' && strlen(z) < 46); if (strlen(z) > 32) CHECK(z[19] == ' ' && z[20] != ' ' && z[31] == ' ' && z[32] != ' '); }
     CHECK(strstr(text, "Firmware            0.815       0.903\n") && strstr(text, "Temperature max     48 C        40 C\n") && strstr(text, "Voltage             4.93 V      4.76 V\n"));
     CHECK(strstr(text, "USB resets          65535       0\n") && strstr(text, "Bad packets         4294967295  0\n") && strstr(text, "Rescued inputs      6           65535\n"));
+    CHECK(strstr(text, "Device number       1           not set\nBoard               C3 wire     not set\nChip ID             0A33        F00D\n"));
+    D->board_own.revision = 77; D->board_peer.known = 0; build_text(D); CHECK(strstr(text, "Board               not set     unknown\nChip ID             0A33        unknown\n"));
     na = 0; lauf(100); CHECK(na == 0);
 }
 TEST(info_taste_bricht_ab) {
@@ -54,7 +57,7 @@ TEST(info_von_gegenseite) { uint8_t e[8] = {1}, k[8] = {0, 0, HID_KEY_A}, l[8] =
 TEST(info_inaktive_seite_schweigt) { uint8_t e[8] = {1}; D->active_output = !D->board_role; receive_packet(INFO_TEXT_MSG, e, 8); CHECK(!typing); }
 TEST(info_umschalten_beendet) { D->active_output = D->board_role; strg_i(); los(); lauf(51); D->active_output = !D->board_role; lauf(1); CHECK(!typing); }
 TEST(info_werte_uebertragen) { uart_packet_t p; D->link.kbd_repaired = 6; tud_event_hook_cb(0, DCD_EVENT_BUS_RESET, true); D->tud_connected = false; tud_event_hook_cb(0, DCD_EVENT_BUS_RESET, true);
-    send_side_info(D, 480); send_side_info(D, 400); CHECK(queue_try_remove(&D->uart_tx_queue, &p) && queue_try_remove(&D->uart_tx_queue, &p) && p.type == HEAL_INFO_MSG && queue_try_remove(&D->uart_tx_queue, &p) && p.type == SIDE_INFO_MSG);
+    send_side_info(D, 480); send_side_info(D, 400); CHECK(queue_try_remove(&D->uart_tx_queue, &p) && queue_try_remove(&D->uart_tx_queue, &p) && p.type == HEAL_INFO_MSG && queue_try_remove(&D->uart_tx_queue, &p) && p.type == BOARD_INFO_MSG && queue_try_remove(&D->uart_tx_queue, &p) && p.type == SIDE_INFO_MSG);
     D->link.kbd_repaired = 0; receive_packet(SIDE_INFO_MSG, p.data, 8); CHECK(D->power_peer.temp_c10 == 400 && D->power_peer.temp_max_c10 == 480 && D->power_peer.pc_resets == 1 && D->link.peer_kbd_repaired == 6); }
 TEST(info_gegenseite_stumm) { werte(); peer_da = false; build_text(D); CHECK(strstr(text, "Firmware            0.815       no answer\n")); CHECK(strstr(text, "PC OS               Windows     Windows\n")); }
 TEST(info_gegenseite_alt) { werte(); D->power_peer.temp_c10 = 0; build_text(D); CHECK(strstr(text, "Temperature         41 C        unknown\n") && strstr(text, "USB resets          65535       unknown\n")); }
@@ -75,7 +78,7 @@ TEST(info_windows_enter_mit_pause) { D->active_output = D->board_role; D->config
     aus[na] = 0; CHECK(!typing && !unten && enter > 25 && !strcmp(aus, text)); printf("%u Zeilen in %u ms\n", enter, t * 5); }
 TEST(info_neustart_uebertragen) { uart_packet_t p; D->peer_heal.reason = 4; send_side_info(D, 400); queue_try_remove(&D->uart_tx_queue, &p); CHECK(queue_try_remove(&D->uart_tx_queue, &p) && p.type == HEAL_INFO_MSG);
     receive_packet(HEAL_INFO_MSG, p.data, 8); CHECK(D->peer_heal.reason == 0); build_text(D); CHECK(!strstr(text, "Last restart")); /* Gegenseite war stromlos: alte Anzeige weg */
-    D->usb_heal = (heal_diag_t){1, 2, 4000, 0x40050005u, 0, 0xd409u, 0}; send_side_info(D, 400); queue_try_remove(&D->uart_tx_queue, &p); CHECK(queue_try_remove(&D->uart_tx_queue, &p) && p.type == HEAL_INFO_MSG);
+    D->usb_heal = (heal_diag_t){1, 2, 4000, 0x40050005u, 0, 0xd409u, 0}; while (queue_try_remove(&D->uart_tx_queue, &p)); send_side_info(D, 400); queue_try_remove(&D->uart_tx_queue, &p); CHECK(queue_try_remove(&D->uart_tx_queue, &p) && p.type == HEAL_INFO_MSG);
     receive_packet(HEAL_INFO_MSG, p.data, 8); CHECK(D->peer_heal.reason == 2 && D->peer_heal.sof_age_ms == 255 && D->peer_heal.sie_status == 0x40050005u && D->peer_heal.buf_ctrl == 0xd409u); }
 TEST(info_neustart_in_worten) { struct { heal_diag_t d; const char *s; } f[] = {
         {{2, 1, 200, 0x48050005u, 0x3d010, 0xd409, 25}, "PC signal lost, no answer"},  /* Seite A, 30.12. 22:44 */
