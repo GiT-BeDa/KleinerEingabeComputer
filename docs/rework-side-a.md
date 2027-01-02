@@ -27,10 +27,10 @@ Each series restarts KEC 50 times and sends full load for 15 seconds in each dir
 | With the wire, A drives its line with 2 mA and slow edges | **0 of 50** | **0 of 50** |
 | Unmodified, 2 mA and slow edges only | USB dropouts in 50 of 50 starts | some dropouts |
 
-So the wire is required, and the firmware setting is a useful addition. Firmware 0.816 still uses the chip's default setting (4 mA).
+So the wire is required, and the firmware setting is a useful addition. The released firmware uses it on side A.
 
-Limits: one board has been reworked so far. With two PCs connected, a load test ran for 18 minutes without errors;
-a longer test and everyday use are still open.
+Limits: one board has been reworked so far. With two PCs connected, a load test ran for 42 minutes
+without a USB restart or a damaged packet; everyday use over a longer time is still open.
 
 ## You need
 

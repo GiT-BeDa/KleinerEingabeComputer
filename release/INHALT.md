@@ -1,12 +1,12 @@
 # KEC rev. C3: package contents
 
-As of 2026-12-29. Checksums: `SHA256SUMS` (verify with `sha256sum -c SHA256SUMS`).
+As of 2027-01-02. Checksums: `SHA256SUMS` (verify with `sha256sum -c SHA256SUMS`).
 
 ## Status
 
 - Board: DRC 0 errors, 0 unconnected items, 0 parity deviations (KiCad 9, details in `docs/pruefbericht.md`, German).
 - Ready to order prototypes **only if the three values above are 0** and the rotations have been checked in the JLC preview.
-- Five prototypes were delivered on 28 December 2026, the first one is running with one PC.
+- Five prototypes were delivered on 28 December 2026, one of them has the wire bridge and was tested with two PCs.
 - Voltages and currents have not been measured with instruments yet; see `docs/inbetriebnahme.md` for the test plan.
 
 ## Files
@@ -38,6 +38,6 @@ As of 2026-12-29. Checksums: `SHA256SUMS` (verify with `sha256sum -c SHA256SUMS`
 | `fertigung/gerber/deskhop-c-PTH.drl` | 6,813 B | `f1a81c890bf9` | single Gerber/Excellon/drill map files | exported |
 | `fertigung/gerber/deskhop-c-job.gbrjob` | 2,700 B | `8fb3b11d1687` | single Gerber/Excellon/drill map files | exported |
 | `fertigung/gerber_jlc.zip` | 278,097 B | `705091f60465` | Gerber + drill data for JLCPCB (upload) | exported from KiCad, DRC see test report |
-| `firmware/kec.bin` | 262,144 B | `f5d6300362b7` | firmware images (UF2/BIN/ELF) | compiled, running on one prototype with one PC |
-| `firmware/kec.elf` | 391,996 B | `d4577bf0c3bb` | firmware images (UF2/BIN/ELF) | compiled, running on one prototype with one PC |
-| `firmware/kec.uf2` | 524,288 B | `10b79c168890` | firmware images (UF2/BIN/ELF) | compiled, running on one prototype with one PC |
+| `firmware/kec.bin` | 262,144 B | `26d87ea31608` | firmware images (UF2/BIN/ELF) | compiled, tested on a PC |
+| `firmware/kec.elf` | 1,941,376 B | `b2a9f251f2cf` | firmware images (UF2/BIN/ELF) | compiled, tested on a PC |
+| `firmware/kec.uf2` | 524,288 B | `5193ddf0c13e` | firmware images (UF2/BIN/ELF) | compiled, tested on a PC |

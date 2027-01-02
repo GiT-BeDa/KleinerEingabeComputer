@@ -6,7 +6,7 @@ A keyboard and mouse switch for two PCs, based on [hrvach/deskhop](https://githu
 redesigned as a single board with **USB-C**, **galvanic isolation** and **operation from just one PC**.
 The name is German for "little input computer".
 
-> **Status: rev. C3 prototypes, 1 January 2027.** Keyboard and mouse work, the other side fetches firmware updates by itself.
+> **Status: rev. C3 prototypes, 2 January 2027.** Keyboard and mouse work, the other side fetches firmware updates by itself.
 > First thermal images with the case open: 47.9 °C at most.
 >
 > **Known hardware fault: rev. C3 needs a [wire bridge on side A](docs/rework-side-a.md).** Without it, the USB connection on "PC A" drops
@@ -14,7 +14,7 @@ The name is German for "little input computer".
 > without it there were dropouts in every single one. "PC B" is not affected.
 > **Please do not order rev. C3 unless you are willing to do this rework;** the next revision will route the line differently.
 >
-> With two PCs, a load test ran for 18 minutes without errors; a longer test and everyday use are still open. Voltages and currents have
+> With two PCs, a load test ran for 42 minutes without errors; everyday use over a longer time is still open. Voltages and currents have
 > **not been measured with instruments yet**; the figures in the documentation are calculated. Work through the test plan in [`docs/inbetriebnahme.md`](docs/inbetriebnahme.md) before building a series.
 
 **[⬇ Download firmware (`kec.uf2`)](https://github.com/GiT-BeDa/KleinerEingabeComputer/releases/latest/download/kec.uf2)** ·
@@ -49,7 +49,9 @@ screensaver, gaming mode and web configuration work as in the original, because 
 | USB-A ports | not switched | switch with 0.45 A current limit, 2 × 22 µF |
 | Isolation distance | ≈ 1.6 mm | ≥ 3.5 mm copper (4 mm isolation gap) |
 | Status LED | Pico LED on GP25 | red LED on GP25 (470 Ω) per side |
-| Status text | – | Right Ctrl + I types firmware, power, voltages, chip temperature and link quality of both sides |
+| Status of both sides | – | firmware, power, voltages, chip temperature and link quality: Right Ctrl + I types them as text, the web configuration shows them too |
+| Stuck USB connection to a PC | – | the affected side restarts its USB part by itself |
+| Wrong firmware file | – | refused on the drive `KEC`, the installed firmware keeps running |
 | Keystrokes between the halves | sent once | repeated, so a damaged packet does not swallow a character |
 
 ### Most important shortcuts
@@ -57,6 +59,7 @@ screensaver, gaming mode and web configuration work as in the original, because 
 | Shortcut | Effect |
 |---|---|
 | Left Ctrl + Caps Lock | switch to the other PC |
+| Right Ctrl + 1 / 2 | go straight to side A / side B |
 | Right Ctrl + K | lock/unlock switching |
 | Right Ctrl + L | lock both PCs |
 | Right Ctrl + I | type the status of both sides into an open text editor |
@@ -81,19 +84,20 @@ All signals, and what to do about a power problem: [`docs/tastenkuerzel.md`](doc
 
 ### What the status text looks like
 
-Open an empty text editor, press Right Ctrl + I and release. Shortened example from the prototype, with only PC B connected:
+Open an empty text editor, press Right Ctrl + I and release. Shortened example from a prototype with two PCs:
 
 ```
 KEC STATUS          SIDE A      SIDE B
-Firmware            0.816       0.816
-Power from          other PC    own PC
-PC connected        off         on
-Temperature         39 C        40 C
-Voltage             4.79 V      4.89 V
-Converter           off         on
+Power from          own PC      own PC
+PC connected        on          on
+PC OS               Windows     Linux
+Temperature         33 C        36 C
+Voltage             5.01 V      4.77 V
+Voltage min         4.99 V      4.74 V
+Converter           off         off
 USB resets          0           0
-Bad packets         1           7
-Rescued inputs      0           0
+USB restarts        0           0
+Bad packets         0           0
 ```
 
 The values come from the chips themselves and are not calibrated.
@@ -115,9 +119,9 @@ The values come from the chips themselves and are not calibrated.
   an isolated 1 W converter F0505S-1WR3 (3 kV DC, base load 2 × 470 Ω to meet its minimum load) and a
   5 V clamping regulator ME6211C50. Each converter is fed only from VBUS of **its own** domain and switched by an
   SY6280 → no back-feeding into a PC, no loop.
-- Firmware: upstream 0.80 + `firmware/kec.patch` ([changes](firmware/UPSTREAM.txt)): power control (converter only runs
+- Firmware: upstream 0.82 + `firmware/kec.patch` ([changes](firmware/UPSTREAM.txt)): power control (converter only runs
   if this side's PC has enumerated KEC and the other side has none; ports enabled within a voltage window), switching lock,
-  TinyUSB fix from hrvach/deskhop#373.
+  restart of a stuck USB connection, safe updates.
 
 Limits: when one PC powers both sides, the calculated budget covers a keyboard and a mouse with ≤ 100 mA each
 (worst case ≈ 4.1 V at the device powered from the other side). Details (in German): [`docs/leistungsbilanz.md`](docs/leistungsbilanz.md).
@@ -164,13 +168,13 @@ check them in the placement preview or choose "Confirm Parts Placement"
 ## Firmware
 
 ```
-firmware/get_upstream.sh   # fetches upstream 7c1e7b2 and applies the patch (run first)
+firmware/get_upstream.sh   # fetches upstream 9d025ba and applies the patch (run first)
 firmware/build.sh          # builds in a debian:trixie container
-firmware/test.sh           # host tests: power logic, LED, USB protection, mouse polling, input and link
+firmware/test.sh           # host tests: power logic, LED, USB restart and protection, mouse polling, input and link
 ```
 
 The build is reproducible; `release/firmware/kec.uf2` has SHA256
-`10b79c1688904130a3443b8cb100da0f2c8118f0b6df7e9e305f088def8e1c34`. Flashing: with empty flash, the drive
+`5193ddf0c13e182e09b9d82545c45f812b1130b4502ab1a39c65d40792c7c168`. Flashing: with empty flash, the drive
 `RPI-RP2` appears by itself when you plug in the cable. Copy the UF2 onto it; both sides get the same file. Only as a last resort,
 hold the BOOT test point to GND while plugging in.
 
@@ -197,6 +201,11 @@ Routing depends on the net order (`PF_SEED`); see `docs/pruefbericht.md` for how
 If you reroute, bring the DRC back to 0 errors and 0 unconnected items. For simple changes, edit the
 KiCad project in `hw/` directly.
 
+## Who makes KEC
+
+- **[BeDa](https://github.com/GiT-BeDa)**: requirements and design decisions, assembly, rework, measurements and testing on the real boards
+- **Claude** (AI assistant by Anthropic): code, board layout and documentation, worked out together with BeDa
+
 ## Nanos gigantum umeris insidentes
 
 Dwarfs sitting on the shoulders of giants. KEC is the dwarf, and these are the giants:
@@ -206,8 +215,7 @@ Dwarfs sitting on the shoulders of giants. KEC is the dwarf, and these are the g
 - the [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk) and the published RP2040 hardware documentation
 - [KiCad](https://www.kicad.org/) and [OpenSCAD](https://openscad.org/): board and case
 
-That is why the KEC changes stay a small patch on top of DeskHop. The next firmware moves to DeskHop 0.81 as a whole instead of picking
-single fixes; it is built and tested on a PC, tests on the hardware are still to come. The fault on side A, on the other hand, is
+That is why the KEC changes stay a patch on top of DeskHop, which KEC takes over as a whole instead of picking single fixes. The fault on side A, on the other hand, is
 KEC's own: on DeskHop the crystal and its traces sit on the ready-made Raspberry Pi Pico.
 
 ## License

@@ -21,6 +21,7 @@ static inline uint32_t spin_lock_blocking(spin_lock_t *l) {
 static inline void spin_unlock(spin_lock_t *l, uint32_t save) { l->held = false; }
 #define lock_internal_spin_unlock_with_notify(l,s) spin_unlock((l)->spin_lock, s)
 #define lock_internal_spin_unlock_with_wait(l,s) abort()
+#define blocked_waiter_wakeup(...) ((void)0) /* ab SDK 2.3: weckt Wartende, hier wartet niemand */
 
 /* The zero-initialized host device starts with an unlocked test guard. */
 typedef spin_lock_t critical_section_t;

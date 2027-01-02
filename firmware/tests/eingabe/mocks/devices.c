@@ -22,6 +22,12 @@ void dma_channel_transfer_from_buffer_now(uint channel, const void *data, uint c
     io.sends++;
 }
 
+void usb_heal_task(device_t *s) {}
+void usb_heal_mounted(void) {}
+bool heilt;
+bool usb_heal_restarting(void) { return heilt; }
+void usb_heal_delivered(uint8_t i) { io.delivered++; }
+void usb_heal_wake(bool ok) { io.wake_refused += !ok; }
 bool tud_mounted(void) { return global_state.tud_connected; }
 bool tud_suspended(void) {
     bool suspended = io.sleeping;
@@ -31,7 +37,7 @@ bool tud_suspended(void) {
     }
     return suspended;
 }
-bool tud_remote_wakeup(void) { io.wakes++; return true; }
+bool tud_remote_wakeup(void) { io.wakes++; return !io.no_wakeup; }
 bool tud_hid_n_ready(uint8_t instance) { return tud_ready() && !io.busy[instance]; }
 uint8_t tud_hid_n_get_protocol(uint8_t instance) {
     return io.boot ? HID_PROTOCOL_BOOT : HID_PROTOCOL_REPORT;
@@ -58,7 +64,7 @@ bool tud_hid_n_report(uint8_t instance, uint8_t id, const void *data, uint16_t l
     return true;
 }
 
-bool tud_hid_n_keyboard_report(uint8_t instance, uint8_t id, uint8_t modifier, uint8_t keys[6]) {
+bool tud_hid_n_keyboard_report(uint8_t instance, uint8_t id, uint8_t modifier, const uint8_t keys[6]) {
     hid_keyboard_report_t report = {.modifier = modifier};
     memcpy(report.keycode, keys, sizeof(report.keycode));
     return tud_hid_n_report(instance, id, &report, sizeof(report));
