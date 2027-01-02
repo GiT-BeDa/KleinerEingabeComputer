@@ -1,5 +1,7 @@
 # KEC: KleinerEingabeComputer (rev. C3)
 
+[![Build and test](https://github.com/GiT-BeDa/KleinerEingabeComputer/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/GiT-BeDa/KleinerEingabeComputer/actions/workflows/build.yml)
+
 ![KEC: assembled board in the lower half of the case, the two USB-A ports in front, the two USB-C ports at the back](docs/bilder/gehaeuse-offen.jpg)
 
 A keyboard and mouse switch for two PCs, based on [hrvach/deskhop](https://github.com/hrvach/deskhop) and
@@ -135,7 +137,7 @@ Limits: when one PC powers both sides, the calculated budget covers a keyboard a
 | `hw/kec.kicad_*` | KiCad 9 project (schematic, board, rules) |
 | `hw/lib/` | custom symbols/footprints (SY6280, F0505S, SOIC-8 with 4 mm isolation distance) |
 | `tools/` | generators: schematic, board, router, export, prices, power budget, test report |
-| `firmware/` | patch against upstream, `get_upstream.sh`, `build.sh`, host tests |
+| `firmware/` | patch against upstream, `get_upstream.sh`, `build.sh`, host tests. GitHub builds the firmware and runs the tests on every push; the result must match the image in `release/firmware/` |
 | `release/fertigung/` | manufacturing: Gerber/drill ZIP, BOM and CPL in JLCPCB format, rotation checklist |
 | `release/doku/` | schematic, copper layers, assembly drawing (PDF), 3D views, STEP |
 | `release/firmware/` | `kec.uf2` (for flashing), `.bin`, `.elf` |

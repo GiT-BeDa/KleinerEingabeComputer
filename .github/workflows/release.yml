@@ -1,5 +1,5 @@
 # Creates a GitHub release when a tag "firmware-v*" is pushed and attaches exactly the images
-# from release/firmware/ that are checked in to the repo (nothing is rebuilt here).
+# from release/firmware/ that are checked in to the repo. Runs only if build.yml builds the same image and all tests pass.
 name: Firmware release
 
 on:
@@ -10,7 +10,11 @@ permissions:
   contents: write
 
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
   release:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

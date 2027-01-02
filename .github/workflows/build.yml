@@ -1,0 +1,43 @@
+# Builds the firmware from upstream + firmware/kec.patch on every push, runs all host tests and compares the result
+# with the image checked in under release/firmware/. Publishes nothing. release.yml uses it as a gate.
+name: Build and test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch upstream and apply kec.patch
+        run: firmware/get_upstream.sh
+      - name: Build
+        run: |
+          firmware/build.sh
+          test -s firmware/build/kec.uf2
+      - name: Same image as release/firmware/kec.uf2
+        run: sha256sum firmware/build/kec.uf2 release/firmware/kec.uf2 && cmp firmware/build/kec.uf2 release/firmware/kec.uf2
+      - name: Host tests
+        run: firmware/test.sh
+      - name: Firmware update test, from 0.816
+        run: |
+          git show firmware-v0.816:release/firmware/kec.bin > /tmp/old.bin
+          firmware/tests/fw_update/run.sh /tmp/old.bin firmware/build/kec.bin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configuration page in a browser
+        run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          PLAYWRIGHT=/tmp/pw/node_modules/playwright "$GITHUB_WORKSPACE/firmware/tests/webseite/run.sh"
