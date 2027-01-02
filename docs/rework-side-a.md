@@ -55,7 +55,7 @@ without a USB restart or a damaged packet; everyday use over a longer time is st
    gap in the middle. Fix the wire with Kapton tape or a little glue.
 8. Measure: continuity between points 1 and 2, none from point 1 to ground (shell of the "PC A" port) or to 3.3 V.
 
-A short video of scraping and cutting is in the [blog post](https://www.bk99.de/en/blog/2026/kec/).
+A short video of scraping and cutting is in the [blog post about the troubleshooting](https://www.bk99.de/en/blog/2027/kec-fehlersuche-quarz/).
 
 ## Check
 
