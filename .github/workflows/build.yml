@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Fetch upstream and apply kec.patch
@@ -33,7 +33,7 @@ jobs:
         run: |
           git show firmware-v0.816:release/firmware/kec.bin > /tmp/old.bin
           firmware/tests/fw_update/run.sh /tmp/old.bin firmware/build/kec.bin
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Configuration page in a browser

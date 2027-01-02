@@ -4,15 +4,16 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -d "$HERE/deskhop" ] || "$HERE/get_upstream.sh"
-mkdir -p "$HERE/build"
-for T in power led; do
-    gcc -O2 -Wall -I "$HERE/deskhop/src/include" -o "$HERE/build/test_${T}_logic" \
-        "$HERE/tests/test_${T}_logic.c" "$HERE/deskhop/src/${T}_logic.c"
-    "$HERE/build/test_${T}_logic"
+# not firmware/build: after build.sh it belongs to root
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+for L in power led; do
+    gcc -O2 -Wall -I "$HERE/deskhop/src/include" -o "$T/test_${L}_logic" \
+        "$HERE/tests/test_${L}_logic.c" "$HERE/deskhop/src/${L}_logic.c"
+    "$T/test_${L}_logic"
 done
-gcc -O2 -Wall -DHEAL_LOGIC_ONLY -I "$HERE/deskhop/src/include" -o "$HERE/build/test_usb_heal" \
+gcc -O2 -Wall -DHEAL_LOGIC_ONLY -I "$HERE/deskhop/src/include" -o "$T/test_usb_heal" \
     "$HERE/tests/test_usb_heal.c" "$HERE/deskhop/src/usb_heal_logic.c"
-"$HERE/build/test_usb_heal"
+"$T/test_usb_heal"
 "$HERE/tests/usb_setup/run.sh"
 "$HERE/tests/usb_e15/run.sh"
 "$HERE/tests/maus_abfrage/run.sh"
