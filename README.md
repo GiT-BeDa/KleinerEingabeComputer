@@ -201,11 +201,6 @@ Routing depends on the net order (`PF_SEED`); see `docs/pruefbericht.md` for how
 If you reroute, bring the DRC back to 0 errors and 0 unconnected items. For simple changes, edit the
 KiCad project in `hw/` directly.
 
-## Who makes KEC
-
-- **[BeDa](https://github.com/GiT-BeDa)**: requirements and design decisions, assembly, rework, measurements and testing on the real boards
-- **Claude** (AI assistant by Anthropic): code, board layout and documentation, worked out together with BeDa
-
 ## Nanos gigantum umeris insidentes
 
 Dwarfs sitting on the shoulders of giants. KEC is the dwarf, and these are the giants:
